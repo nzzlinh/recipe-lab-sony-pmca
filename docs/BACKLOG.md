@@ -24,7 +24,7 @@ Bring **user-supplied 3D LUTs (`.cube` / HaldCLUT)** straight into the Sony A600
 
 ## 2. Remaining Built-In Color Recipes to Upgrade to 3-Stage ISP
 
-Currently **39 of 89** built-in recipes run on the full 3-stage hardware ISP pipeline (**11 Fujifilm Film Simulations, 5 Fuji Film Stocks, Hasselblad HNCS, 3 Leica Looks, 5 Ricoh GR Color Controls, 11 Kodak Color Stocks, 3 Canon Picture Styles**).
+Currently **39 of 82** built-in recipes run on the full 3-stage hardware ISP pipeline (**11 Fujifilm Film Simulations, 5 Fuji Film Stocks, Hasselblad HNCS, 3 Leica Looks, 5 Ricoh GR Color Controls, 11 Kodak Color Stocks, 3 Canon Picture Styles**).
 
 The remaining built-in color recipes still use stock Sony Creative Style / Picture Effect approximations and are queued for color-science fitting:
 
@@ -53,7 +53,7 @@ The remaining built-in color recipes still use stock Sony Creative Style / Pictu
 ## 3. Additional Hardware & Platform Targets
 
 - [ ] **Port 3D LUT Still-Capture Pointer Redirect to Other BIONZ X Bodies:**
-  - Currently validated on **Sony ILCE-6000 FW 3.21** (`PA 0x83c25000` static `.rodata` + 8-byte redirect at `0x4381d2fa`).
+  - Currently validated on **Sony ILCE-6000 FW 3.21**.
   - Research equivalent `lut_3d_wr` caller addresses in firmware dumps for **A5100 (3.10)**, **A6300 (2.01)**, **A6500 (1.06)**, and **A7 II / A7R II (4.01)**.
 - [ ] **On-Camera Live Preview Sync of 3D LUT Edits:**
   - Allow per-recipe fine-tuning (strength / blend factor `0%..100%` scaling the 405 signed 7-bit deltas on the fly in `IspLut3D.java`) so users can dial a film simulation's intensity up or down directly from a chip.

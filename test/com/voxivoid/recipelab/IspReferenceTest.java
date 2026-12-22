@@ -41,9 +41,9 @@ class IspReferenceTest {
             assertEquals(want, got, CODE_TOLERANCE, f[1] + " at reflectance " + r);
             seen[curve]++;
         }
-        // Sony's tables have no formula for colour-science to compute; IspProfilesTest checks them against the firmware's
+        // fitted tables have no formula for colour-science to compute, and a withdrawn curve has no rows of its own
         for (int c = 1; c < IspProfiles.CURVES; c++)
-            assertEquals(!IspProfiles.isTable(c), seen[c] > 200, IspProfiles.CURVE_CODES[c] + ": " + seen[c] + " rows");
+            assertEquals(!IspProfiles.isTable(c) && !IspProfiles.isWithdrawn(c), seen[c] > 200, IspProfiles.CURVE_CODES[c] + ": " + seen[c] + " rows");
     }
 
     @Test void theHlgWhiteIsBt2408s() {

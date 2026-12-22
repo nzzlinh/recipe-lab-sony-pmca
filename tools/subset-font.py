@@ -126,7 +126,8 @@ def main():
     parser.add_argument("--source-dir", type=Path, default=ROOT / "out" / "font-source")
     args = parser.parse_args()
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    common = set(chr(c) for c in range(0x20, 0x7f)) | table_chars("TextEn.java")
+    # é: the upstream author's name in the About page's attribution (DevTools.about), which is not a table string
+    common = set(chr(c) for c in range(0x20, 0x7f)) | table_chars("TextEn.java") | {"é"}
     for java, name, repo_path, expected, output, family in FONTS:
         build(source(args.source_dir, name, repo_path, expected), output, family, common | table_chars(java))
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fit Sony A6000 ISP 96-knot 1D gamma tables and 3x3 Q14 colour matrices to Fujifilm Film Simulation 3D LUTs.
+"""Fit Sony A6000 ISP 96-knot 1D gamma tables and 3x3 Q14 colour matrices to film-simulation styles for darktable
+(bastibe/Darktable-Film-Simulation-Panel, released by its author into the public domain).
 Based on Recipe Lab by André Domingues (GPL-3.0).
 
 Minimizes perceptual CIEDE2000 (Delta E 2000) via exact signed 3D Cholesky-factored CIEDE2000 Levenberg-Marquardt
@@ -10,17 +11,20 @@ implemented in IspProfiles.java and jni/rlisp/rlisp.c:
   3. 96-knot piecewise-linear 1D gamma LUT (10-bit 0..1023, monotone) at IspProfiles.KNOTS with 18% grey at knot 76
 
 Usage:
-    python3 tools/fit-fuji-isp.py /path/to/FujifilmCameraProfiles
-    python3 tools/fit-fuji-isp.py /path/to/FujifilmCameraProfiles --emit-java
+    python3 tools/fit-fuji-isp.py /path/to/Darktable-Film-Simulation-Panel
+    python3 tools/fit-fuji-isp.py /path/to/Darktable-Film-Simulation-Panel --emit-java
 """
 
 from __future__ import annotations
 
 import argparse
 import base64
+import importlib.util
 import json
 import math
+import os
 import re
+import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -44,15 +48,22 @@ STD_MATRIX_Q10 = np.array(
     [[1292, -180, -88], [-44, 1340, -272], [-24, -108, 1156]], dtype=np.int64
 )
 
-# Sony A6000 stock STILL curve (IspProfiles.STILL_TABLE) for baseline comparison
-STILL_TABLE = np.array([
-    17, 30, 45, 60, 75, 89, 104, 119, 133, 146, 159, 172, 185, 195, 206, 219, 231, 241, 251, 261, 270, 280, 289, 299,
-    311, 321, 331, 340, 349, 359, 368, 379, 395, 411, 429, 446, 460, 473, 484, 496, 508, 520, 530, 541, 551, 561, 571, 581,
-    600, 619, 637, 653, 669, 683, 697, 709, 722, 734, 745, 756, 765, 775, 783, 791, 806, 820, 833, 846, 858, 870, 881, 891,
-    899, 906, 913, 920, 926, 932, 938, 943, 960, 971, 979, 987, 993, 999, 1005, 1010, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023,
-], dtype=np.float64)
+# Curves measured on your own camera are not distributed with this project. Point RECIPELAB_SONY_CURVES at a private
+# JSON file {"still": [96 codes], "chroma_t2": [129 values]} to use them; otherwise neutral stand-ins are used.
+_PRIVATE_CURVES = json.loads(Path(os.environ["RECIPELAB_SONY_CURVES"]).read_text()) if os.environ.get("RECIPELAB_SONY_CURVES") else {}
 
-# ACR linear input corresponding to Sony 18% grey knot (76.0): aligns Provia curve to Sony STILL_TABLE (RMS 8.9 codes, grey 430 vs 429)
+
+def _sigmoid_codes(x_acr: np.ndarray) -> np.ndarray:
+    """Generic log-logistic tone curve (contrast 1.5, 18.45% grey fixed), sRGB encoded, as 10-bit codes."""
+    grey = 0.1845
+    xc = (np.maximum(0.0, x_acr) * (grey / 0.08450)) ** 1.5
+    y = xc / (xc + grey ** 1.5 * (1.0 - grey) / grey)
+    return 1023.0 * np.where(y <= 0.0031308, 12.92 * y, 1.055 * y ** (1 / 2.4) - 0.055)
+
+
+STILL_TABLE = np.array(_PRIVATE_CURVES.get("still", _sigmoid_codes(0.08450 * KNOTS / GREY_KNOT)), dtype=np.float64)
+
+# Scene-linear value that lands on the 18% grey knot (76.0)
 ACR_GREY_LIN = 0.08450
 
 # BabelColor ColorChecker Classic 24 sRGB D65 reference patches (0..255)
@@ -86,17 +97,17 @@ COLORCHECKER_24_SRGB = np.array([
 # Fuji film simulations in Recipe Lab order:
 # (code, label, const_prefix, png_stem, xml_stem_or_None, wb_ab, wb_gm)
 FUJI_SIMS = [
-    ("fuji-provia",         "Fuji Provia",         "FUJI_PROVIA",         "provia",         "provia",         0, 0),
-    ("fuji-velvia",         "Fuji Velvia",         "FUJI_VELVIA",         "velvia",         "velvia",         0, 0),
-    ("fuji-astia",          "Fuji Astia",          "FUJI_ASTIA",          "astia",          "astia",          0, 0),
-    ("fuji-classic-chrome", "Fuji Classic Chrome", "FUJI_CLASSIC_CHROME", "classic chrome", "classic chrome", 0, 0),
-    ("fuji-classic-neg",    "Fuji Classic Neg",    "FUJI_CLASSIC_NEG",    "classic neg",    None,             0, 0),
-    ("fuji-nostalgic-neg",  "Fuji Nostalgic Neg",  "FUJI_NOSTALGIC_NEG",  "nostalgic neg",  None,             2, 0),
-    ("fuji-reala-ace",      "Fuji Reala Ace",      "FUJI_REALA_ACE",      "reala ace",      "reala ace",      0, 0),
-    ("fuji-pro-neg-std",    "Fuji Pro Neg Std",    "FUJI_PRO_NEG_STD",    "pro neg std",    "pro neg std",    0, 0),
-    ("fuji-pro-neg-hi",     "Fuji Pro Neg Hi",     "FUJI_PRO_NEG_HI",     "pro neg hi",     "pro neg hi",     0, 0),
-    ("fuji-eterna",         "Fuji Eterna",         "FUJI_ETERNA",         "eterna",         "eterna",         0, 0),
-    ("fuji-bleach-bypass",  "Fuji Bleach Bypass",  "FUJI_BLEACH_BYPASS",  "bleach bypass",  None,             0, 0),
+    ("fuji-provia", "Fuji Provia", "FUJI_PROVIA", "Fuji_Provia.dtstyle"),
+    ("fuji-velvia", "Fuji Velvia", "FUJI_VELVIA", "Fuji_Velvia.dtstyle"),
+    ("fuji-astia", "Fuji Astia", "FUJI_ASTIA", "Fuji_Astia.dtstyle"),
+    ("fuji-classic-chrome", "Fuji Classic Chrome", "FUJI_CLASSIC_CHROME", "Fuji_Classic Chrome.dtstyle"),
+    ("fuji-classic-neg", "Fuji Classic Neg", "FUJI_CLASSIC_NEG", "Fuji_Classic Neg.dtstyle"),
+    ("fuji-nostalgic-neg", "Fuji Nostalgic Neg", "FUJI_NOSTALGIC_NEG", "Fuji_Nostalgic Neg.dtstyle"),
+    ("fuji-reala-ace", "Fuji Reala Ace", "FUJI_REALA_ACE", "Fuji_Reala Ace.dtstyle"),
+    ("fuji-pro-neg-std", "Fuji Pro Neg Std", "FUJI_PRO_NEG_STD", "Fuji_Pro Neg Std.dtstyle"),
+    ("fuji-pro-neg-hi", "Fuji Pro Neg Hi", "FUJI_PRO_NEG_HI", "Fuji_Pro Neg High.dtstyle"),
+    ("fuji-eterna", "Fuji Eterna", "FUJI_ETERNA", "Fuji_Eterna.dtstyle"),
+    ("fuji-bleach-bypass", "Fuji Bleach Bypass", "FUJI_BLEACH_BYPASS", "Fuji_Eterna Bleach Bypass.dtstyle"),
 ]
 
 
@@ -208,14 +219,6 @@ def ciede2000(lab1: np.ndarray, lab2: np.ndarray) -> np.ndarray:
     return np.sqrt(np.maximum(0.0, np.sum(v * v, axis=-1)))
 
 
-def load_haldclut(png_path: Path) -> np.ndarray:
-    """Load 216x216 level-6 HaldCLUT PNG as (36, 36, 36, 3) float64 indexed [b, g, r, c]."""
-    arr = np.asarray(Image.open(png_path).convert("RGB"), dtype=np.float64) / 255.0
-    n = 36
-    assert arr.shape == (216, 216, 3), f"unexpected HaldCLUT shape {arr.shape}"
-    return arr.reshape(n, n, n, 3)
-
-
 def eval_haldclut(lut: np.ndarray, srgb_in: np.ndarray) -> np.ndarray:
     """Trilinear interpolation on (N, N, N, 3) HaldCLUT indexed [b, g, r, c]."""
     n = lut.shape[0]
@@ -244,14 +247,6 @@ def eval_haldclut(lut: np.ndarray, srgb_in: np.ndarray) -> np.ndarray:
     c0 = c00 * (1.0 - dg) + c10 * dg
     c1 = c01 * (1.0 - dg) + c11 * dg
     return c0 * (1.0 - db) + c1 * db
-
-
-def load_xml_tonecurve(xml_path: Path) -> tuple[np.ndarray, np.ndarray]:
-    txt = xml_path.read_text(encoding="utf-8")
-    pts = re.findall(r'h="([^"]+)"\s+v="([^"]+)"', txt)
-    h = np.array([float(p[0]) for p in pts], dtype=np.float64)
-    v = np.array([float(p[1]) for p in pts], dtype=np.float64)
-    return h, v
 
 
 def pchip_interp(x: np.ndarray, y: np.ndarray, xq: np.ndarray) -> np.ndarray:
@@ -293,30 +288,20 @@ def pchip_interp(x: np.ndarray, y: np.ndarray, xq: np.ndarray) -> np.ndarray:
     return h00 * y[idx] + h10 * h[idx] * d[idx] + h01 * y[idx + 1] + h11 * h[idx] * d[idx + 1]
 
 
-def extract_neutral_gamma96(lut: np.ndarray, xml_path: Path | None) -> tuple[np.ndarray, np.ndarray]:
-    """Extract smooth monotone 96-knot 10-bit gamma table at Sony KNOTS + neutral 18% grey RGB."""
-    n = lut.shape[0]
-    grid_srgb = np.linspace(0.0, 1.0, n)
-    diag_rgb = np.array([lut[i, i, i] for i in range(n)], dtype=np.float64)
-    diag_y = 0.2126 * diag_rgb[:, 0] + 0.7152 * diag_rgb[:, 1] + 0.0722 * diag_rgb[:, 2]
+def load_style_evaluator():
+    """The darktable colorchecker + tonecurve evaluator of fit-extended-isp.py."""
+    spec = importlib.util.spec_from_file_location("fit_ext", str(Path(__file__).resolve().parent / "fit-extended-isp.py"))
+    ext = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ext)
+    return ext.make_dtstyle_eval
 
+
+def extract_neutral_gamma96(look) -> np.ndarray:
+    """Monotone 96-knot 10-bit table of a look's neutral axis."""
     r_acr = ACR_GREY_LIN * (KNOTS / GREY_KNOT)
-    if xml_path is not None and xml_path.exists():
-        h, v = load_xml_tonecurve(xml_path)
-        v_interp = pchip_interp(h, v, np.clip(r_acr, 0.0, 1.0))
-        out_srgb = np.where(r_acr >= 1.0, linear_to_srgb(v[-1]), linear_to_srgb(v_interp))
-    else:
-        in_srgb = linear_to_srgb(np.clip(r_acr, 0.0, 1.0))
-        out_srgb = np.where(r_acr >= 1.0, diag_y[-1], pchip_interp(grid_srgb, diag_y, in_srgb))
-
-    codes = np.clip(np.round(out_srgb * 1023.0), 0, 1023)
-    for i in range(1, len(codes)):
-        if codes[i] < codes[i - 1]:
-            codes[i] = codes[i - 1]
-
-    g_srgb = float(linear_to_srgb(np.array([ACR_GREY_LIN]))[0])
-    grey_rgb = eval_haldclut(lut, np.array([[g_srgb, g_srgb, g_srgb]]))[0]
-    return codes.astype(np.float64), grey_rgb
+    out = look(np.repeat(r_acr[:, None], 3, axis=1))
+    y = 0.2126 * out[:, 0] + 0.7152 * out[:, 1] + 0.0722 * out[:, 2]
+    return np.maximum.accumulate(np.clip(np.round(y * 1023.0), 0, 1023)).astype(np.float64)
 
 
 def wb_shift_gain(ab: int, gm: int) -> np.ndarray:
@@ -462,43 +447,23 @@ def format_java_matrix(name: str, q14: np.ndarray) -> str:
     return f"    private static final int[] {name}_Q14 = {{ {vals} }};"
 
 
-# ---- Sony A6000 FW 3.21 hardware 5x9x9 YCbCr 3D LUT (verified from av-cam.bin 0x43bef2ac & 0x43bef5f2) ----
-# Natural node index: nat = 81 * y + 9 * cb + cr (y in 0..4, cb/cr in 0..8); hardware SRAM slot = LUT3D_PERM[nat].
-LUT3D_PERM = [
-    0, 75, 1, 76, 2, 77, 3, 78, 4, 135, 195, 136, 196, 137, 197, 138, 198, 139,
-    5, 79, 6, 80, 7, 81, 8, 82, 9, 140, 199, 141, 200, 142, 201, 143, 202, 144,
-    10, 83, 11, 84, 12, 85, 13, 86, 14, 145, 203, 146, 204, 147, 205, 148, 206, 149,
-    15, 87, 16, 88, 17, 89, 18, 90, 19, 150, 207, 151, 208, 152, 209, 153, 210, 154,
-    20, 91, 21, 92, 22, 93, 23, 94, 24, 243, 293, 244, 294, 245, 295, 246, 296, 247,
-    333, 373, 334, 374, 335, 375, 336, 376, 337, 248, 297, 249, 298, 250, 299, 251, 300, 252,
-    338, 377, 339, 378, 340, 379, 341, 380, 342, 253, 301, 254, 302, 255, 303, 256, 304, 257,
-    343, 381, 344, 382, 345, 383, 346, 384, 347, 258, 305, 259, 306, 260, 307, 261, 308, 262,
-    348, 385, 349, 386, 350, 387, 351, 388, 352, 263, 309, 264, 310, 265, 311, 266, 312, 267,
-    25, 95, 26, 96, 27, 97, 28, 98, 29, 155, 211, 156, 212, 157, 213, 158, 214, 159,
-    30, 99, 31, 100, 32, 101, 33, 102, 34, 160, 215, 161, 216, 162, 217, 163, 218, 164,
-    35, 103, 36, 104, 37, 105, 38, 106, 39, 165, 219, 166, 220, 167, 221, 168, 222, 169,
-    40, 107, 41, 108, 42, 109, 43, 110, 44, 170, 223, 171, 224, 172, 225, 173, 226, 174,
-    45, 111, 46, 112, 47, 113, 48, 114, 49, 268, 313, 269, 314, 270, 315, 271, 316, 272,
-    353, 389, 354, 390, 355, 391, 356, 392, 357, 273, 317, 274, 318, 275, 319, 276, 320, 277,
-    358, 393, 359, 394, 360, 395, 361, 396, 362, 278, 321, 279, 322, 280, 323, 281, 324, 282,
-    363, 397, 364, 398, 365, 399, 366, 400, 367, 283, 325, 284, 326, 285, 327, 286, 328, 287,
-    368, 401, 369, 402, 370, 403, 371, 404, 372, 288, 329, 289, 330, 290, 331, 291, 332, 292,
-    50, 115, 51, 116, 52, 117, 53, 118, 54, 175, 227, 176, 228, 177, 229, 178, 230, 179,
-    55, 119, 56, 120, 57, 121, 58, 122, 59, 180, 231, 181, 232, 182, 233, 183, 234, 184,
-    60, 123, 61, 124, 62, 125, 63, 126, 64, 185, 235, 186, 236, 187, 237, 188, 238, 189,
-    65, 127, 66, 128, 67, 129, 68, 130, 69, 190, 239, 191, 240, 192, 241, 193, 242, 194,
-    70, 131, 71, 132, 72, 133, 73, 134, 74,
-]
+# ---- Sony A6000 FW 3.21 hardware 5x9x9 YCbCr 3D LUT ----
+# Natural node index: nat = 81 * y + 9 * cb + cr (y in 0..4, cb/cr in 0..8). The SRAM is split in eight banks by the
+# parity of (y, cb, cr), each filled in natural order.
+def _sram_slots() -> list[int]:
+    order = sorted(range(405), key=lambda n: (((n // 81) & 1) << 2 | ((n // 9 % 9) & 1) << 1 | ((n % 9) & 1), n))
+    slots = [0] * 405
+    for slot, nat in enumerate(order):
+        slots[nat] = slot
+    return slots
 
-# A6000 FW 3.21 chroma decompanding table (av-cam.bin 0x43bef5f2): companded |u| in [0..128] -> linear 10-bit |C| in [0..512]
-A6000_CHROMA_T2 = np.array([
-    0, 2, 3, 4, 6, 7, 9, 10, 12, 13, 15, 16, 18, 19, 21, 23, 24, 26, 28, 29, 31, 33, 35, 37,
-    39, 41, 43, 44, 47, 49, 51, 53, 55, 57, 59, 61, 64, 66, 68, 71, 73, 76, 78, 81, 83, 86, 88, 91,
-    94, 96, 99, 102, 105, 108, 111, 114, 117, 120, 123, 126, 129, 133, 136, 140, 143, 146, 150, 154,
-    157, 161, 165, 169, 172, 176, 180, 184, 189, 193, 197, 201, 206, 210, 215, 219, 224, 228, 233, 238,
-    243, 248, 253, 258, 263, 269, 274, 280, 285, 291, 297, 302, 308, 314, 320, 326, 333, 339, 346, 352,
-    359, 365, 372, 379, 386, 393, 401, 408, 416, 423, 431, 439, 447, 455, 463, 471, 480, 488, 497, 506, 512,
-], dtype=np.float64)
+
+LUT3D_PERM = _sram_slots()
+
+# chroma companding of the hardware 3D LUT: without a private measurement a straight line is assumed
+if "chroma_t2" not in _PRIVATE_CURVES:
+    print("note: no private chroma curve (RECIPELAB_SONY_CURVES); assuming linear companding", file=sys.stderr)
+A6000_CHROMA_T2 = np.array(_PRIVATE_CURVES.get("chroma_t2", np.linspace(0, 512, 129)), dtype=np.float64)
 
 YCC_KR, YCC_KB = 0.2126, 0.0722
 YCC_KG = 1.0 - YCC_KR - YCC_KB
@@ -622,7 +587,7 @@ def emit_isp_lut3d_java(lut_tables: list[tuple[str, np.ndarray]], model: str) ->
         " *",
         f" * Generated by tools/fit-fuji-isp.py (--lut3d-model {model}). Each table stores 405 nodes x 3 signed 7-bit",
         " * deltas (dY, dCb, dCr in [-64, +63]) in natural order (81*y + 9*cb + cr), scattered to the ISP's 8 parity-",
-        " * interleaved SRAM banks (0xF3217000..0xF3217880) through PERM (verified from A6000 FW 3.21 av-cam.bin 0x43bef2ac).",
+        " * interleaved SRAM banks (0xF3217000..0xF3217880) through PERM.",
         " *",
         " * Camera-free (no android.* imports) so tools/test.sh runs on plain JDK and Android 2.3.7 (SDK 10).",
         " */",
@@ -694,15 +659,14 @@ def emit_isp_lut3d_java(lut_tables: list[tuple[str, np.ndarray]], model: str) ->
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("lut_repo", type=Path, help="Path to cloned abpy/FujifilmCameraProfiles repo")
+    ap.add_argument("style_repo", type=Path, help="Path to cloned bastibe/Darktable-Film-Simulation-Panel repo")
     ap.add_argument("--emit-java", action="store_true", help="Print Java tables for IspProfiles.java")
     ap.add_argument("--emit-lut3d-java", type=Path, default=None, help="Write IspLut3D.java with fitted 5x9x9 3D LUTs")
     ap.add_argument("--lut3d-model", choices=["companded", "linear"], default="companded", help="Hardware chroma model for 5x9x9 3D LUT")
     ap.add_argument("--json-out", type=Path, default=None, help="Optional JSON report path")
     args = ap.parse_args()
 
-    png_dir = args.lut_repo / "png lut"
-    xml_dir = args.lut_repo / "xml tables"
+    make_style_eval = load_style_evaluator()
 
     train_lin, train_w, cc0_lin, dense_lin, skin_idx = build_training_set()
     train_srgb = linear_to_srgb(train_lin)
@@ -733,16 +697,17 @@ def main() -> None:
     java_matrices = []
     java_lut3ds = []
 
-    for code, label, const_name, png_stem, xml_stem, wb_ab, wb_gm in FUJI_SIMS:
-        lut = load_haldclut(png_dir / f"{png_stem}_sRGB.png")
-        xml_path = (xml_dir / f"{xml_stem}.txt") if xml_stem else None
+    for code, label, const_name, style_file in FUJI_SIMS:
+        look = make_style_eval(args.style_repo / "styles" / style_file)
+        wb_ab, wb_gm = 0, 0
 
-        gamma96, grey_rgb = extract_neutral_gamma96(lut, xml_path)
+        gamma96 = extract_neutral_gamma96(look)
+        grey_rgb = look(np.full((1, 3), ACR_GREY_LIN))[0]
         gain = wb_shift_gain(wb_ab, wb_gm)
 
-        tgt_train_lab = srgb_to_lab(eval_haldclut(lut, train_srgb))
-        tgt_cc0 = eval_haldclut(lut, cc0_srgb)
-        tgt_dense = eval_haldclut(lut, dense_srgb)
+        tgt_train_lab = srgb_to_lab(look(train_lin))
+        tgt_cc0 = look(cc0_lin)
+        tgt_dense = look(dense_lin)
         tgt_cc0_lab = srgb_to_lab(tgt_cc0)
         tgt_dense_lab = srgb_to_lab(tgt_dense)
 
@@ -761,7 +726,7 @@ def main() -> None:
 
         # Fit 5x9x9 YCbCr residual 3D LUT on top of Phase 1 (Gamma + 3x3 Matrix)
         ph1_lut_fit = isp_forward(lut_fit_lin * gain, m_hw, gamma96)
-        tgt_lut_fit = eval_haldclut(lut, lut_fit_srgb)
+        tgt_lut_fit = look(lut_fit_lin)
         delta_5x9x9 = fit_3dlut_5x9x9(ph1_lut_fit, tgt_lut_fit, lut_fit_w, model=args.lut3d_model, lam_smooth=1.5, lam_l2=0.02)
 
         ph2_cc = apply_3dlut_5x9x9(ph1_cc, delta_5x9x9, model=args.lut3d_model)

@@ -33,8 +33,8 @@ class DevToolsTest {
     }
 
     @Test void theSampleRowNamesTheWholeTable() {
-        assertEquals("Shoot samples — 89 recipes", DevTools.rowLabel(DevTools.ROW_SAMPLES, false, 0));
-        assertEquals(89, Recipes.ALL.length, "the label counts the table, so the table is what it must count");
+        assertEquals("Shoot samples — 82 recipes", DevTools.rowLabel(DevTools.ROW_SAMPLES, false, 0));
+        assertEquals(82, Recipes.ALL.length, "the label counts the table, so the table is what it must count");
     }
 
     @Test void oneTurnOfTheMenuVisitsEveryRowItDefines() {
@@ -246,12 +246,13 @@ class DevToolsTest {
     // ---- About
     @Test void aboutShowsVersionCameraFirmwarePlatformAndSource() {
         String[][] a = DevTools.about("9.8.7", null, "3.21", "");
-        assertEquals(5, a.length, "the facts; the sponsor ask is the footer");
+        assertEquals(6, a.length, "the facts; the sponsor ask is the footer");
         assertEquals("version", a[0][0]); assertEquals("9.8.7", a[0][1]);
         assertEquals("camera", a[1][0]); assertEquals("unknown", a[1][1], "no model from the camera");
         assertEquals("firmware", a[2][0]); assertEquals("3.21", a[2][1]);
         assertEquals("platform", a[3][0]); assertEquals("unknown", a[3][1], "an empty platform string");
-        assertEquals("source", a[4][0]);
+        assertEquals("source", a[4][0]); assertEquals("github.com/nzzlinh/recipe-lab-sony-pmca", a[4][1]);
+        assertEquals("Based on Recipe Lab by André Domingues", a[5][1], "GPL-3.0 7(b) attribution");
         assertEquals("unknown", DevTools.about(null, null, null, null)[2][1], "no firmware from the camera");
         String[] f = DevTools.aboutFooter();
         assertEquals("Love this app? Leave a tip!", f[0], "the README's ask");

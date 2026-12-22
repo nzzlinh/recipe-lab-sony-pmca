@@ -33,7 +33,7 @@ src/com/voxivoid/recipelab/
   MainActivity.java            UI state, key handling, the camera (CameraEx via reflection), store + sync
   Params.java                  the parameter rows: slot ids, store encodings, preview parameters, chip
                                navigation, HUD strings — pure functions, no Android, covered by test/
-  Recipes.java                 the 89-entry table (the factory look, FACTORY, first in Sony, then the 76 others, then the
+  Recipes.java                 the 82-entry table (the factory look, FACTORY, first in Sony, then the 76 others, then the
                                twelve picture profiles in Pic Profiles), brands,
                                GROUP_START / GROUP_COUNT, list navigation
   Favorites.java               the favorites list: stored by name in the app's preferences, and how the browser
@@ -157,7 +157,7 @@ The **developer menu** holds the tools that are not part of using the app:
 |---|---|
 | **Settings snapshot** / **Settings diff** | the snapshot / diff tool below; the row's name says which half is next |
 | **Read-only check — 26 slots** | the read-only check below: does this body flag any slot a recipe writes |
-| **Shoot samples — 89 recipes** | the sample run below |
+| **Shoot samples — 82 recipes** | the sample run below |
 | **Settle delay** | a value — the delay the sample run waits after applying a recipe; left / right step through 0.8 / 1.2 / 2.0 / 3.0 / 5.0 s in place (centre steps forward), kept in the app's preferences |
 | **Key logger** | every key event on screen, newest first, and appended to `RECIPLAB/LOGS/KEYS.TXT` on the card (`keys.txt` in `getFilesDir()` without one): scan code, down / up, repeat count, Sony's logic code; the header is the model, the platform and what the probe found. Nothing else happens while it runs; **hold MENU** leaves |
 
@@ -314,7 +314,7 @@ Evidence and the wider register map are in the a6000-qemu research repo (`docs/A
 
 | chip | values | what it does to the tables |
 |---|---|---|
-| GAMMA | *Off*, S-Log2, S-Log3, ITU709, HLG, Movie, Still, Cine1-4, ITU709(800%) | the base curve: a published formula, or from Movie on a table from the A6500 firmware (`tools/sony-gamma.py`), sampled with its 18% grey on knot 76 like the formulas. *Off* is no profile: the helper's `off`, the other chips hidden. A step on the chip sets COLOR to the curve's own (`IspProfiles.defaultGamut`; Studio does the same) |
+| GAMMA | *Off*, S-Log2, S-Log3, ITU709, HLG, the fitted film curves | the base curve: a published formula, or a table fitted by `tools/fit-*.py`, sampled with its 18% grey on knot 76 like the formulas. *Off* is no profile: the helper's `off`, the other chips hidden. A step on the chip sets COLOR to the curve's own (`IspProfiles.defaultGamut`; Studio does the same) |
 | COLOR | Camera (BT.709, no change), S-Gamut3 (= S-Gamut), S-Gamut3.Cine, BT.2020 | the gamut matrix `inv(M_target) · M_709` |
 | BLACK | -15 .. +15 | black level: 3 code values per step at black, fading to none at white |
 | B.GAMMA, B.RANGE | -7 .. +7; Narrow / Middle / Wide (15 / 25 / 40% of the output) | black gamma: `top · (y/top)^e` under the range, `e = 2^(-0.6·level/7)`. B.RANGE shows only with B.GAMMA ≠ 0 |
@@ -471,7 +471,7 @@ plus `family`. A recipe with one is written in format 3 (`RecipeFormatV3`): form
 | `amber-blue`, `green-magenta` | -7 .. +7, amber / green positive | 0 |
 | `exposure` | -5.0 .. +5.0 in thirds, as the chip shows it: `+0.7`, `-1.3`, `0` | 0 |
 | `dro` | `off`, `auto`, `1` .. `5` | auto |
-| `gamma` | format 3 only: `off`, `s-log2`, `s-log3`, `itu709`, `hlg`, `movie`, `still`, `cine1`..`cine4`, `itu709-800` (a file from a test build with `logc3` loads with no profile, `awg3` as `camera`). `off` is a recipe without a profile, and the keys below are not read | off |
+| `gamma` | (`movie`, `still`, `cine1`..`cine4` and `itu709-800` are withdrawn: still read, applied as BT.709) format 3 only: `off`, `s-log2`, `s-log3`, `itu709`, `hlg`, `movie`, `still`, `cine1`..`cine4`, `itu709-800` (a file from a test build with `logc3` loads with no profile, `awg3` as `camera`). `off` is a recipe without a profile, and the keys below are not read | off |
 | `color-mode` | `camera`, `s-gamut3`, `s-gamut3-cine`, `bt2020` | camera |
 | `black-level` | -15 .. +15 | 0 |
 | `black-gamma`, `black-gamma-range` | -7 .. +7; `narrow`, `middle`, `wide` | 0; middle |
@@ -945,7 +945,7 @@ against a SHA-256 pinned in the script (`JUNIT_JAR=<path>` points it at a copy w
 
 | | |
 |---|---|
-| `RecipesTest` | the table itself — 89 entries (the factory look, the 76 film looks and the twelve picture profiles), group order, every value inside its row's range, kelvin in whole hundreds, sub-parameters that exist for the effect; labels, `summary()`, wrap-around navigation |
+| `RecipesTest` | the table itself — 82 entries (the factory look, the 76 film looks and the five picture profiles), group order, every value inside its row's range, kelvin in whole hundreds, sub-parameters that exist for the effect; labels, `summary()`, wrap-around navigation |
 | `ParamsCodecTest` | how the store encodes each row (DRO bytes, any Picture Profile reading as on, magenta-positive G-M, the quality pair, signed vs unsigned slots) and how it reads back |
 | `ParamsWritesTest` | which bytes ENTER writes for a recipe — golden lists for a few, and every recipe stored over a factory camera, then on top of each other, read back through the same decoder |
 | `ParamsPreviewTest` | the `Camera.Parameters` the live preview sets, recipe by recipe |

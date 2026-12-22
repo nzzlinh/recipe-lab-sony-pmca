@@ -594,7 +594,11 @@ final class Params {
         if (row == R_WBMODE) { edit[R_WBMODE] = edit[R_WBMODE] == WB_KELVIN ? WB_AUTO : WB_KELVIN; return false; }
         if (row == R_SUB) { String[] sv = Recipes.subValues(edit[R_PE]); int n = sv == null ? 1 : sv.length; edit[R_SUB] = (edit[R_SUB] + n + dir) % n; return false; }
         if (row == R_STYLE) { int n = ROW_MAX[row] - ROW_MIN[row] + 1; do { edit[row] = ROW_MIN[row] + ((edit[row] - ROW_MIN[row] + n + dir) % n); } while (!Recipes.styleKnown(edit[row])); return false; }   // unidentified enum values are skipped
-        if (isChoice(row)) { int n = ROW_MAX[row] - ROW_MIN[row] + 1; edit[row] = ROW_MIN[row] + ((edit[row] - ROW_MIN[row] + n + dir) % n); }   // choices wrap around
+        if (row == R_GAMMA) {                                          // wraps, past the withdrawn curves
+            int n = ROW_MAX[row] + 1;
+            do { edit[row] = (edit[row] + n + dir) % n; } while (IspProfiles.isWithdrawn(edit[row]));
+        }
+        else if (isChoice(row)) { int n = ROW_MAX[row] - ROW_MIN[row] + 1; edit[row] = ROW_MIN[row] + ((edit[row] - ROW_MIN[row] + n + dir) % n); }   // choices wrap around
         else edit[row] = clamp(edit[row] + dir, ROW_MIN[row], ROW_MAX[row]);                                                                  // numbers clamp
         if (row == R_GAMMA) edit[R_GAMUT] = IspProfiles.defaultGamut(edit[R_GAMMA]);
         if (row == R_QUAL && edit[R_QUAL] == Q_RAW) edit[R_QUAL] = dir > 0 ? Q_RAWJPG : Q_STD;   // RAW alone is not offered

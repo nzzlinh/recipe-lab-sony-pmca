@@ -127,8 +127,8 @@ No. The camera's custom-key list is fixed in firmware and apps cannot add themse
 
 ## Can I get S-Log, V-Log or a flat profile?
 
-On some bodies, yes. The **Pic Profiles** group has S-Log2, S-Log3, HLG, ITU709 and Sony's own Movie, Still, Cine1–4
-and ITU709(800%) curves (taken from the A6500's firmware), and the GAMMA chip adds a profile to any recipe, with black
+On some bodies, yes. The **Pic Profiles** group has S-Log2, S-Log3, HLG and ITU709 curves, and the GAMMA chip adds a
+profile to any recipe, with black
 level, black gamma, knee, colour saturation, colour phase and an S-curve to shape it. The app writes the curve into the
 camera's memory: it lasts until the camera is switched off, and the app puts it back at the next power-on.
 

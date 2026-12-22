@@ -142,7 +142,9 @@ final class DevTools {
             { Lang.t("about_camera"), orShown(model) },
             { Lang.t("about_firmware"), orShown(firmware) },
             { Lang.t("about_platform"), orShown(platform) },
-            { Lang.t("about_source"), "github.com/voxivoid/recipe-lab-sony-pmca" },
+            { Lang.t("about_source"), "github.com/nzzlinh/recipe-lab-sony-pmca" },
+            // GPL-3.0 7(b): the attribution upstream requires a modified version to show; kept in English
+            { "GPL-3.0", "Based on Recipe Lab by André Domingues" },
         };
     }
 

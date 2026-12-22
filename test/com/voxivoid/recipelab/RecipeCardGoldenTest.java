@@ -98,7 +98,7 @@ class RecipeCardGoldenTest {
         String f = new String(Files.readAllBytes(FILE), StandardCharsets.UTF_8);
         for (String s : new String[] { "Picture Effect=Soft high-key · Blue", "Picture Effect=Posterization · B&W", "Picture Effect=Posterization · Colour",
                 "Picture Effect=Toy camera · Normal", "Picture Effect=HDR art|", "DRO=Auto", "DRO=Off", "DRO=Level 3", "Knee=Off",
-                "White balance=Auto A7 M7", "White balance=As set", "Gamma=Cine4" })
+                "White balance=Auto A7 M7", "White balance=As set", "Gamma=HLG" })
             assertTrue(f.contains(s), s);
         assertFalse(f.contains("Picture Effect=HDR art|Saturation"), "an effect lists no style settings");
     }
