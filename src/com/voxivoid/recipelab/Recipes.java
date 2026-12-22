@@ -125,18 +125,18 @@ public class Recipes {
         new Recipe(SONY,  "Sony FL (film-like)",                 NEUTRAL, -3, -1,  0, AUTO, 0,     1,  0),
         new Recipe(SONY,  "Sony IN (instant)",                   NEUTRAL, -3, -3,  0, AUTO, 0,     0, -1),
         new Recipe(SONY,  "Sony SH (soft high-key)",             LIGHT,   -2, -2,  0, AUTO, 0,     1,  0,  5,  3, 6),
-        // ---- Fujifilm simulations
-        new Recipe(FSIM,  "Provia",                              STD,      1,  0,  0, AUTO, 0,     0,  0,  0,  0, 6),
-        new Recipe(FSIM,  "Velvia",                              VIVID,    3,  2,  0, AUTO, 0,     0,  0),
-        new Recipe(FSIM,  "Astia",                               PORTRAIT, 0, -1,  0, AUTO, 0,     1,  0,  0,  1, 6),
-        new Recipe(FSIM,  "Classic Chrome",                      STD,     -1,  2,  0, AUTO, 0,     3,  1,  0, -1, 6),   // golden with muted blues; Neutral -3 A2 came out grey-beige
-        new Recipe(FSIM,  "Classic Negative",                    STD,     -3,  3,  1, AUTO, 0,    -1,  1,  0,  0, 6),
-        new Recipe(FSIM,  "Nostalgic Neg",                       STD,      1,  0,  0, AUTO, 0,     3,  0,  0,  0, 6),   // amber and saturated; Retro Photo washed it out
-        new Recipe(FSIM,  "Reala Ace",                           STD,      0,  1,  0, AUTO, 0,     0,  0),
-        new Recipe(FSIM,  "Pro Neg Std",                         PORTRAIT,-2, -1,  0, AUTO, 0,     0,  0),
-        new Recipe(FSIM,  "Pro Neg Hi",                          PORTRAIT,-2,  1,  0, AUTO, 0,     0,  0),
-        new Recipe(FSIM,  "Eterna",                              NEUTRAL, -3, -2, -1, AUTO, 0,     0,  0,  0, -1, 3),
-        new Recipe(FSIM,  "Eterna Bleach Bypass",                NEUTRAL, -3,  3,  0, AUTO, 0,     0,  0,  0, -1, DRO_OFF),   // the store keeps sat -3 at most, so DRO off carries the rest
+        // ---- Fujifilm simulations (hardware ISP 96-knot gamma LUT + 3x3 colour matrix fitted via CIEDE2000; DRO off)
+        fujiSim("Provia",               IspProfiles.FUJI_PROVIA,         IspProfiles.G_FUJI_PROVIA,         0, 0),
+        fujiSim("Velvia",               IspProfiles.FUJI_VELVIA,         IspProfiles.G_FUJI_VELVIA,         0, 0),
+        fujiSim("Astia",                IspProfiles.FUJI_ASTIA,          IspProfiles.G_FUJI_ASTIA,          0, 0),
+        fujiSim("Classic Chrome",       IspProfiles.FUJI_CLASSIC_CHROME, IspProfiles.G_FUJI_CLASSIC_CHROME, 0, 0),
+        fujiSim("Classic Negative",     IspProfiles.FUJI_CLASSIC_NEG,    IspProfiles.G_FUJI_CLASSIC_NEG,    0, 0),
+        fujiSim("Nostalgic Neg",        IspProfiles.FUJI_NOSTALGIC_NEG,  IspProfiles.G_FUJI_NOSTALGIC_NEG,  2, 0),   // A2 matches neutral amber shift (CC24 DE00 3.03 -> 2.61)
+        fujiSim("Reala Ace",            IspProfiles.FUJI_REALA_ACE,      IspProfiles.G_FUJI_REALA_ACE,      0, 0),
+        fujiSim("Pro Neg Std",          IspProfiles.FUJI_PRO_NEG_STD,    IspProfiles.G_FUJI_PRO_NEG_STD,    0, 0),
+        fujiSim("Pro Neg Hi",           IspProfiles.FUJI_PRO_NEG_HI,     IspProfiles.G_FUJI_PRO_NEG_HI,     0, 0),
+        fujiSim("Eterna",               IspProfiles.FUJI_ETERNA,         IspProfiles.G_FUJI_ETERNA,         0, 0),
+        fujiSim("Eterna Bleach Bypass", IspProfiles.FUJI_BLEACH_BYPASS,  IspProfiles.G_FUJI_BLEACH_BYPASS,  0, 0),
         new Recipe(FSIM,  "Acros",                               MONO,     0,  1,  1, AUTO, 0,     0,  0),
         new Recipe(FSIM,  "Acros +Ye (yellow filter)",           MONO,     0,  1,  1, K,    4000,  0,  0),
         new Recipe(FSIM,  "Acros +R (red filter)",               MONO,     0,  0,  0, K,    2500,  0,  0,  7,  0, 6),   // HC Mono: deep blacks, dramatic sky
@@ -226,6 +226,12 @@ public class Recipes {
     private static Recipe profile(String name, int curve, int gamut) {
         return new Recipe(PROFILES, name, STD, 0, 0, 0, AUTO, 0, 0, 0, 0, 0, DRO_OFF, 0, new IspProfiles.Look(curve, gamut));
     }
+
+    /** a colour-science-fitted Fujifilm simulation: Standard 0/0/0 + DRO off so the ISP gamma LUT, 3x3 matrix and 3D LUT act cleanly */
+    private static Recipe fujiSim(String name, int curve, int gamut, int ab, int gm) {
+        return new Recipe(FSIM, name, STD, 0, 0, 0, AUTO, 0, ab, gm, 0, 0, DRO_OFF, 0, new IspProfiles.Look(curve, gamut));
+    }
+
 
     /**
      * The camera's factory look: the first recipe of the Sony group, a recipe like the others — users looked for it and

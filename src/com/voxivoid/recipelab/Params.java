@@ -204,6 +204,7 @@ final class Params {
         int[] rows = new int[N];
         putLook(l, rows);
         rows[R_GAMMA] = IspProfiles.storedCurve(l.curve);
+        rows[R_GAMUT] = IspProfiles.storedGamut(l.gamut);
         StringBuilder s = new StringBuilder();
         for (int i = R_GAMMA; i <= R_SCURVE; i++) { if (i > R_GAMMA) s.append(','); s.append(rows[i]); }
         return s.toString();
@@ -218,7 +219,7 @@ final class Params {
         try { for (int i = 0; i < parts.length; i++) rows[R_GAMMA + i] = Integer.parseInt(parts[i].trim()); }
         catch (NumberFormatException e) { return null; }
         rows[R_GAMMA] = IspProfiles.curveFromStored(rows[R_GAMMA]);
-        if (rows[R_GAMUT] == IspProfiles.STORED_RETIRED_GAMUT) rows[R_GAMUT] = IspProfiles.CAMERA;
+        rows[R_GAMUT] = IspProfiles.gamutFromStored(rows[R_GAMUT]);
         IspProfiles.Look l = look(rows);
         return l != null && l.problem() == null ? l : null;
     }

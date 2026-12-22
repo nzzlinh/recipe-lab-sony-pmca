@@ -53,8 +53,8 @@ package com.voxivoid.recipelab;
 public final class RecipeShare {
     private RecipeShare() {}
 
-    /** the version of a recipe without a picture profile, and of one with */
-    public static final int VERSION = 1, VERSION_PROFILE = 2;
+    /** the version of a recipe without a picture profile, with a v2 profile, and with extended ISP curves/matrices */
+    public static final int VERSION = 1, VERSION_PROFILE = 2, VERSION_PROFILE_EXT = 3;
     public static final String PREFIX = "https://recipelab.io/r#";
     private static final String WWW_PREFIX = "https://www.recipelab.io/r#";
     /** this family's code in byte 1 */
@@ -77,7 +77,9 @@ public final class RecipeShare {
         if (l != null && l.curve == IspProfiles.OFF) l = null;
         int head = l == null ? HEAD : PROFILE_HEAD;
         byte[] b = new byte[head + name.length()];
-        b[0] = (byte) (l == null ? VERSION : VERSION_PROFILE);
+        int version = l == null ? VERSION
+                : (l.curve < IspProfiles.V2_CURVES && l.gamut < IspProfiles.V2_GAMUTS ? VERSION_PROFILE : VERSION_PROFILE_EXT);
+        b[0] = (byte) version;
         b[1] = FAMILY_CODE;
         b[2] = (byte) style;
         b[3] = (byte) (r.sat + 3);
@@ -134,14 +136,14 @@ public final class RecipeShare {
     static boolean codeNeedsNewerApp(String code) {
         int[] b = unBase64Url(code);
         if (b == null || b.length < 2) return false;
-        if (b[0] == VERSION || b[0] == VERSION_PROFILE) return b[1] != FAMILY_CODE;
-        return b[0] > VERSION_PROFILE;
+        if (b[0] == VERSION || b[0] == VERSION_PROFILE || b[0] == VERSION_PROFILE_EXT) return b[1] != FAMILY_CODE;
+        return b[0] > VERSION_PROFILE_EXT;
     }
 
-    /** The recipe a bare code carries (after the #), of either version; null when it cannot be read. */
+    /** The recipe a bare code carries (after the #), of any supported version; null when it cannot be read. */
     static Recipes.Recipe decodeCode(String code) {
         int[] b = unBase64Url(code);
-        if (b == null || b.length < 2 || (b[0] != VERSION && b[0] != VERSION_PROFILE)) return null;
+        if (b == null || b.length < 2 || (b[0] != VERSION && b[0] != VERSION_PROFILE && b[0] != VERSION_PROFILE_EXT)) return null;
         int head = b[0] == VERSION ? HEAD : PROFILE_HEAD;
         if (b[1] != FAMILY_CODE || b.length <= head) return null;   // made for other cameras
         if (b[2] >= STYLES.length || b[11] >= Recipes.PE_KEYS.length) return null;
@@ -150,7 +152,7 @@ public final class RecipeShare {
         if (sv == null ? b[12] != 0 : b[12] >= sv.length) return null;
         StringBuilder name = new StringBuilder();
         IspProfiles.Look look = null;
-        if (head == PROFILE_HEAD && (look = look(b)) == null) return null;
+        if (head == PROFILE_HEAD && (look = look(b, b[0])) == null) return null;
         for (int i = head; i < b.length; i++) {
             if (b[i] > 0x7f) return null;
             name.append((char) b[i]);
@@ -166,10 +168,12 @@ public final class RecipeShare {
         return CustomRecipes.problem(r) == null ? r : null;
     }
 
-    /** version 2's picture profile, bytes 13..22; null when a byte is out of its range */
-    private static IspProfiles.Look look(int[] b) {
+    /** version 2/3 picture profile, bytes 13..22; null when a byte is out of that version's range */
+    private static IspProfiles.Look look(int[] b, int version) {
+        int maxCurves = version == VERSION_PROFILE ? IspProfiles.V2_CURVES : IspProfiles.CURVES;
+        int maxGamuts = version == VERSION_PROFILE ? IspProfiles.V2_GAMUTS : IspProfiles.GAMUTS;
         int knee = b[18] == 0 ? IspProfiles.KNEE_OFF : b[18];
-        if (b[13] < 1 || b[13] >= IspProfiles.CURVES || b[14] >= IspProfiles.GAMUTS || b[17] >= IspProfiles.RANGE_CODES.length
+        if (b[13] < 1 || b[13] >= maxCurves || b[14] >= maxGamuts || b[17] >= IspProfiles.RANGE_CODES.length
                 || b[15] > 2 * IspProfiles.BLACK_MAX || b[16] > 2 * IspProfiles.BGAMMA_MAX
                 || (b[18] != 0 && (b[18] < IspProfiles.KNEE_MIN || b[18] > IspProfiles.KNEE_MAX))
                 || b[19] > 2 * IspProfiles.SLOPE_MAX || b[20] > 2 * IspProfiles.SAT_MAX

@@ -145,8 +145,10 @@ class RecipeShareTest {
         assertEquals(4, Recipes.subValues(6).length, "part colour options");
         assertEquals(3, Recipes.subValues(5).length, "soft high-key options");
         assertEquals(2, Recipes.subValues(3).length, "posterization options");
-        assertEquals(12, IspProfiles.CURVES, "gammas, with 0 for none");
-        assertEquals(4, IspProfiles.GAMUTS, "colour modes");
+        assertEquals(12, IspProfiles.V2_CURVES, "v2 gammas, frozen");
+        assertEquals(4, IspProfiles.V2_GAMUTS, "v2 colour modes, frozen");
+        assertEquals(23, IspProfiles.CURVES, "v3 gammas, with 0 for none");
+        assertEquals(15, IspProfiles.GAMUTS, "v3 colour modes");
         assertEquals(3, IspProfiles.RANGE_CODES.length, "black gamma ranges");
     }
 
@@ -157,7 +159,9 @@ class RecipeShareTest {
             if (CustomRecipes.problem(r) != null) continue;
             String link = RecipeShare.encode(r);
             assertNotNull(link, b.name);
-            assertEquals(b.hasProfile() ? "Ag" : "AQ", link.substring(RecipeShare.PREFIX.length(), RecipeShare.PREFIX.length() + 2), b.name);
+            String want = !b.hasProfile() ? "AQ"
+                    : (b.look.curve < IspProfiles.V2_CURVES && b.look.gamut < IspProfiles.V2_GAMUTS ? "Ag" : "Aw");
+            assertEquals(want, link.substring(RecipeShare.PREFIX.length(), RecipeShare.PREFIX.length() + 2), b.name);
             assertSameRecipe(r, RecipeShare.decode(link), b.name);
         }
     }

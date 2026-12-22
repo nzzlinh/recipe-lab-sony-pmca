@@ -49,6 +49,17 @@ class IspGoldenTest {
         { "still-maxup", "still,camera,-15,7,middle,105,-5,32,-7,7" },
         { "itu709-800-maxdown", "itu709-800,s-gamut3,15,-7,wide,75,5,-32,7,-7" },
         { "cine1-scurve", "cine1,camera,0,0,middle,0,0,0,0,3" },
+        { "fuji-provia", "fuji-provia,fuji-provia,0,0,middle,0,0,0,0,0" },
+        { "fuji-velvia", "fuji-velvia,fuji-velvia,0,0,middle,0,0,0,0,0" },
+        { "fuji-astia", "fuji-astia,fuji-astia,0,0,middle,0,0,0,0,0" },
+        { "fuji-classic-chrome", "fuji-classic-chrome,fuji-classic-chrome,0,0,middle,0,0,0,0,0" },
+        { "fuji-classic-neg", "fuji-classic-neg,fuji-classic-neg,0,0,middle,0,0,0,0,0" },
+        { "fuji-nostalgic-neg", "fuji-nostalgic-neg,fuji-nostalgic-neg,0,0,middle,0,0,0,0,0" },
+        { "fuji-reala-ace", "fuji-reala-ace,fuji-reala-ace,0,0,middle,0,0,0,0,0" },
+        { "fuji-pro-neg-std", "fuji-pro-neg-std,fuji-pro-neg-std,0,0,middle,0,0,0,0,0" },
+        { "fuji-pro-neg-hi", "fuji-pro-neg-hi,fuji-pro-neg-hi,0,0,middle,0,0,0,0,0" },
+        { "fuji-eterna", "fuji-eterna,fuji-eterna,0,0,middle,0,0,0,0,0" },
+        { "fuji-bleach-bypass", "fuji-bleach-bypass,fuji-bleach-bypass,0,0,middle,0,0,0,0,0" },
     };
 
     /** a look from the file's spelling of it */

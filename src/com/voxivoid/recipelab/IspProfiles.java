@@ -22,23 +22,39 @@ final class IspProfiles {
     private IspProfiles() {}
 
     // ------------------------------------------------------------ the look: every parameter a profile recipe holds
-    /** gamma curves; OFF is no profile at all (the camera's own look). From MOVIE on, a curve is a firmware table. */
+    /** gamma curves; OFF is no profile at all (the camera's own look). From MOVIE on, a curve is a table (Sony firmware or fitted film simulation). */
     static final int OFF = 0, SLOG2 = 1, SLOG3 = 2, ITU709 = 3, HLG = 4,
-            MOVIE = 5, STILL = 6, CINE1 = 7, CINE2 = 8, CINE3 = 9, CINE4 = 10, ITU709_800 = 11, CURVES = 12;
+            MOVIE = 5, STILL = 6, CINE1 = 7, CINE2 = 8, CINE3 = 9, CINE4 = 10, ITU709_800 = 11,
+            FUJI_PROVIA = 12, FUJI_VELVIA = 13, FUJI_ASTIA = 14, FUJI_CLASSIC_CHROME = 15, FUJI_CLASSIC_NEG = 16,
+            FUJI_NOSTALGIC_NEG = 17, FUJI_REALA_ACE = 18, FUJI_PRO_NEG_STD = 19, FUJI_PRO_NEG_HI = 20,
+            FUJI_ETERNA = 21, FUJI_BLEACH_BYPASS = 22, CURVES = 23;
+    /** number of curves in share-link version 2 (frozen); newer curves encode as version 3 */
+    static final int V2_CURVES = 12;
     /** the file's spelling of each curve (frozen) and what the chip shows (canonical names, no language translates them) */
     static final String[] CURVE_CODES = { "off", "s-log2", "s-log3", "itu709", "hlg",
-            "movie", "still", "cine1", "cine2", "cine3", "cine4", "itu709-800" };
+            "movie", "still", "cine1", "cine2", "cine3", "cine4", "itu709-800",
+            "fuji-provia", "fuji-velvia", "fuji-astia", "fuji-classic-chrome", "fuji-classic-neg",
+            "fuji-nostalgic-neg", "fuji-reala-ace", "fuji-pro-neg-std", "fuji-pro-neg-hi",
+            "fuji-eterna", "fuji-bleach-bypass" };
     private static final String[] CURVE_LABEL = { null, "S-Log2", "S-Log3", "ITU709", "HLG",
-            "Movie", "Still", "Cine1", "Cine2", "Cine3", "Cine4", "ITU709(800%)" };
+            "Movie", "Still", "Cine1", "Cine2", "Cine3", "Cine4", "ITU709(800%)",
+            "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
+            "Fuji Nostalgic Neg", "Fuji Reala Ace", "Fuji Pro Neg Std", "Fuji Pro Neg Hi",
+            "Fuji Eterna", "Fuji Bleach Bypass" };
 
-    /** colour modes (gamuts): CAMERA keeps the camera's colour (BT.709), Sony's "ITU709 Matrix" */
-    static final int CAMERA = 0, SGAMUT3 = 1, SGAMUT3_CINE = 2, BT2020 = 3, GAMUTS = 4;
+    /** colour modes (gamuts): CAMERA keeps the camera's colour (BT.709); from G_FUJI_PROVIA on, fitted 3x3 colour-science matrices */
+    static final int CAMERA = 0, SGAMUT3 = 1, SGAMUT3_CINE = 2, BT2020 = 3,
+            G_FUJI_PROVIA = 4, G_FUJI_VELVIA = 5, G_FUJI_ASTIA = 6, G_FUJI_CLASSIC_CHROME = 7, G_FUJI_CLASSIC_NEG = 8,
+            G_FUJI_NOSTALGIC_NEG = 9, G_FUJI_REALA_ACE = 10, G_FUJI_PRO_NEG_STD = 11, G_FUJI_PRO_NEG_HI = 12,
+            G_FUJI_ETERNA = 13, G_FUJI_BLEACH_BYPASS = 14, GAMUTS = 15;
+    /** number of colour modes in share-link version 2 (frozen); newer modes encode as version 3 */
+    static final int V2_GAMUTS = 4;
 
     /**
-     * The colour mode a curve is published with, as the built-in Pic Profiles pair them: what changing GAMMA sets. Any
-     * other can be picked afterwards.
+     * The colour mode a curve is paired with: what changing GAMMA sets. Any other can be picked afterwards.
      */
     static int defaultGamut(int curve) {
+        if (curve >= FUJI_PROVIA && curve < CURVES) return G_FUJI_PROVIA + (curve - FUJI_PROVIA);
         switch (curve) {
             case SLOG2: return SGAMUT3;
             case SLOG3: return SGAMUT3_CINE;
@@ -49,8 +65,8 @@ final class IspProfiles {
 
     /**
      * LogC3 and ARRI Wide Gamut 3 were in test builds and are gone. Cards and preferences can still name them: the saved
-     * look keeps its old numbers ({@link #storedCurve}), so a saved ITU709 or HLG stays itself, and a LogC3 reads as no
-     * profile, an ARRI WG3 as the camera's colour.
+     * look keeps its old numbers ({@link #storedCurve}, {@link #storedGamut}), so a saved ITU709 or HLG stays itself,
+     * and a LogC3 reads as no profile, an ARRI WG3 as the camera's colour.
      */
     static final String RETIRED_CURVE = "logc3", RETIRED_GAMUT = "awg3";
     static final int STORED_RETIRED_CURVE = 3, STORED_RETIRED_GAMUT = 4;
@@ -58,8 +74,18 @@ final class IspProfiles {
     static int storedCurve(int curve) { return curve >= STORED_RETIRED_CURVE ? curve + 1 : curve; }
     /** the curve of a saved number; the retired one is {@link #OFF} */
     static int curveFromStored(int n) { return n == STORED_RETIRED_CURVE ? OFF : n > STORED_RETIRED_CURVE ? n - 1 : n; }
-    static final String[] GAMUT_CODES = { "camera", "s-gamut3", "s-gamut3-cine", "bt2020" };
-    private static final String[] GAMUT_LABEL = { "ITU709 Matrix", "S-Gamut3", "S-Gamut3.Cine", "BT.2020" };
+    /** the number a saved look keeps for a colour mode (leaves slot 4 retired for ARRI WG3) */
+    static int storedGamut(int gamut) { return gamut >= STORED_RETIRED_GAMUT ? gamut + 1 : gamut; }
+    /** the colour mode of a saved number; the retired one falls back to {@link #CAMERA} */
+    static int gamutFromStored(int n) { return n == STORED_RETIRED_GAMUT ? CAMERA : n > STORED_RETIRED_GAMUT ? n - 1 : n; }
+    static final String[] GAMUT_CODES = { "camera", "s-gamut3", "s-gamut3-cine", "bt2020",
+            "fuji-provia", "fuji-velvia", "fuji-astia", "fuji-classic-chrome", "fuji-classic-neg",
+            "fuji-nostalgic-neg", "fuji-reala-ace", "fuji-pro-neg-std", "fuji-pro-neg-hi",
+            "fuji-eterna", "fuji-bleach-bypass" };
+    private static final String[] GAMUT_LABEL = { "ITU709 Matrix", "S-Gamut3", "S-Gamut3.Cine", "BT.2020",
+            "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
+            "Fuji Nostalgic Neg", "Fuji Reala Ace", "Fuji Pro Neg Std", "Fuji Pro Neg Hi",
+            "Fuji Eterna", "Fuji Bleach Bypass" };
 
     /** black gamma ranges: the share of the output it reshapes, as Sony's Narrow / Middle / Wide */
     static final int NARROW = 0, MIDDLE = 1, WIDE = 2;
@@ -215,7 +241,72 @@ final class IspProfiles {
         337, 345, 353, 360, 367, 373, 380, 387, 400, 413, 426, 437, 449, 460, 472, 483, 494, 504, 514, 524, 534, 543, 552, 560,
         577, 592, 606, 619, 632, 644, 655, 665, 676, 685, 694, 702, 710, 717, 725, 732, 744, 756, 766, 775, 784, 792, 800, 806,
         813, 818, 824, 829, 834, 838, 842, 846, 859, 870, 878, 886, 891, 896, 900, 904, 910, 914, 917, 920, 922, 924, 925, 927 };
-    private static final int[][] TABLES = { MOVIE_TABLE, STILL_TABLE, CINE1_TABLE, CINE2_TABLE, CINE3_TABLE, CINE4_TABLE, ITU709_800_TABLE };
+    /**
+     * Fujifilm film-simulation 96-knot tone curves, extracted via monotone PCHIP from abpy/FujifilmCameraProfiles
+     * (CC-BY-NC-SA 4.0) and anchored so Provia matches the A6000's STILL curve at 18% grey (knot 76).
+     * Generated by tools/fit-fuji-isp.py; do not edit by hand.
+     */
+    private static final int[] FUJI_PROVIA_TABLE = {
+        13, 27, 43, 58, 72, 86, 99, 113, 127, 141, 154, 168, 182, 195, 208, 221, 233, 245, 257, 268, 280, 290, 301, 311,
+        321, 331, 341, 350, 359, 368, 376, 385, 400, 416, 431, 446, 460, 473, 485, 496, 507, 519, 530, 540, 550, 559, 569, 579,
+        597, 614, 630, 645, 660, 674, 687, 700, 711, 722, 733, 743, 753, 763, 772, 780, 797, 812, 827, 840, 853, 865, 877, 888,
+        898, 908, 918, 926, 934, 941, 948, 954, 975, 989, 1000, 1008, 1015, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] FUJI_VELVIA_TABLE = {
+        1, 5, 10, 16, 26, 41, 56, 71, 87, 103, 119, 136, 153, 169, 184, 199, 214, 228, 243, 258, 273, 286, 298, 310,
+        322, 333, 343, 353, 363, 373, 382, 390, 408, 424, 438, 451, 463, 476, 488, 500, 511, 521, 531, 540, 549, 558, 567, 575,
+        591, 606, 620, 633, 646, 658, 670, 681, 692, 702, 712, 722, 732, 741, 751, 761, 779, 798, 816, 834, 851, 867, 882, 897,
+        910, 923, 934, 945, 954, 962, 970, 976, 996, 1008, 1015, 1019, 1021, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] FUJI_ASTIA_TABLE = {
+        11, 23, 37, 50, 63, 74, 86, 99, 113, 127, 140, 153, 166, 179, 193, 207, 222, 235, 248, 261, 273, 286, 298, 309,
+        321, 331, 342, 352, 362, 372, 382, 391, 407, 423, 439, 454, 468, 482, 495, 507, 519, 531, 542, 553, 563, 572, 582, 592,
+        608, 624, 638, 652, 665, 677, 688, 699, 710, 720, 729, 738, 747, 756, 764, 772, 787, 801, 814, 827, 840, 851, 863, 874,
+        884, 894, 904, 913, 922, 930, 938, 945, 969, 986, 998, 1007, 1014, 1022, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] FUJI_CLASSIC_CHROME_TABLE = {
+        6, 15, 24, 36, 49, 61, 74, 88, 102, 116, 129, 143, 157, 171, 184, 198, 211, 224, 237, 249, 261, 273, 285, 296,
+        307, 317, 327, 337, 347, 356, 365, 375, 393, 410, 427, 444, 460, 473, 485, 501, 516, 528, 539, 551, 562, 574, 584, 595,
+        614, 632, 650, 666, 680, 694, 707, 719, 731, 741, 752, 762, 771, 780, 789, 797, 812, 827, 840, 853, 865, 877, 888, 898,
+        907, 917, 925, 933, 941, 948, 954, 959, 978, 992, 1002, 1009, 1016, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] FUJI_CLASSIC_NEG_TABLE = {
+        20, 30, 38, 47, 59, 71, 84, 96, 109, 122, 134, 146, 157, 169, 180, 191, 203, 214, 225, 236, 247, 257, 268, 279,
+        289, 300, 311, 322, 332, 343, 354, 365, 388, 409, 430, 450, 470, 488, 506, 523, 540, 556, 572, 588, 603, 617, 631, 644,
+        668, 690, 711, 730, 747, 763, 778, 790, 802, 814, 825, 836, 845, 853, 859, 866, 879, 892, 905, 915, 923, 930, 939, 947,
+        954, 961, 966, 971, 975, 980, 984, 987, 995, 1001, 1005, 1008, 1011, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012 };
+    private static final int[] FUJI_NOSTALGIC_NEG_TABLE = {
+        28, 43, 55, 67, 81, 95, 107, 121, 135, 151, 166, 181, 195, 209, 222, 235, 248, 260, 272, 283, 294, 304, 314, 324,
+        333, 342, 351, 360, 368, 376, 384, 392, 407, 423, 438, 453, 467, 480, 492, 504, 515, 526, 537, 548, 559, 570, 580, 590,
+        609, 627, 644, 660, 675, 690, 703, 715, 727, 738, 749, 758, 768, 776, 785, 793, 808, 823, 838, 851, 863, 875, 884, 893,
+        903, 914, 924, 934, 942, 949, 955, 960, 975, 985, 993, 998, 1003, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008 };
+    private static final int[] FUJI_REALA_ACE_TABLE = {
+        12, 28, 47, 65, 84, 102, 119, 134, 148, 162, 175, 188, 200, 212, 224, 236, 248, 258, 268, 278, 288, 297, 306, 315,
+        323, 332, 340, 348, 356, 364, 372, 380, 396, 412, 428, 444, 461, 476, 492, 507, 522, 536, 549, 563, 576, 589, 601, 613,
+        635, 656, 675, 692, 709, 724, 738, 751, 762, 773, 784, 793, 802, 811, 819, 827, 841, 854, 866, 877, 887, 897, 906, 914,
+        922, 929, 936, 942, 948, 954, 959, 964, 981, 995, 1005, 1013, 1019, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] FUJI_PRO_NEG_STD_TABLE = {
+        15, 32, 51, 68, 85, 101, 116, 130, 145, 160, 173, 186, 199, 212, 224, 236, 248, 259, 270, 281, 291, 301, 311, 320,
+        329, 337, 345, 353, 361, 370, 379, 388, 403, 418, 432, 446, 459, 472, 484, 496, 508, 519, 529, 540, 550, 560, 569, 579,
+        597, 614, 630, 646, 660, 674, 687, 699, 711, 722, 733, 743, 753, 762, 772, 780, 796, 812, 827, 840, 853, 866, 877, 888,
+        898, 908, 918, 926, 934, 941, 948, 954, 974, 989, 1000, 1008, 1015, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] FUJI_PRO_NEG_HI_TABLE = {
+        5, 12, 21, 30, 42, 55, 68, 81, 96, 110, 124, 139, 154, 169, 183, 197, 211, 224, 238, 251, 264, 276, 288, 300,
+        312, 323, 334, 344, 354, 364, 373, 383, 401, 418, 432, 446, 460, 472, 483, 495, 507, 517, 527, 538, 547, 557, 566, 575,
+        593, 609, 625, 641, 655, 669, 683, 695, 708, 719, 731, 741, 751, 761, 770, 779, 795, 811, 826, 840, 855, 868, 882, 894,
+        906, 918, 929, 939, 948, 957, 964, 971, 992, 1005, 1013, 1018, 1021, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] FUJI_ETERNA_TABLE = {
+        28, 56, 79, 99, 116, 133, 147, 160, 172, 184, 194, 205, 215, 225, 235, 245, 255, 265, 274, 283, 292, 301, 310, 319,
+        327, 335, 343, 351, 359, 368, 377, 385, 401, 416, 430, 444, 458, 471, 483, 495, 507, 519, 531, 541, 552, 561, 571, 580,
+        598, 614, 629, 643, 657, 669, 681, 693, 703, 713, 724, 733, 742, 750, 759, 767, 782, 796, 809, 821, 833, 844, 855, 865,
+        874, 883, 891, 899, 907, 915, 922, 928, 953, 973, 990, 1003, 1014, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] FUJI_BLEACH_BYPASS_TABLE = {
+        28, 39, 50, 61, 71, 80, 90, 99, 109, 119, 129, 139, 149, 159, 168, 178, 187, 196, 205, 216, 227, 239, 250, 262,
+        273, 283, 294, 305, 316, 326, 337, 348, 369, 391, 412, 433, 453, 472, 490, 507, 524, 540, 557, 573, 588, 602, 616, 630,
+        655, 678, 700, 720, 739, 756, 771, 783, 795, 806, 818, 830, 839, 847, 854, 861, 875, 888, 899, 908, 916, 924, 931, 938,
+        945, 952, 957, 963, 968, 972, 977, 980, 990, 995, 1001, 1006, 1007, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011 };
+    private static final int[][] TABLES = {
+        MOVIE_TABLE, STILL_TABLE, CINE1_TABLE, CINE2_TABLE, CINE3_TABLE, CINE4_TABLE, ITU709_800_TABLE,
+        FUJI_PROVIA_TABLE, FUJI_VELVIA_TABLE, FUJI_ASTIA_TABLE, FUJI_CLASSIC_CHROME_TABLE, FUJI_CLASSIC_NEG_TABLE,
+        FUJI_NOSTALGIC_NEG_TABLE, FUJI_REALA_ACE_TABLE, FUJI_PRO_NEG_STD_TABLE, FUJI_PRO_NEG_HI_TABLE,
+        FUJI_ETERNA_TABLE, FUJI_BLEACH_BYPASS_TABLE
+    };
 
     /** whether a curve is one of Sony's tables rather than a published formula */
     static boolean isTable(int curve) { return curve >= MOVIE && curve < CURVES; }
@@ -324,8 +415,39 @@ final class IspProfiles {
         return m;
     }
 
-    /** the matrix from BT.709 RGB to a colour mode's gamut: inv(M_target) · M_709 */
-    static double[][] gamut(int g) { return multiply(inverse(rgbToXyz(primaries(g), D65)), rgbToXyz(P709, D65)); }
+    /**
+     * Fitted 3x3 colour-science matrices (Q14, row-major, rows sum to 16384 so white stays white) matching Fujifilm
+     * Film Simulation 3D LUTs under CIEDE2000. Generated by tools/fit-fuji-isp.py; do not edit by hand.
+     */
+    private static final int[][] FUJI_MATRICES_Q14 = {
+        { 20191, -6469, 2662, 504, 14606, 1274, 674, -1588, 17298 },   // G_FUJI_PROVIA
+        { 23424, -10340, 3300, 42, 15980, 362, 104, -4606, 20886 },    // G_FUJI_VELVIA
+        { 19340, -4031, 1075, 500, 14866, 1018, 799, -1310, 16895 },   // G_FUJI_ASTIA
+        { 17721, -2781, 1444, 1212, 13214, 1958, 1140, 539, 14705 },   // G_FUJI_CLASSIC_CHROME
+        { 14985, -3538, 4937, 589, 12387, 3408, -208, 3743, 12849 },   // G_FUJI_CLASSIC_NEG
+        { 15494, -662, 1552, 668, 12903, 2813, -1036, 2686, 14734 },   // G_FUJI_NOSTALGIC_NEG (paired with WB A2)
+        { 15119, 66, 1199, 1133, 14057, 1194, 937, 766, 14681 },       // G_FUJI_REALA_ACE
+        { 16790, -2570, 2164, 539, 14278, 1567, 1078, -737, 16043 },   // G_FUJI_PRO_NEG_STD
+        { 17141, -3041, 2284, 657, 14574, 1153, 1148, -1235, 16471 },  // G_FUJI_PRO_NEG_HI
+        { 16311, -1750, 1823, 534, 14222, 1628, 220, 703, 15461 },     // G_FUJI_ETERNA
+        { 11388, 2104, 2892, 1550, 12351, 2483, 1304, 4512, 10568 },   // G_FUJI_BLEACH_BYPASS
+    };
+
+    /** whether a colour mode is a fitted 3x3 matrix table rather than a published primaries gamut */
+    static boolean isMatrixTable(int gamut) { return gamut >= G_FUJI_PROVIA && gamut < GAMUTS; }
+
+    /** the matrix from BT.709 RGB to a colour mode: inv(M_target) · M_709 for gamuts, or the fitted 3x3 table */
+    static double[][] gamut(int g) {
+        if (isMatrixTable(g)) {
+            int[] q = FUJI_MATRICES_Q14[g - G_FUJI_PROVIA];
+            return new double[][] {
+                { q[0] / 16384.0, q[1] / 16384.0, q[2] / 16384.0 },
+                { q[3] / 16384.0, q[4] / 16384.0, q[5] / 16384.0 },
+                { q[6] / 16384.0, q[7] / 16384.0, q[8] / 16384.0 },
+            };
+        }
+        return multiply(inverse(rgbToXyz(primaries(g), D65)), rgbToXyz(P709, D65));
+    }
 
     /**
      * A colour mode's luminance weights: the Y row of its RGB → XYZ matrix, what saturation keeps. Saturation runs on
@@ -378,18 +500,22 @@ final class IspProfiles {
     }
 
     // ------------------------------------------------------------ the helper's input file
-    static final int FILE_VERSION = 1, F_GAMMA = 1, F_MATRIX = 2;
-    /** profile.bin: "RLPP", version, flags, 96 gamma words, 9 Q14 matrix words; all little-endian 32-bit */
+    static final int FILE_VERSION = 1, FILE_VERSION_LUT3D = 2, F_GAMMA = 1, F_MATRIX = 2, F_LUT3D = 4;
+    /** profile.bin v1: "RLPP", version, flags, 96 gamma words, 9 Q14 matrix words; v2 appends 405 packed 3D LUT words */
     static final int FILE_SIZE = 4 + 4 + 4 + 96 * 4 + 9 * 4;
+    static final int FILE_SIZE_LUT3D = FILE_SIZE + IspLut3D.NODES * 4;
 
     static byte[] encode(Look l) {
         if (l == null || l.problem() != null) throw new IllegalArgumentException("no look: " + l);
-        byte[] b = new byte[FILE_SIZE];
+        byte[] d = IspLut3D.deltas(l.gamut);
+        boolean hasLut = d != null;
+        byte[] b = new byte[hasLut ? FILE_SIZE_LUT3D : FILE_SIZE];
         b[0] = 'R'; b[1] = 'L'; b[2] = 'P'; b[3] = 'P';
-        int o = put(b, 4, FILE_VERSION);
-        o = put(b, o, F_GAMMA | F_MATRIX);                 // always both: a switch to ITU709 must undo the last gamut
+        int o = put(b, 4, hasLut ? FILE_VERSION_LUT3D : FILE_VERSION);
+        o = put(b, o, hasLut ? (F_GAMMA | F_MATRIX | F_LUT3D) : (F_GAMMA | F_MATRIX));
         for (int g : gamma(l)) o = put(b, o, g);
         for (int t : matrixQ14(l)) o = put(b, o, t);
+        if (hasLut) for (int w : IspLut3D.packHardwareWords(d)) o = put(b, o, w);
         return b;
     }
     private static int put(byte[] b, int o, int v) {

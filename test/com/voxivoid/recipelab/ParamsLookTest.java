@@ -77,6 +77,9 @@ class ParamsLookTest {
         assertEquals(new IspProfiles.Look(IspProfiles.SLOG3, IspProfiles.SGAMUT3_CINE), Params.look(e));
         assertEquals(Recipes.DRO_OFF, e[R_DRO], "DRO off: nothing reshapes the curve");
         Params.stage(recipe("Velvia"), e);
+        assertEquals(new IspProfiles.Look(IspProfiles.FUJI_VELVIA, IspProfiles.G_FUJI_VELVIA), Params.look(e));
+        assertEquals(Recipes.DRO_OFF, e[R_DRO], "Fuji ISP sims keep DRO off");
+        Params.stage(recipe("Kodak Gold 200"), e);
         assertNull(Params.look(e), "a recipe without a profile turns it off");
         assertArrayEquals(factoryLookRows(), java.util.Arrays.copyOfRange(e, R_GAMMA, R_SCURVE + 1), "and leaves the profile rows neutral");
     }
@@ -139,7 +142,9 @@ class ParamsLookTest {
         assertTrue(Params.lookText(new IspProfiles.Look(IspProfiles.HLG, IspProfiles.BT2020)).startsWith("5,"));
         assertNull(Params.lookFrom("3,4,0,0,1,74,0,0,0,0"), "LogC3 is no profile");
         assertEquals(IspProfiles.MOVIE, Params.lookFrom("6,0,0,0,1,74,0,0,0,0").curve);
-        assertNull(Params.lookFrom("13,0,0,0,1,74,0,0,0,0"), "past the last curve");
+        assertEquals(IspProfiles.FUJI_PROVIA, Params.lookFrom("13,5,0,0,1,74,0,0,0,0").curve);
+        assertEquals(IspProfiles.G_FUJI_PROVIA, Params.lookFrom("13,5,0,0,1,74,0,0,0,0").gamut);
+        assertNull(Params.lookFrom(IspProfiles.storedCurve(IspProfiles.CURVES) + ",0,0,0,1,74,0,0,0,0"), "past the last curve");
         assertEquals(IspProfiles.CAMERA, Params.lookFrom("2,4,0,0,1,74,0,0,0,0").gamut, "ARRI WG3 falls back to the camera's colour");
         assertTrue(Params.retiredLook("3,4,0,0,1,74,0,0,0,0"));
         assertFalse(Params.retiredLook("4,0,0,0,1,74,0,0,0,0"));

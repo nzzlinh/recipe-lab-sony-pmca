@@ -130,9 +130,27 @@ class IspProfilesTest {
     @Test void eachGamutSendsItsOwnPrimariesToItsOwnChannels() {
         // a target primary, as BT.709 RGB, must come out as pure R, G or B of the target: catches a swapped product
         double[][] to709 = IspProfiles.inverse(IspProfiles.rgbToXyz(IspProfiles.P709, IspProfiles.D65));
-        for (int g = 0; g < IspProfiles.GAMUTS; g++) {
+        for (int g = 0; g < IspProfiles.V2_GAMUTS; g++) {
             double[][] target = IspProfiles.rgbToXyz(IspProfiles.primaries(g), IspProfiles.D65), m = IspProfiles.multiply(IspProfiles.gamut(g), IspProfiles.multiply(to709, target));
             for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) assertEquals(i == j ? 1 : 0, m[i][j], 1e-9, "gamut " + g);
+        }
+    }
+
+    @Test void fittedFujiTablesAreMonotoneAndWhitePreserving() {
+        for (int c = IspProfiles.FUJI_PROVIA; c < IspProfiles.CURVES; c++) {
+            int g = IspProfiles.defaultGamut(c);
+            assertTrue(IspProfiles.isTable(c), IspProfiles.CURVE_CODES[c]);
+            assertTrue(IspProfiles.isMatrixTable(g), IspProfiles.GAMUT_CODES[g]);
+            assertEquals(g, IspProfiles.gamutFromStored(IspProfiles.storedGamut(g)));
+            IspProfiles.Look l = new IspProfiles.Look(c, g);
+            assertNull(l.problem());
+            int[] curve = IspProfiles.gamma(l);
+            int[] q = IspProfiles.matrixQ14(l);
+            for (int i = 0; i < 96; i++) {
+                assertTrue(curve[i] >= 0 && curve[i] <= 1023);
+                if (i > 0) assertTrue(curve[i] >= curve[i - 1]);
+            }
+            for (int r = 0; r < 3; r++) assertEquals(16384, q[r * 3] + q[r * 3 + 1] + q[r * 3 + 2]);
         }
     }
 
@@ -422,6 +440,47 @@ class IspProfilesTest {
         assertEquals(IspProfiles.R_STATUS, IspProfiles.result("RESULT STATUS on\n"));
         assertEquals(IspProfiles.R_PROBE, IspProfiles.result("RLISP 2 probe\nBODY NEX-6 1.03\nRESULT PROBE fail\n"));
         assertEquals(IspProfiles.R_REFUSED, IspProfiles.result("RESULT REFUSE fw 3.21\n"));
+    }
+
+    @Test void fuji3dLutPermAndDeltasAreValid() {
+        assertEquals(405, IspLut3D.PERM.length);
+        boolean[] seen = new boolean[405];
+        for (int slot : IspLut3D.PERM) {
+            assertTrue(slot >= 0 && slot < 405, "slot in range: " + slot);
+            assertFalse(seen[slot], "bijection duplicate slot " + slot);
+            seen[slot] = true;
+        }
+        // 8-bank parity: bank 0..7 offsets (75,60,60,48,50,40,40,32) match (y&1)*4 + (cb&1)*2 + (cr&1)
+        int[] bankStart = { 0, 75, 135, 195, 243, 293, 333, 373, 405 };
+        for (int y = 0; y < 5; y++) for (int cb = 0; cb < 9; cb++) for (int cr = 0; cr < 9; cr++) {
+            int slot = IspLut3D.PERM[81 * y + 9 * cb + cr];
+            int bank = ((y & 1) << 2) | ((cb & 1) << 1) | (cr & 1);
+            assertTrue(slot >= bankStart[bank] && slot < bankStart[bank + 1], "parity bank mismatch");
+        }
+        for (int g = 0; g < IspProfiles.G_FUJI_PROVIA; g++) assertNull(IspLut3D.deltas(g), "non-3DLUT gamut " + g);
+        for (int g = IspProfiles.G_FUJI_PROVIA; g < IspProfiles.GAMUTS; g++) {
+            byte[] d = IspLut3D.deltas(g);
+            assertNotNull(d, "3DLUT gamut " + g);
+            assertEquals(405 * 3, d.length);
+            for (byte v : d) assertTrue(v >= -64 && v <= 63, "7-bit signed delta out of range: " + v);
+            int[] words = IspLut3D.packHardwareWords(d);
+            assertEquals(405, words.length);
+            for (int w : words) assertEquals(0, w & 0xFF808080, "packed 3D LUT word bits 23:31/15/7 must be 0");
+        }
+    }
+
+    @Test void fujiProfilesEncodeAsV2WithLut3d() {
+        for (int i = 0; i < IspProfiles.GAMUTS - IspProfiles.G_FUJI_PROVIA; i++) {
+            int curve = IspProfiles.FUJI_PROVIA + i;
+            int gamut = IspProfiles.G_FUJI_PROVIA + i;
+            IspProfiles.Look l = new IspProfiles.Look(curve, gamut);
+            byte[] e = IspProfiles.encode(l);
+            assertEquals(IspProfiles.FILE_SIZE_LUT3D, e.length, "v2 size for " + l);
+            assertEquals(IspProfiles.FILE_VERSION_LUT3D, le(e, 4));
+            assertEquals(IspProfiles.F_GAMMA | IspProfiles.F_MATRIX | IspProfiles.F_LUT3D, le(e, 8));
+            int[] words = IspLut3D.packHardwareWords(IspLut3D.deltas(gamut));
+            for (int k = 0; k < IspLut3D.NODES; k++) assertEquals(words[k], le(e, IspProfiles.FILE_SIZE + k * 4));
+        }
     }
 
     private static int le(byte[] b, int o) { return (b[o] & 0xFF) | (b[o + 1] & 0xFF) << 8 | (b[o + 2] & 0xFF) << 16 | b[o + 3] << 24; }

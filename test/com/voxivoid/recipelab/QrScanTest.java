@@ -99,7 +99,7 @@ class QrScanTest {
     @Test void whatACodeHolds() {
         assertEquals(QrScan.RECIPE, QrScan.kind(LINK));
         assertEquals(QrScan.NEWER, QrScan.kind(RecipeShare.PREFIX + "AQEAAwMDAAcHDwYAAEE"), "a family this build does not know: update the app");
-        assertEquals(QrScan.NEWER, QrScan.kind(RecipeShare.PREFIX + "AwAAAwMDAAcHDwYAAE9r"), "a version this build does not know: update the app");
+        assertEquals(QrScan.NEWER, QrScan.kind(RecipeShare.PREFIX + "BAADAwMABwcPBgAAT2s"), "a version this build does not know: update the app");
         assertEquals(QrScan.UNREADABLE, QrScan.kind(RecipeShare.PREFIX + "Ag"), "a code cut short is damaged, not newer");
         assertEquals(QrScan.UNREADABLE, QrScan.kind(RecipeShare.PREFIX + "AAAAAwMDAAcHDwYAAE9r"), "version 0 never existed");
         assertEquals(QrScan.UNREADABLE, QrScan.kind(RecipeShare.PREFIX + "AQAAAwMDAAcHDwYAAEF"), "damaged is not newer");

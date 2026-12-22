@@ -63,6 +63,6 @@ class IspReferenceTest {
                 assertEquals(Double.parseDouble(f[2 + i]), m[i / 3][i % 3], MATRIX_TOLERANCE, f[1] + " entry " + i);
             seen++;
         }
-        assertEquals(IspProfiles.GAMUTS, seen, "every colour mode has a reference");
+        assertEquals(IspProfiles.V2_GAMUTS, seen, "every published gamut has a reference");
     }
 }

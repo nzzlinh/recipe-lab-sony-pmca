@@ -119,7 +119,7 @@ class ParamsPreviewTest {
     }
 
     @Test void droLevelsAndOff() {
-        Map<String, String> p = previewOf("Eterna", Q_FINE);
+        Map<String, String> p = previewOf("Classic Cinema", Q_FINE);
         assertEquals("on", p.get("dro-mode"));
         assertEquals("3", p.get("dro-level"));
         int[] e = factoryRows(); e[R_DRO] = Recipes.DRO_OFF;

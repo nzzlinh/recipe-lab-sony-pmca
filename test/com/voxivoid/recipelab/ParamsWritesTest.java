@@ -37,9 +37,9 @@ class ParamsWritesTest {
                 writesFromFactory("Kodak Portra 400", Q_FINE));
     }
 
-    @Test void velviaLeavesThePictureProfileAlone() {
-        assertEquals(Arrays.asList(w(ID_STYLE, Recipes.VIVID), w(ID_SAT, 3), w(ID_CON, 2)),
-                writesFromFactory("Velvia", Q_FINE));
+    @Test void sonyVv2LeavesThePictureProfileAlone() {
+        assertEquals(Arrays.asList(w(ID_STYLE, Recipes.VIVID), w(ID_SAT, 2), w(ID_CON, 1)),
+                writesFromFactory("Sony VV2", Q_FINE));
     }
 
     @Test void anyRecipeSwitchesOffAPictureProfileLeftOn() {
@@ -49,10 +49,11 @@ class ParamsWritesTest {
         assertEquals(Arrays.asList(w(ID_PP_NO, 0)), writes(cur, edit, 0));
     }
 
-    @Test void eternaWritesBothDroBytes() {
-        assertEquals(Arrays.asList(w(ID_STYLE, Recipes.NEUTRAL), w(ID_SAT, -3), w(ID_CON, -2), w(ID_SHARP, -1),
-                w(ID_EV, -1), w(ID_EV2, -1), w(ID_DRO, 4), w(ID_DRO_LVL, 4)),
-                writesFromFactory("Eterna", Q_FINE));
+    @Test void classicCinemaWritesBothDroBytes() {
+        assertEquals(Arrays.asList(w(ID_CON, -1), w(ID_WB_MODE, WB_KELVIN), w(ID_WB_TEMP, 60),
+                w(ID_WB_AB, 2), w(ID_WB_AB_K, 2), w(ID_WB_GM, 0), w(ID_WB_GM_K, 0),
+                w(ID_DRO, 4), w(ID_DRO_LVL, 4)),
+                writesFromFactory("Classic Cinema", Q_FINE));
     }
 
     @Test void droOffIsZeroWithLevelOne() {
@@ -238,10 +239,10 @@ class ParamsWritesTest {
 
     @Test void onANex5tTheAdjustmentsGoToTheStylesOwnSlots() {
         int[] cur = factoryRows();
-        int[] edit = staged(Fixtures.recipe("Velvia"), cur, Q_FINE);
+        int[] edit = staged(Fixtures.recipe("Sony VV2"), cur, Q_FINE);
         // the style moved, so all three go in, sharpness too: Vivid holds values of its own
         assertEquals(Arrays.asList(w(ID_STYLE, Recipes.VIVID),
-                w(styleAdjSlot(R_SAT, Recipes.VIVID), 3), w(styleAdjSlot(R_CON, Recipes.VIVID), 2), w(styleAdjSlot(R_SHARP, Recipes.VIVID), 0)),
+                w(styleAdjSlot(R_SAT, Recipes.VIVID), 2), w(styleAdjSlot(R_CON, Recipes.VIVID), 1), w(styleAdjSlot(R_SHARP, Recipes.VIVID), 0)),
                 writes(cur, edit, 0, true));
     }
 

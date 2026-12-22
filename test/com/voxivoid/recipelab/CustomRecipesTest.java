@@ -113,7 +113,8 @@ class CustomRecipesTest {
     }
 
     @Test void aRecipeWithoutOneStaysFormat2ForAppsThatPredateProfiles() {
-        assertTrue(RecipeFormats.write(mine("x", "Velvia"), null).contains("\nformat: 2\n"));
+        assertTrue(RecipeFormats.write(mine("x", "Kodak Gold 200"), null).contains("\nformat: 2\n"));
+        assertTrue(RecipeFormats.write(mine("x", "Velvia"), null).contains("\nformat: " + RecipeFormats.current().version() + "\n"));
     }
 
     // ---- untrusted input

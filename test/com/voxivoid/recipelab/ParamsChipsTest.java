@@ -223,8 +223,9 @@ class ParamsChipsTest {
         step(e, R_GAMMA, +1, Q_FINE);
         assertEquals(IspProfiles.SLOG2, e[R_GAMMA]);
         step(e, R_GAMMA, -1, Q_FINE); step(e, R_GAMMA, -1, Q_FINE);
-        assertEquals(IspProfiles.ITU709_800, e[R_GAMMA], "a choice: wraps through Off");
-        assertEquals("ITU709(800%)", fmt(R_GAMMA, e[R_GAMMA], e));
+        assertEquals(IspProfiles.FUJI_BLEACH_BYPASS, e[R_GAMMA], "a choice: wraps through Off");
+        assertEquals("Fuji Bleach Bypass", fmt(R_GAMMA, e[R_GAMMA], e));
+        assertEquals("ITU709(800%)", fmt(R_GAMMA, IspProfiles.ITU709_800, e));
         assertEquals("HLG", fmt(R_GAMMA, IspProfiles.HLG, e));
         assertEquals("Cine4", fmt(R_GAMMA, IspProfiles.CINE4, e));
         assertEquals(Lang.t("value_off"), fmt(R_GAMMA, IspProfiles.OFF, e));
@@ -244,10 +245,12 @@ class ParamsChipsTest {
     }
 
     @Test void changingGammaSetsItsColourMode() {
-        int[] want = new int[IspProfiles.CURVES];                       // CAMERA, but for the three below
+        int[] want = new int[IspProfiles.CURVES];                       // CAMERA, but for the log/HLG and Fuji sims below
         want[IspProfiles.SLOG2] = IspProfiles.SGAMUT3;
         want[IspProfiles.SLOG3] = IspProfiles.SGAMUT3_CINE;
         want[IspProfiles.HLG] = IspProfiles.BT2020;
+        for (int c = IspProfiles.FUJI_PROVIA; c < IspProfiles.CURVES; c++)
+            want[c] = IspProfiles.G_FUJI_PROVIA + (c - IspProfiles.FUJI_PROVIA);
         int[] e = factoryRows();
         for (int dir : new int[] { +1, -1 }) {
             for (int i = 0; i < IspProfiles.CURVES; i++) {
