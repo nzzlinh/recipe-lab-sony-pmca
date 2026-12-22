@@ -131,7 +131,7 @@ public class Recipes {
         fujiSim("Astia",                IspProfiles.FUJI_ASTIA,          IspProfiles.G_FUJI_ASTIA,          0, 0),
         fujiSim("Classic Chrome",       IspProfiles.FUJI_CLASSIC_CHROME, IspProfiles.G_FUJI_CLASSIC_CHROME, 0, 0),
         fujiSim("Classic Negative",     IspProfiles.FUJI_CLASSIC_NEG,    IspProfiles.G_FUJI_CLASSIC_NEG,    0, 0),
-        fujiSim("Nostalgic Neg",        IspProfiles.FUJI_NOSTALGIC_NEG,  IspProfiles.G_FUJI_NOSTALGIC_NEG,  2, 0),   // A2 matches neutral amber shift (CC24 DE00 3.03 -> 2.61)
+        fujiSim("Nostalgic Neg",        IspProfiles.FUJI_NOSTALGIC_NEG,  IspProfiles.G_FUJI_NOSTALGIC_NEG,  0, 0),
         fujiSim("Reala Ace",            IspProfiles.FUJI_REALA_ACE,      IspProfiles.G_FUJI_REALA_ACE,      0, 0),
         fujiSim("Pro Neg Std",          IspProfiles.FUJI_PRO_NEG_STD,    IspProfiles.G_FUJI_PRO_NEG_STD,    0, 0),
         fujiSim("Pro Neg Hi",           IspProfiles.FUJI_PRO_NEG_HI,     IspProfiles.G_FUJI_PRO_NEG_HI,     0, 0),
