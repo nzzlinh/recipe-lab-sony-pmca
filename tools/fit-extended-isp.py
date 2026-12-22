@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fit Sony A6000 ISP 96-knot 1D gamma + 3x3 Q14 matrix + 5x9x9 companded YCbCr 3D LUT
 for extended brand film looks: Fuji Film (5), Hasselblad HNCS (1), Leica (3), Ricoh GR (5).
+Based on Recipe Lab by André Domingues (GPL-3.0).
 
 Reuses the exact Sony A6000 CXD90014 ISP forward model and CIEDE2000 Cholesky LM / companded 3D LUT
 optimizer verified on real A6000 FW 3.21 silicon in tools/fit-fuji-isp.py.

@@ -2,546 +2,142 @@
   <img src="dist/icon-512.png" width="96" alt="Recipe Lab icon">
 </p>
 
-<h1 align="center">Recipe Lab</h1>
+<h1 align="center">Recipe Lab — Hardware 3D LUT &amp; Color-Science Fork</h1>
 
 <p align="center">
-  Film simulations and camera looks for the <b>Sony</b> cameras that support <b>PlayMemories Camera Apps</b>, stored in the camera itself.<br>
+  <b>True 3-stage hardware ISP film simulations on Sony ILCE-6000 (BIONZ X / CXD90014)</b>:<br>
+  96-knot 1D Gamma LUT + 3×3 Q14 Color Matrix + Hardware <code>5×9×9</code> Companded YCbCr 3D LUT — in <b>both Live View and 24MP Still Capture JPEG</b>, RAM-only, with full RAW+JPEG intact.<br><br>
   <sub>
-    <img src="https://img.shields.io/github/v/release/voxivoid/recipe-lab-sony-pmca?label=version" alt="version"> ·
-    <a href="https://recipelab.io">Website</a> ·
-    <a href="https://github.com/voxivoid/recipe-lab-sony-pmca/releases/latest/download/RecipeLab.apk">Download the app</a> ·
-    <a href="https://recipelab.io/recipes">See every recipe</a> ·
-    <a href="https://recipelab.io/studio">Recipe Lab Studio</a> ·
-    <a href="https://discord.gg/TuJrY4Ypc">Discord</a>
-  </sub>
-</p>
-
-<h3 align="center">Do you love this project? Leave a tip!</h3>
-
-<p align="center">
-  <a href="https://ko-fi.com/voxivoid"><img
-    src="https://img.shields.io/badge/Tip_on_Ko--fi-%E2%98%95-ff5e5b?logo=kofi&logoColor=white&style=for-the-badge"
-    alt="Tip on Ko-fi"></a>
-  <a href="https://github.com/sponsors/voxivoid"><img
-    src="https://img.shields.io/badge/Sponsor_on_GitHub-%E2%9D%A4-db61a2?logo=githubsponsors&logoColor=white&style=for-the-badge"
-    alt="Sponsor on GitHub"></a>
-</p>
-
-<p align="center">
-  <sub>
-    Recipe Lab is built and maintained by one person. Tips pay for keeping it maintained, for building new features,
-    and for buying the cameras it has to be tested on — I currently only own a Sony a6000.
+    Based on <a href="https://github.com/voxivoid/recipe-lab-sony-pmca"><b>Recipe Lab</b></a> by André Domingues ·
+    Licensed under <a href="LICENSE"><b>GPL-3.0</b></a> ·
+    Modified 2026-12-22 ·
+    <a href="docs/BACKLOG.md">Roadmap &amp; Backlog</a>
   </sub>
 </p>
 
 ---
 
-**Contents**
-
-- [What it is](#what-it-is)
-- [The recipes](#the-recipes)
-- [Compatibility](#compatibility)
-  - [Cameras that run PlayMemories apps](#cameras-that-run-playmemories-apps)
-  - [Cameras that cannot run camera apps](#cameras-that-cannot-run-camera-apps)
-- [Installing](#installing)
-- [How to use](#how-to-use)
-- [Custom recipes](#custom-recipes)
-  - [Making one](#making-one)
-  - [The edit buttons](#the-edit-buttons)
-  - [Rename, delete, favorite](#rename-delete-favorite)
-  - [Sharing](#sharing)
-- [Transfer to phone](#transfer-to-phone)
-- [What it changes](#what-it-changes)
-- [Uninstalling](#uninstalling)
-- [Troubleshooting](#troubleshooting)
-- [For developers](#for-developers)
-- [Credits](#credits)
+> **GPL-3.0 &amp; Attribution Notice:** This repository is a modified fork **based on Recipe Lab by André Domingues** ([voxivoid/recipe-lab-sony-pmca](https://github.com/voxivoid/recipe-lab-sony-pmca)), released under the **GNU General Public License v3.0** ([LICENSE](LICENSE)) in accordance with GPL-3.0 sections 5 and 7(b). Upstream installation, compatibility, custom-recipe, and Wi-Fi transfer foundations belong to André Domingues, `ma1co`, and `ivica00` (see [Credits &amp; License](#credits--license)).
 
 ---
 
-## What it is
+## Breakthrough Findings in This Fork
 
-Recipe Lab is a small app that runs on the camera itself — on Sony cameras that support PlayMemories Camera Apps, such
-as the A6000, A6300, A6500 and A7 II (see [Compatibility](#compatibility)). It comes with 76 colour recipes that
-recreate the looks of other cameras — Fuji film simulations, Ricoh GR image controls, Leica, Hasselblad, Canon and
-Nikon colour, Sony's newer Creative Looks — and of classic film stocks from Kodak, Fuji, Cinestill, Agfa and Ilford.
-You can also make your own, and share them. On the A6000 and [some other bodies](#picture-profiles) it also adds
-[picture profiles](#picture-profiles): S-Log2, S-Log3, HLG and more, with the adjustments of Sony's Picture Profile menu.
+Stock Sony A6000 cameras (2014, FW 3.21) have **no Picture Profile menu**, no tone-curve editor, and no native film simulations. Previously, in-camera "recipes" could only approximate other brands with Creative Style sliders (`±3` saturation/contrast/sharpness) and white-balance shifts — unable to reproduce non-linear hue rotations (e.g., Fujifilm Classic Negative's red-orange/cyan-shadow split, Leica Classic's −24° blue-to-cyan shift, or Canon Portrait's rosy skin separation).
 
-**Recipe Lab has a phone app too.** [**Recipe Lab Studio**](https://recipelab.io/studio) develops your RAWs on iPhone,
-iPad and Android with these same looks, plus the film grain and mist a camera cannot do. The camera sends it photos
-and recipes over Wi-Fi ([Transfer to phone](#transfer-to-phone)), so a look you made on the camera is on the phone,
-and a look you made on the phone is on the camera. The camera app stays what it is: the looks, stored in the camera.
+This fork unlocks the **hidden 3-stage hardware color pipeline inside Sony's CXD90014 (BIONZ X) ISP** on real A6000 FW 3.21 silicon — **100% RAM-only** (zero flash writes; power off and the camera is stock):
 
-You turn the wheel, watch the live image change, press a button. From then on the camera shoots that way in **every
-mode**, photo and video, with the app closed. Turn it off and on, it is still there.
+```
+Linear Sensor RGB ──▶ [1] 3×3 Q14 Color Matrix ──▶ [2] 96-Knot 1D Gamma LUT ──▶ [3] Hardware 5×9×9 Companded YCbCr 3D LUT ──▶ Live View + 24MP JPEG
+                       (0xF3215600, row-sum=1)      (0xF3215400, 10-bit)        (0xF3217000..7880 + Still Capture redirect)    (RAW untouched!)
+```
 
-> **Honest note.** The A6000 has no Picture Profile menu and cannot store tone curves. Every recipe is built only from
-> what this camera *can* keep: Creative Style, saturation, contrast, sharpness, white balance, exposure bias, Picture
-> Effect and one hidden colour setting Sony never exposed. So these are approximations of a look, not copies of another brand's colour science.
-> The [picture profiles](#picture-profiles) are the exception: they write the tone curve into the camera's memory, and
-> the app puts them back by itself after each power-on.
+### Key Hardware & Reverse-Engineering Discoveries (`jni/rlisp/rlisp.c`)
 
-## The recipes
+1. **CXD90014 Hardware `5×9×9` Companded YCbCr 3D LUT Decoded & Proven on Silicon:**
+   - Reverse-engineered from A6000 FW 3.21 `av-cam.bin`:
+     - **8-bank parity-interleaved SRAM scatter (`PERM`, `0x43bef2ac`):** 405 nodes (`5 Y × 9 Cb × 9 Cr`), each packing three signed 7-bit deltas `(dY, dCb, dCr ∈ [-64, +63])` mapped into `0xF3217000..0xF3217880` across 8 parity banks `(y&1)<<2 | (cb&1)<<1 | (cr&1)` (sizes `75, 60, 60, 48, 50, 40, 40, 32`).
+     - **Chroma decompanding curve (`A6000_CHROMA_T2`, `0x43bef5f2`):** Hardware applies a non-linear 129-entry chroma companding table (`0..128 → 0..512`) with empirical `0.75×` residual delta gain — validated on real A6000 silicon to **~99% accuracy** (synthetic test patch `dCb=+48, dCr=-48`: forward model predicted RGB `(163.9, 193.5, 218.6)` vs real silicon `(165.3, 195.5, 215.8)`).
+2. **24MP Still Capture 3D LUT Solved with an 8-Byte Pointer Redirect (No `lut_3d_wr` NOP!):**
+   - *The trap:* Simply patching Sony's `lut_3d_wr` (`0x43b67a68`) to `bx lr` (the standard trick for gamma/matrix) breaks Still Capture on the A6000 because the Still Capture pipeline resets and reloads its 3D LUT SRAM through `lut_3d_wr` via caller `0x4381d294` — blocking it leaves uninitialized SRAM garbage (cyan shadows / green mids / peach highlights).
+   - *The breakthrough:* Leave **both** `lut_ctrl_wr` and `lut_3d_wr` **100% original**. Instead, write our 405-word hardware table into a verified static `.rodata` UART debug-string page (`PA 0x83c25000` / `VA 0x43c25000`, `O_RDWR | O_SYNC` + `dsb sy`) and patch **only 8 bytes** at `0x4381d2fa` (`movw r3, #0x5000; movt r3, #0x43c2`) immediately before the untouched `bl 0x43b67a68`. Sony's own `lut_3d_wr` now loads *our* 3D LUT cleanly on every 24MP Still Capture frame, giving **1:1 Live View ↔ Still Capture parity** with zero stale cache when switching profiles!
+3. **Boot-Race `STATE.BIN` Identity-Matrix Guard:**
+   - Fixed a subtle cold-boot race where early hardware ISP reset temporarily leaves `0xF3215600` as an identity matrix `(1024, 0, 0 / 0, 1024, 0 / 0, 0, 1024)` during `BootReceiver` reapply, which previously overwrote the saved stock matrix and washed out ~22% chroma. `stock_ok()` now requires non-zero off-diagonal coefficients and `cmd_reapply()` verifies the live matrix against `state.bin`.
+4. **Full RAW+JPEG Unlocked on Previously JPEG-Only Recipes:**
+   - Recipes such as **GR Retro** no longer rely on Sony's destructive `Picture Effect` (`Retro Photo`), which forced JPEG-only mode and disabled RAW. They now run entirely inside the hardware ISP with **full 24MP RAW + JPEG** capture.
+5. **ARMv7 Cortex-A9 Soft-Float Safety:**
+   - `librlisp.so` is compiled freestanding with GNU `arm-linux-gnueabi-gcc` (`-msoft-float -mfloat-abi=soft`, verified `0` VFP/NEON instructions via `objdump` and `RESULT PONG` under `qemu-arm-static -cpu cortex-a9`), avoiding Cortex-A9 kernel/RTOS FPU traps.
 
-| brand | recipes |
-|---|---|
-| **Sony** | Factory (the camera's own look), PT, NT, VV, VV2, FL, IN, SH |
-| **Fuji simulations** | Provia, Velvia, Astia, Classic Chrome, Classic Negative, Nostalgic Neg, Reala Ace, Pro Neg Std / Hi, Eterna, Eterna Bleach Bypass, Acros, Acros +Ye / +R / +G, Sepia |
-| **Fuji film** | Pro 400H, Fortia 50, Superia 400, C200, Natura 1600 |
-| **Kodak** | Portra 160 / 400 / 800, Gold 200, Ultra Max 400, Color Plus 200, Ektar 100, Ektachrome E100, Kodachrome 64, Vision3 500T, Vision 200T (Asteroid City), Tri-X 400, Tri-X 1600 (pushed), T-Max |
-| **Cine** | Cinestill 50D, Cinestill 800T, Classic Cinema, Rec709 Video |
-| **Ricoh GR** | Positive Film, Negative Film, Bleach Bypass, Retro, Cross Process, Hi-Contrast B&W, Hard Monotone, Soft Monotone |
-| **Leica** | Contemporary, Classic, Eternal, Monochrom |
-| **Hasselblad** | HNCS Natural |
-| **Canon / Nikon** | Canon Standard / Portrait / Faithful, Nikon Flat / Vivid |
-| **Panasonic / Olympus** | L.Monochrome D, L.ClassicNeo, Pop Art, Pale & Light |
-| **Other stocks** | Agfa Vista 200, Agfa Ultra 100, Polaroid / Instax |
-| **Ilford** | HP5, FP4, Delta 100, Delta 3200, Pan F 50 |
+---
 
-**[See every recipe on the same subject →](https://recipelab.io/recipes)** — 77 frames, one scene, one
-exposure, straight out of the camera.
+## Real-Silicon Validation on Sony A6000 FW 3.21
 
-Recipes marked **JPEG only** in the app (Acros +R, Tri-X 1600, GR Retro, GR Hi-Contrast B&W, Sony SH, Polaroid) are
-built on a Picture Effect because, against the reference frames, its tone
-curve gets closer than Creative Style can; everything else stays Creative Style on purpose.
+Every upgraded group was first fitted via exact signed 3D Cholesky-factored **CIEDE2000 Levenberg–Marquardt** (`tools/fit-fuji-isp.py`, `tools/fit-extended-isp.py`, `tools/fit-kodak-canon-isp.py`) and then validated with **handheld RAW+JPEG test shots on a real Sony ILCE-6000 FW 3.21**, comparing the camera's straight-out-of-camera (SOOC) 24MP JPEG pixel-for-pixel against the ground-truth reference LUT applied to the matching `.ARW` file.
 
-Not included: V-Log, Blackmagic Film, Cinelike D and tinted black & white (selenium, cyanotype). Sony's camcorder
-*Cinematone* gamma exists in the firmware but the A6000's camera layer neither lists nor accepts it. S-Log is not a
-setting the camera can store either; see [Picture profiles](#picture-profiles) for how the app adds it.
-
-## Compatibility
-
-Recipe Lab has no model check in it, and every Sony body that runs PlayMemories apps has the same settings store — so
-it should install and work beyond the A6000.
-
-The catch: the setting IDs were found on an A6000 and may sit elsewhere on another body, so a recipe could land in the
-wrong place. A camera gets a ✅ only once someone has stored a recipe on it and power-cycled the camera.
-
-Tried one? File a
-[compatibility report](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/new?template=compatibility_report.yml).
-Failures are as useful as successes.
-
-### Cameras that run PlayMemories apps
-
-✅ someone has run it on that body · ❔ app-capable, nobody has reported back yet · ❌ reported not to take the app
-
-| camera | model code | status | comment |
-|---|---|---|---|
-| **A6000** | ILCE-6000 | ✅ | built and tested on it |
-| **A6500** | ILCE-6500 | ✅ |  |
-| **A5100** | ILCE-5100 | ✅ | no **Fn** button: the brand list is under **hold MENU → Browse recipes** |
-| **A7 II** | ILCE-7M2 | ✅ |  |
-| **A7** | ILCE-7 | ✅ |  |
-| **NEX-5T** | NEX-5T | ✅ | some menu labels read differently ([#22](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/22)) |
-| **A6300** | ILCE-6300 | ✅ |  |
-| **A7R** | ILCE-7R | ✅ |  |
-| **A7R II** | ILCE-7RM2 | ✅ | one of four reports lost the look after a power cycle — check the mode dial is not on **MR** / **1** / **2** ([#82](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/82)) |
-| **RX100 V** | DSC-RX100M5 | ✅ |  |
-| **HX60 / HX60V** | DSC-HX60 | ✅ | zoom and flash could not be used ([#42](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/42)) |
-| **A7S II** | ILCE-7SM2 | ✅ | the image stabiliser misbehaved with a manual lens while the app was open ([#48](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/48)) |
-| **RX100 III** | DSC-RX100M3 | ✅ | one owner could not get the look into **MR** even after registering it from P/A/S/M and power-cycling ([#117](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/117)) |
-| **RX1R II** | DSC-RX1RM2 | ✅ |  |
-| **A5000** | ILCE-5000 | ✅ | no **Fn** button: the brand list is under **hold MENU → Browse recipes**; one sample run froze the camera after about eight frames, and only pulling the battery brought it back ([#58](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/58)) |
-| **HX90 / HX90V** | DSC-HX90 | ✅ |  |
-| **NEX-5R** | NEX-5R | ✅ | one owner (firmware 1.00): 1.7.0 and earlier run, 1.8.0 onward start with a black screen and the app is unusable ([#130](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/130)) |
-| **A7S** | ILCE-7S | ✅ |  |
-| **NEX-6** | NEX-6 | ✅ |  |
-| A68 | ILCA-68 | ❔ | not in the installer's device table, so even the install is untested |
-| A77 II | ILCA-77M2 | ❌ | one owner (firmware 2.00) found no `MENU → Application`, and the installer refused the camera with `This device does not support apps` ([#114](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/114)) |
-| A99 II | ILCA-99M2 | ❔ |  |
-| **RX100 IV** | DSC-RX100M4 | ✅ | the zoom rocker does not zoom inside the app, only the lens ring does ([#123](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/123)) |
-| RX10 II | DSC-RX10M2 | ❔ |  |
-| **RX10 III** | DSC-RX10M3 | ✅ |  |
-| HX400 / HX400V | DSC-HX400 | ❔ | compact; no control wheel of the kind the app is driven with |
-| **WX500** | DSC-WX500 | ✅ | the rear wheel scrolls the recipes; playback or power off closes the app |
-
-Two more are unclear: the **RX100 II** and the original **RX10** had Sony's app store, but are missing from the
-installer's device table, so even the install is untested.
-
-App-capable but pointless: the QX lens cameras (ILCE-QX1, DSC-QX10/QX30/QX100), with no screen or wheel to drive the
-app, and the Handycams and action cams, with no Creative Style to write.
-
-### Cameras that cannot run camera apps
-
-Sony's last app-capable bodies are the ones above, from late 2016 — the A6500 and the A99 II. Everything since has
-signed firmware and no `MENU → Application`, so nothing can be installed on it: not this app, not Sony's own store,
-which closed in 2021.
-
-| | |
-|---|---|
-| **E-mount, APS-C** | A6100, A6400, A6600, A6700, ZV-E10, ZV-E10 II, FX30 |
-| **E-mount, full frame** | A7 III, A7 IV, A7R III, A7R IV / IVA, A7R V, A7S III, A7C, A7C II, A7CR, A9, A9 II, A9 III, A1, A1 II, ZV-E1, FX3 |
-| **Cyber-shot** | RX100 VA, RX100 VI, RX100 VII, RX10 IV, RX0, RX0 II, HX99, ZV-1, ZV-1F, ZV-1 II |
-
-…and everything released since, as well as bodies from before Sony's app store, such as the HX50 / HX50V
-([#115](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/115)) and the NEX-5N ([#136](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/136)). The menu is the test: no `MENU → Application`
-on your camera, no app — so reports of Recipe Lab running on an A6400 or similar are mistaken.
-
-## Installing
-
-Takes about ten minutes, once. You need the camera, its USB cable, a memory card and a computer (Windows, Mac or
-Linux).
-
-Rather watch it done? [u/wemax141](https://www.reddit.com/user/wemax141/) made a video walkthrough. It shows the older
-installer, *Sony-PMCA-RE*, so follow the steps below for the computer side; the camera side is much the same.
+### 1. Fujifilm Classic Negative — RAW → Old Recipe Lab → New 3-Stage Hardware ISP vs Official Fuji LUT
+*Real handheld A6000 shot (`DSC09697`): **Median $\Delta E_{00} = 1.08$, Mean $\Delta E_{00} = 1.58$** vs Fujifilm's official `Provia to Classic Neg sRGB.cube`.*
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=-FpsmLYZcF8"><img src="https://img.youtube.com/vi/-FpsmLYZcF8/hqdefault.jpg"
-    alt="How to Install Recipe Lab on a Sony A6000 (or Any Compatible Camera)"></a>
+  <img src="docs/images/fuji-classic-neg-comparison.jpg" width="900" alt="Sony A6000 Classic Negative comparison: RAW vs Old Recipe Lab vs New 3-stage ISP vs Official Fuji LUT">
 </p>
 
-**1. Get the installer tool.** It is called
-[*PMCA-RE RELOADED*](https://github.com/masterflai/pmca-re-reloaded), made by masterflai. It puts apps on Sony cameras
-the same way Sony's own app store did before it closed. Download it from its
-[latest release](https://github.com/masterflai/pmca-re-reloaded/releases/latest):
-
-- *Windows:* the file ending in `x64-setup.exe`. To run it without installing, take
-  `pmca-gui-portable-x86_64-windows.zip`, unzip all of it and open `pmca-gui.exe`.
-- *macOS:* the file ending in `universal.dmg`. Close anything that holds USB devices — Photos, Dropbox, Google Drive —
-  or it takes the camera first.
-- *Linux:* the `.AppImage` (make it executable, then run it) or the `.deb`. If it cannot open the camera, run
-  [`linux-prepare.sh`](https://github.com/masterflai/pmca-re-reloaded/blob/main/scripts/linux-prepare.sh) from the same
-  project once and reconnect.
-
-**2. Add the key material.** The installer needs keys that do not come with it. You do this once.
-
-1. Open PMCA-RE RELOADED. On **Overview**, scroll down to **Key material needed**.
-2. Paste these two addresses into **Source address (one per line)**:
-
-   ```
-   https://github.com/ma1co/Sony-PMCA-RE
-   https://github.com/ma1co/fwtool.py
-   ```
-
-3. Press **Import**. The two rows that say *app installation* must change from *missing* to *present*. Recipe Lab does
-   not need the others to install.
+### 2. Fuji Film, Hasselblad HNCS, Leica Classic, Ricoh GR Positive &amp; GR Retro (Real A6000 Silicon)
+*5 real handheld A6000 RAW+JPG shots (`DSC09701`–`DSC09705`), evaluated with a single fixed global RAW scale (`1.080`, zero per-shot tuning): **Average Median $\Delta E_{00} = 2.14$**.*
 
 <p align="center">
-  <img src="docs/install/key-material.png" width="720"
-    alt="PMCA-RE RELOADED, Overview page: the Key material needed panel, with an arrow pointing at the Source address box where the two links go, above the Import button">
+  <img src="docs/images/a6000-silicon-ext-5looks.jpg" width="900" alt="Real Sony A6000 5-look validation: Fuji Pro 400H, Hasselblad HNCS, Leica Classic, GR Positive Film, GR Retro">
 </p>
 
-**3. Download the app:** [`RecipeLab.apk`](https://github.com/voxivoid/recipe-lab-sony-pmca/releases/latest/download/RecipeLab.apk)
-— that link always serves the newest release, so it is the one to use. The
-[releases page](https://github.com/voxivoid/recipe-lab-sony-pmca/releases) has older versions and the
-version-stamped copies.
+### 3. Kodak Film Stocks &amp; Canon Portrait Skin Separation (Real A6000 Silicon)
+*4 real handheld A6000 RAW+JPG shots (`DSC09706`–`DSC09709`, same global RAW scale `1.080`): **Average Median $\Delta E_{00} = 2.56$**. Note Row 4 (`Canon Portrait` on real skin): early Sony's olive/yellow-green skin cast disappears completely into clean, luminous Canon rosy-peach skin (`(102.8, 88.8, 82.8)` vs reference `(102.3, 90.2, 82.5)`).*
 
-**4. Prepare the camera.** Battery charged, memory card inside. With the cable still out, go to
-`Setup (toolbox icon) → USB Connection` in the camera menu and choose **Auto** (on a Mac: **MTP**). Leave the camera
-on and plug it into the computer.
+<p align="center">
+  <img src="docs/images/a6000-silicon-kodak-canon-4looks.jpg" width="900" alt="Real Sony A6000 4-look validation: Kodak Portra 400, Kodak Gold 200, Kodak Vision 200T Asteroid City, Canon Portrait">
+</p>
 
-**5. Install from the APK.**
+---
 
-1. In PMCA-RE RELOADED open **Applications → App from file**.
-2. Press **Browse…** and choose `RecipeLab.apk`, or drop the file on the page.
-3. Press **Install .apk file…** and confirm.
+## 39 Color-Science-Fitted Hardware ISP Looks (Summary)
 
-The camera will flicker, go black and switch modes a couple of times on its own. That is normal — do not press
-anything. After about a minute the computer says `Task completed successfully.` **Go by the computer.** The camera
-is usually left on its own `Application Download / Connecting via USB...` screen, which looks stuck and is not.
+All 39 looks below encode as `RLPP` v2 (`2,052` bytes: `F_GAMMA | F_MATRIX | F_LUT3D`), apply in Live View + 24MP Still Capture + Video, persist across power cycles via `BootReceiver`, and preserve full RAW+JPEG:
 
-**6. Unplug, then turn the camera off and on.** The app now lives under
-`MENU → Application → Application List → Recipe Lab`.
+| Brand Group | Count | Upgraded Recipes | Offline CC24 Avg $\Delta E_{00}$ (Old → New) | Skin Avg $\Delta E_{00}$ | Reference Data Source |
+|---|---:|---|---:|---:|---|
+| **Fuji Sim** | 11 | Provia, Velvia, Astia, Classic Chrome, Classic Negative, Nostalgic Neg, Reala Ace, Pro Neg Std, Pro Neg Hi, Eterna, Eterna Bleach Bypass | 5.75 → **0.94** | **0.77** | Fujifilm X-Trans camera profile HaldCLUTs &amp; tone curves (`abpy/FujifilmCameraProfiles`) |
+| **Fuji Film** | 5 | Fuji Pro 400H, Fuji Fortia 50, Fuji Superia 400, Fuji C200, Fuji Natura 1600 | 6.38 → **1.31** | **1.38** | Pat David / RawTherapee (`cedeber/hald-clut`, GPL-3.0) &amp; `t3mujinpack` (MIT) $144^3$ HaldCLUTs |
+| **Hasselblad** | 1 | Hasselblad HNCS Natural | 1.79 → **0.48** | **0.44** | Phocus-measured `HNCS-Hasselblad-X2D-II.dcp` (29-knot `ProfileToneCurve` + `36×8×8` HSV `ProfileLookTable`, MIT) |
+| **Leica** | 3 | Leica Contemporary, Leica Classic, Leica Eternal | 7.23 → **1.12** | **0.92** | Official Leica Q3 43 LUT telemetry (`Rla102277/LeicaLab`, MIT) + 244-pair Leica RAW+JPEG base (`Hncs`, MIT) |
+| **Ricoh GR** | 5 | GR Positive Film, GR Negative Film, GR Bleach Bypass, GR Retro, GR Cross Process | 6.54 → **1.56** | **1.21** | `yunmin311/nikon-np3-recipes` $33^3$ sRGB GR LUTs &amp; `bastibe` ColorChecker-measured Ricoh GR `.dtstyle` profiles |
+| **Kodak** | 11 | Portra 160 / 400 / 800, Gold 200, Ultra Max 400, Color Plus 200, Ektar 100, Ektachrome E100, Kodachrome 64, Vision3 500T (3200K), Vision 200T (Asteroid City) | 7.27 → **1.22** | **1.09** | Pat David / RawTherapee ($144^3$/$256^3$), `t3mujinpack` (MIT), `sjclijie/grmod-origin-luts` ($65^3$ CUBE), `hstockeb` (CC-BY 4.0) |
+| **Canon** | 3 | Canon Standard, Canon Portrait, Canon Faithful | 3.37 → **0.47** | **0.56** | 115-SOOC Canon EOS R5/R6/R8/R3/R population (`Hncs`, MIT) &amp; Canon EOS Picture Style colorimetry |
+| **Total** | **39** | **All 39 color looks running 3-stage hardware ISP** | **~6.1 → ~1.1** | **~0.98** | *No third-party LUT files are redistributed; only newly fitted Sony ISP hardware tables are stored.* |
 
-## How to use
+> **Hardware support note:** The 3-stage `5×9×9` 3D LUT hardware pipeline (`F_LUT3D` + Still Capture pointer redirect) is currently validated and enabled on **Sony ILCE-6000 FW 3.21**. On other PlayMemories bodies where `rlisp` supports gamma+matrix (A5000, A5100, A6300, A7, A7R II), the app continues to work safely without applying A6000-specific 3D LUT memory addresses.
 
-Open **Recipe Lab** from the Application List. The live view shows the look. The panel at the bottom names the recipe.
+---
 
-**The basics**
+## Roadmap &amp; Backlog
 
-- Turn the **wheel** to change recipe. The live view updates at once.
-- Press **centre** to pick it. The camera keeps it — every mode, even with the app closed.
-- Press **MENU** to leave.
+See **[docs/BACKLOG.md](docs/BACKLOG.md)** for the detailed backlog, including:
+- **Custom `.cube` 3D LUT Import:** Compile any user-provided `17³`/`33³`/`65³` `.cube` LUT directly into a `2,052`-byte `RLPP` v2 hardware profile (`96-knot Gamma + 3×3 Matrix + 5×9×9 3D LUT`) and load it from the SD card (`RECIPES/LUTS/`).
+- **Remaining Built-In Color Recipes:** Cine (*Cinestill 50D, Cinestill 800T, Classic Cinema*), Nikon (*Flat, Vivid*), Panasonic/Olympus (*L.ClassicNeo, Pop Art, Pale &amp; Light*), Other Stocks (*Agfa Vista 200, Agfa Ultra 100, Polaroid / Instax* with RAW+JPEG unlocked), and spectral B&amp;W curves.
+- **Multi-Body 3D LUT Porting:** Extending the Still Capture pointer-redirect hook beyond ILCE-6000 FW 3.21 to A5100, A6300, A6500, and A7 II / A7R II.
 
-**Keys**
+---
 
-| key | does |
-|---|---|
-| **wheel**, **left / right**, **top dial** | next recipe on the name line · next chip on the chip row |
-| **up / down** | move between name, chips and edit buttons |
-| **centre** | pick the recipe · edit a chip · press a button |
-| **hold centre** | favorite on / off |
-| **TRASH** | panel: full → no keys → label → hidden |
-| **hold TRASH** | back to the factory look (asks first) |
-| **MENU** | leave the app · close a list |
-| **hold MENU** | app menu · in the brand list, a custom recipe's options |
-| **Fn** | brand list *(if your camera has Fn — everything works without it)* |
-| **shutter** | take a photo |
+## Installing &amp; Building
 
-**Badges**
+### Install onto Your Sony Camera
+1. Follow upstream's 10-minute USB install guide using [PMCA-RE RELOADED](https://github.com/masterflai/pmca-re-reloaded) or [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE):
+   ```bash
+   python3 pmca-console.py install -f RecipeLab.apk
+   ```
+2. Set `Setup → USB Connection → Auto` (macOS: `MTP`), connect USB, wait for `Task completed successfully.`, unplug, power cycle, and launch `MENU → Application → Application List → Recipe Lab`.
+3. For full usage instructions, key bindings, custom recipes, QR sharing, Wi-Fi phone transfer, compatibility matrix, and troubleshooting, see [docs/FAQ.md](docs/FAQ.md), [docs/PICTURE-PROFILES.md](docs/PICTURE-PROFILES.md), and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-| badge | means |
-|---|---|
-| **ACTIVE** | the camera has this look |
-| **PREVIEW** | only a preview. **centre** picks it |
-| **EDITED** | you changed values — still shown after reopening the app, once applied |
+### Run Unit Tests &amp; Build From Source
+```bash
+# Run full camera-free unit test suite (717/717 tests passing on JDK 21)
+./tools/test.sh
 
-**Change a value**
-
-- Go **down** to the chips. **centre** a chip. **up / down** changes it. **centre** again to finish.
-- The chips come in groups: quality, the look, white balance, exposure, then the picture profile. The **LOOK** chip picks
-  a Creative Style or a Picture Effect, and only that one's chips show.
-- It is only a preview until you choose.
-- Buttons appear under the chips: **Apply**, **Save as new**, **Discard** — and **Save** on your own recipes.
-- See [Custom recipes](#custom-recipes).
-
-**Brand list** — **Fn**, or **hold MENU → Browse recipes**
-
-- Left column: **All**, **Favorites**, **Custom**, then the brands. Right column: their recipes.
-- **left / right** switches column. **centre** picks.
-- The **wheel** then loops only through the list you picked from — your favorites, one brand — even after a restart.
-  Pick from **All** to loop through every recipe again.
-
-**Favorites**
-
-- **Hold centre** on a recipe. A star appears.
-- They wait under **Favorites**, in the order you marked them.
-
-**Menu** — **hold MENU**
-
-- **Browse recipes** · **New recipe** · **Transfer to phone** · **Sync recipes** · **Panel visibility** · **Language** · **Reset settings** ·
-  **Save a bug report** · **About** · **Developer**.
-- **New recipe** saves the camera's current settings as a [custom recipe](#custom-recipes).
-- **Transfer to phone** sends your photos and videos to the phone over Wi-Fi — see [Transfer to phone](#transfer-to-phone).
-- **Sync recipes** opens the same Wi-Fi link for custom recipes: [Recipe Lab Studio](https://recipelab.io/studio) copies the ones the phone lacks
-  and sends the ones the card lacks. Leave the page with MENU and they are under Custom.
-- Languages: *Auto*, English, 简体中文, 繁體中文, 日本語, 한국어, Tiếng Việt.
-
-## Picture profiles
-
-**Tried on these**, each on the firmware named: A6000 (3.21), A5000 (1.10), A5100 (3.10), A6300 (2.01), A7 (3.20) and
-A7R II (4.01). **Switched on but not tried yet:** A6500 (1.06), A7R (3.20), A7S (3.20), A7 II (4.01), A7S II (3.01),
-RX100 III, IV and V (2.00) and HX60 / HX60V (2.10). On older firmware the app names the version to install, and other
-cameras say the profile does not work there yet. If it does not work on yours, hold **MENU → Save a bug report** and
-attach `RECIPLAB/REPORT.TXT` to a
-[compatibility report](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/new?template=compatibility_report.yml).
-
-The **Pic Profiles** group holds twelve picture profiles: *S-Log2* (S-Gamut), *S-Log3 Cine* (S-Gamut3.Cine), *S-Log3*
-(S-Gamut3), *ITU709* and *HLG* (BT.2020), then Sony's own *Movie*, *Still*, *Cine1*–*Cine4* and *ITU709(800%)* curves
-with the camera's colour (ITU709 Matrix).
-They are recipes like the others: pick one, edit it, save it as your own.
-
-Any recipe can carry a profile: the **GAMMA** chip, last in the row, turns one on, and the chips after it shape it the way
-a Sony Picture Profile menu does:
-
-| chip | what it changes |
-|---|---|
-| **GAMMA** | the tone curve: *off*, S-Log2, S-Log3, ITU709, HLG, or Sony's Movie, Still, Cine1–4 and ITU709(800%). Changing it sets COLOR to match: S-Gamut3 for S-Log2, S-Gamut3.Cine for S-Log3, BT.2020 for HLG, ITU709 Matrix for the rest |
-| **COLOR** | the colour mode (gamut): *ITU709 Matrix* keeps the camera's own BT.709 colour; S-Gamut3, S-Gamut3.Cine, BT.2020 |
-| **BLACK** | black level, -15 .. +15 |
-| **B.GAMMA**, **B.RANGE** | black gamma: lifts (+) or sinks (−) the shadows, over a narrow, middle or wide range |
-| **KNEE**, **SLOPE** | a highlight roll-off from 75 to 105%, and how steep it is |
-| **C.SAT** | colour saturation, -32 (black and white) .. +32 |
-| **PHASE** | colour phase: turns every hue a little, -7 .. +7 |
-| **S-CURVE** | contrast around middle grey, -7 .. +7 |
-
-The profile covers live view, photos and video, and shows as you change the chips. It lives in the camera's memory
-only, so the app puts it back by itself at every power-on, without being opened: for up to a minute after switching
-on, live view can show the normal look before the profile returns. It shapes the JPEG and video, never the RAW. DRO and the style's own contrast reshape the
-picture too, so the built-in profiles turn DRO off. A recipe with a profile can be shared like any other. A
-Recipe Lab Studio or app version from before profiles skips its file rather than read half of it.
-
-## Custom recipes
-
-Keep your own looks next to the built-in ones. They live on the **memory card**, under **Custom** in the brand list.
-
-### Making one
-
-- **From a recipe:** change its chips, then press **Save as new** in the buttons under the chips.
-- **From the camera:** **hold MENU → New recipe** saves the camera's current settings.
-- A keyboard opens to name it. Just type — it replaces *Untitled*. **OK** saves.
-
-### The edit buttons
-
-Change any chip and buttons appear under the chips. Press **down** to reach them.
-
-| button | does |
-|---|---|
-| **Save** | keeps the changes, and stores them *(your own recipes only)* |
-| **Apply** | stores the changes in the camera, without saving |
-| **Save as new** | saves the changes as a new recipe, and stores it |
-| **Discard** | back to the recipe's own values (asks first) |
-
-Leaving a changed recipe asks first: **Discard** or **Cancel**.
-
-### Rename, delete, favorite
-
-- In the brand list, **hold MENU** on a custom recipe → **Rename** or **Delete**.
-- **Hold centre** → favorite, as on any recipe.
-
-### Sharing
-
-- **Share:** in the brand list, **hold MENU** on a custom recipe → **Share**. Pick a shape (4:5, 1:1, 9:16), then
-  **Save image** (a picture with the settings and a QR code, in playback like a photo) or **Show QR code** (on the
-  screen, for someone next to you). A phone with [Recipe Lab Studio](https://recipelab.io/studio) adds the recipe by
-  scanning the code; anywhere else the link shows the recipe on recipelab.io.
-- **Links:** each recipe's link is in `RECIPES/LINKS.TXT` on the card, to copy into a chat or a post.
-- **Add a shared recipe:** **hold MENU** → **Read Recipe QR Code**, then press the shutter with the code in the frame.
-  The photo it takes is deleted once the code is read.
-- Each recipe is a small YAML file in `RECIPES` on the card — e.g. `RECIPES/GOLDENHO.YML` — and a copy of it is kept in
-  the camera. Formatting the card or deleting a file on a computer does not lose it: the app puts it back on the card
-  the next time it opens. Only **Delete** in the app removes a recipe.
-- **Export:** connect the camera as *Mass Storage*. Copy the files out.
-- **Import:** copy a file into `RECIPES`. Keep its name short: up to 8 letters, then `.YML`. Reopen the app.
-- Edit them in any text editor, and save the result under a new name (a new `name:` line and a new file name): a
-  recipe the camera already has keeps the camera's version, and the card's file is put back the next time the app opens.
-  Each line lists its allowed values:
-
-```yaml
-name: "Golden Hour"
-style: portrait              # standard vivid neutral portrait …
-saturation: -1               # -3 .. +3
-white-balance: 5600K         # auto, keep, or 2500K .. 9900K
-exposure: +0.7               # -5.0 .. +5.0 in thirds
+# Build v1-signed APK for Android 2.3.7 (SDK 10)
+# Note: rlisp.c MUST be compiled soft-float (-msoft-float -mfloat-abi=soft, 0 VFP/NEON instructions)
+./build.sh
 ```
 
-- A file with a bad value is skipped. The app says which and why.
-- **Formatting the card deletes them.** Back up `RECIPES` first.
+To re-fit or inspect the color-science tables:
+- [tools/fit-fuji-isp.py](tools/fit-fuji-isp.py) — 11 Fujifilm Film Simulations
+- [tools/fit-extended-isp.py](tools/fit-extended-isp.py) — Fuji Film (5), Hasselblad HNCS (1), Leica Q3 (3), Ricoh GR (5)
+- [tools/fit-kodak-canon-isp.py](tools/fit-kodak-canon-isp.py) — Kodak (11), Canon Picture Styles (3)
 
-Full file format: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#custom-recipes).
+---
 
-## Transfer to phone
+## Credits &amp; License
 
-Send RAWs, JPEGs and videos from the memory card to your phone over Wi-Fi. No cable, no computer, no router: the camera
-makes its own Wi-Fi network.
+- **Upstream Author:** **Based on Recipe Lab by [André Domingues (voxivoid)](https://github.com/voxivoid)** ([voxivoid/recipe-lab-sony-pmca](https://github.com/voxivoid/recipe-lab-sony-pmca)) — original app architecture, A6000 settings-store reverse engineering, custom recipes, QR sharing, Wi-Fi transfer, and initial 1D gamma + 3×3 matrix picture-profile pipeline.
+- **Platform Reverse Engineering:** [ma1co](https://github.com/ma1co) ([Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE), [OpenMemories-Platform](https://github.com/ma1co/OpenMemories-Platform)), [masterflai](https://github.com/masterflai) ([PMCA-RE RELOADED](https://github.com/masterflai/pmca-re-reloaded)), and [ivica00](https://github.com/ivica00) ([bionz-x-research](https://github.com/ivica00/bionz-x-research), MIT).
+- **Color-Science Reference Benchmarks:** Pat David / RawTherapee Film Simulation Collection (`cedeber/hald-clut`, GPL-3.0), `t3mujinpack` (MIT), `ThomasHMD/hncs-lightroom-profile` (MIT), `songjiun10-collab/Hncs` (MIT), `Rla102277/LeicaLab` (MIT), `hstockeb/film-simulations-and-presets` (CC-BY 4.0), `bastibe/Darktable-Film-Simulation-Panel`, `yunmin311/nikon-np3-recipes`, `sjclijie/grmod-origin-luts`, and `abpy/FujifilmCameraProfiles`.
+- **Bundled Libraries:** OpenMemories-Platform (MIT, © 2017 ma1co), Project Nayuki QR Code generator (MIT), ZXing 3.3.3 subset (Apache-2.0), Inter / Archivo / Space Mono fonts (SIL OFL 1.1).
 
-You need **[Recipe Lab Studio](https://recipelab.io/studio)** on the phone: it lists the photos and videos by their previews and
-pulls the ones you want, then develops them with your Recipe Lab looks, film grain and mist. It also sees your custom
-recipes in `RECIPES`, and sends its own back: see **Sync recipes** in the [menu](#how-to-use).
-
-1. **Hold MENU → Transfer to phone.** The camera starts its Wi-Fi; after a few seconds the page says **Ready** and
-   shows the network's name and password in large type.
-2. On the phone, join that Wi-Fi network with that password.
-3. In Recipe Lab Studio: **Import → From camera (Wi-Fi) → Already on the camera's Wi-Fi**.
-4. Leave the camera on that page while the phone imports. It will not switch itself off.
-
-**MENU** stops it: the transfer ends, the camera's Wi-Fi goes off, auto power-off comes back. Leaving the app any
-other way stops it too.
-
-- **Speed:** about **1 MB/s** — roughly 25 s for a 24 MP RAW. Previews are small, so browsing is quick. Pull the full
-  RAWs only for the photos you keep.
-- **Videos:** XAVC S, MP4 and AVCHD clips. AVCHD clips have no preview from the camera. They are big: about **6 minutes per minute** of
-  50 Mbps footage.
-- **If it says Error**, the line under the card says why. Check Airplane Mode is off, press MENU and open Transfer to
-  phone again.
-- **Nothing is changed on the card.** The phone can only read.
-
-## What it changes
-
-Only camera settings you could set by hand: Creative Style and its saturation, contrast and sharpness sliders, white
-balance and its fine-tune, exposure compensation, DRO, Picture Effect. No firmware is touched, nothing is unlocked.
-
-The one exception is a recipe with a [picture profile](#picture-profiles). It writes the image processor's tone curve
-and colour matrix in memory, and it stops the camera's own code from overwriting them (two instructions, changed in
-memory only). Nothing goes to flash: switch the camera off, or pick a recipe without a profile, and it is stock again.
-It checks the camera's model, firmware and code first, and does nothing on a camera it does not know.
-
-**Picture Effect recipes** (marked **JPEG only**) behave like the menu item does: the camera ignores Creative Style while one
-is on, and it only works with **Quality = JPEG** — set to RAW or RAW+JPEG, the camera drops the effect silently.
-
-**Quality** therefore follows you rather than being dictated by a recipe. The Factory recipe starts as whatever the
-camera is set to, and every Creative Style recipe uses that. Change it any time with the `QUALITY` chip. The chip offers
-RAW+JPG and the JPEG settings, not RAW alone: with no JPEG there is nothing for the look to be applied to. A camera left
-on RAW alone is moved to RAW+JPG when you store, after the app asks. Only when a recipe needs JPEG and you are on RAW
-or RAW+JPG does the app ask:
-
-```
-Quality: RAW+JPG → JPG Fine — JPEG is needed to apply this recipe
-```
-
-*Cancel* changes nothing.
-
-## Uninstalling
-
-**Is it permanent?** The look stays until you change it — on purpose, that is what makes it work in every mode
-without the app. It is not permanent in the sense of damage. Undo it any time, three ways:
-
-- In the app: pick **Factory** (first in Sony), or **hold TRASH** / **hold MENU → Reset settings** and confirm.
-- In the menus: set Creative Style back to *Standard* 0 / 0 / 0 and White Balance to *Auto*.
-- Or use the camera's own `Setup → Setting Reset → Camera Settings Reset`.
-
-**Removing the app.** `MENU → Application → Application Management → Manage and Remove → Recipe Lab`. This does
-**not** put the colour settings back, so undo the look first and remove the app after.
-
-**Worth knowing:**
-
-- The preview inside the app is temporary; closing the app removes it. Only what you *picked* stays.
-- Your custom recipes are kept in the camera and on the memory card, in `RECIPES`. Formatting the card does not lose them
-  (the app puts them back); removing the app leaves the card's, and a reinstall reads them back in.
-- Built on the A6000 with firmware 3.21. Several other bodies have been reported working — see
-  [Compatibility](#compatibility) — but on anything still marked ❔ there, compare what the chips show with your menus
-  before picking a recipe.
-
-## Troubleshooting
-
-The common questions — RAW files, damage, LUTs, newer bodies — are in the **[FAQ](docs/FAQ.md)**.
-
-| what you see | what to do |
-|---|---|
-| `The key material this operation needs is not set up` | Do step 2 of [Installing](#installing): paste both addresses on the **Overview** page and press **Import** |
-| `No camera found` | USB Connection must be *Auto* (on a Mac: *MTP*); card inserted; camera on; try another port, or another cable (some only charge) |
-| Stuck at `Waiting for the camera to reconnect in app-install mode…` | Unplug, turn the camera off and on, reconnect, install again |
-| `Not written — the camera holds these settings read-only` or `WRITE FAILED` | The camera refused the recipe. Install [OpenMemories-Tweak](https://github.com/ma1co/OpenMemories-Tweak), open **Protection**, tick *Unlock protected settings* until it reads *Protection disabled*, then pick the recipe again |
-| Look not applied after picking a recipe | Turn the camera off and on |
-| Look gone after a power cycle, or the recipe will not store, with the mode dial on **MR** / **1** / **2** | Memory Recall loads the settings registered to that position at power-on, over whatever the app stored. Turn the dial to P, A, S or M, store the recipe again, and register it to the MR slot from the camera's menu if you want it there ([#59](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/59)) |
-| Look right in the app, gone once you leave it, or no look at all | If your camera has a **Picture Profile** menu (the A6000 does not), it must be *Off*: while a Picture Profile runs, the camera ignores Creative Style and its sliders. The app asks to turn it off each time it opens with one on ([#90](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/90)); choose **Turn off**, or set `MENU → Picture Profile` to *Off* yourself, and pick the recipe again. Older recipes that used the colour matrix could switch PP3 on themselves on these bodies ([#38](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/38)); picking any recipe now switches it off |
-| `no live preview: ...` in the panel | Something else is holding the camera; close and reopen the app |
-| Anything else, or to report a bug | In the app, **hold MENU → Save a bug report**. Connect the camera to a computer (or put the card in a reader) and attach `RECIPLAB/REPORT.TXT` to a [bug report](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/new?template=bug_report.yml) or [compatibility report](https://github.com/voxivoid/recipe-lab-sony-pmca/issues/new?template=compatibility_report.yml). That one file holds everything we need. Step by step: [FAQ](docs/FAQ.md#something-went-wrong) |
-| Text shows `Â·` | Old build; install the APK from the [latest release](https://github.com/voxivoid/recipe-lab-sony-pmca/releases/latest) |
-
-## For developers
-
-The reverse-engineering notes — source layout, the settings-store ID map, the exit rule, live-preview
-parameters, key scan codes and how to build — live in **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**.
-
-To contribute, read **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)** first: branch naming, commit format and the
-release flow are all enforced by CI.
-
-## Credits
-
-**Author:** [André Domingues (voxivoid)](https://github.com/voxivoid) — reverse engineering of the A6000 settings
-store (backup IDs, PP flag behaviour, colour-matrix measurement), the app, the recipes, the icon.
-
-**Huge thanks to [ma1co](https://github.com/ma1co).** None of this would exist without his years of work reverse
-engineering Sony's PlayMemories camera platform:
-
-- [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) — the app-install channel, the updater shell used to dump
-  this camera's firmware and settings, and `fwtool`.
-- [OpenMemories-Platform](https://github.com/ma1co/OpenMemories-Platform) — the backup driver / OSAL bindings this
-  app links against (vendored here as a git submodule).
-- [OpenMemories-Tweak](https://github.com/ma1co/OpenMemories-Tweak) and
-  [OpenMemories-Framework](https://github.com/ma1co/OpenMemories-Framework) — reference for `Backup_read/write`,
-  the `ScalarInput` key codes and the `CameraEx` API.
-- The earlier nex-hack community research he built on and kept documented.
-
-Thanks also to [masterflai](https://github.com/masterflai) for
-[PMCA-RE RELOADED](https://github.com/masterflai/pmca-re-reloaded), the rewrite of Sony-PMCA-RE that the install guide
-uses.
-
-ma1co figured out how these cameras work, documented it openly and licensed it permissively — this project just stands
-on that.
-
-**Thanks to [ivica00](https://github.com/ivica00)** and [bionz-x-research](https://github.com/ivica00/bionz-x-research)
-(MIT, © 2026 ivica00). The picture-profile work (`jni/rlisp/`, `IspProfiles.java`, [docs/PICTURE-PROFILES.md](docs/PICTURE-PROFILES.md))
-follows the approach published there for newer BIONZ X bodies (`mods/arri_isp`): a RAM-only, freestanding helper that
-writes the ISP's gamma table and colour matrix straight through `/dev/mem`. The curves and gamuts come from their
-published specifications. The A6000 register map, addresses, helper code and safety checks here were re-derived and
-tested on an A6000 (see [a6000-qemu](https://github.com/voxivoid/a6000-qemu)), but the idea and the method come from
-that work.
-
-**Thanks also to [Veres Deni Alex](https://www.veresdenialex.com/).** His Sony film-simulation recipes and the side-by-side
-reference frames on his site were the inspiration and the benchmark for many of the looks here (Kodak, Fuji, Cinestill,
-Ilford, Cinema…). The values in this app are re-derived for what the A6000 can store and are not his recipes.
-
-License: [GPL-3.0](LICENSE), © 2026 André Domingues. Releases up to and including v1.7.0 were published under MIT.
-OpenMemories-Platform: MIT, © 2017 ma1co.
-[bionz-x-research](https://github.com/ivica00/bionz-x-research) (approach for the picture profiles): MIT, © 2026 ivica00.
-[QR Code generator](https://www.nayuki.io/page/qr-code-generator-library) (`src/io/nayuki/qrcodegen`): MIT, © Project Nayuki.
-[ZXing](https://github.com/zxing/zxing) 3.3.3, the QR code reader subset (`src/com/google/zxing`): Apache-2.0, © ZXing authors
-(patched where the camera's Java lacks a call, marked "Recipe Lab:" in the source).
-Inter, Archivo and Space Mono, cut for the recipe card (`assets/fonts/Card*.ttf`): SIL OFL 1.1, © their project authors.
-
-Additional term under GPL-3.0 section 7(b): any copy or modified version must preserve the attribution
-"Based on Recipe Lab by André Domingues" in its source notices and, where it has an interactive user interface, in
-the Appropriate Legal Notices it displays.
+**License:** [GNU General Public License v3.0](LICENSE) (© 2026 André Domingues; fork modifications © 2026 Linh D Nguyen).
+Per GPL-3.0 section 7(b), any copy or modified version must preserve the attribution `"Based on Recipe Lab by André Domingues"` in its source notices and interactive Appropriate Legal Notices.

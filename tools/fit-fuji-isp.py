@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Fit Sony A6000 ISP 96-knot 1D gamma tables and 3x3 Q14 colour matrices to Fujifilm Film Simulation 3D LUTs.
+Based on Recipe Lab by André Domingues (GPL-3.0).
 
 Minimizes perceptual CIEDE2000 (Delta E 2000) via exact signed 3D Cholesky-factored CIEDE2000 Levenberg-Marquardt
 across a dense 3D gamut grid + multi-exposure ColorChecker 24 patches, using the exact Sony A6000 ISP forward model

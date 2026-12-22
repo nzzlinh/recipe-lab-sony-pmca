@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fit Sony A6000 ISP 96-knot 1D gamma + 3x3 Q14 matrix + 5x9x9 companded YCbCr 3D LUT
 for Kodak (11 color film stocks) and Canon (3 Picture Styles: Standard, Portrait, Faithful).
+Based on Recipe Lab by André Domingues (GPL-3.0).
 
 Reuses the exact Sony A6000 CXD90014 ISP forward model and CIEDE2000 Cholesky LM / companded 3D LUT
 optimizer verified on real A6000 FW 3.21 silicon in tools/fit-fuji-isp.py and tools/fit-extended-isp.py.
