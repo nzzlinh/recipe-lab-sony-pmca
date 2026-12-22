@@ -1,0 +1,406 @@
+{
+  "base_indoor": "compare/img/all39_sony_still.jpg",
+  "real_shots": [
+    {
+      "shot": "DSC09701",
+      "code": "fuji-pro-400h",
+      "label": "Fuji Pro 400H",
+      "brand": "Fuji Film",
+      "source": "Pat David / RawTherapee 144\u00b3 HaldCLUT",
+      "cc24_de": 1.22,
+      "real_med_de": 1.78,
+      "real_mean_de": 2.68,
+      "real_dl": -0.24,
+      "base": "compare/img/real_fuji-pro-400h_base.jpg",
+      "ref": "compare/img/real_fuji-pro-400h_ref.jpg",
+      "sooc": "compare/img/real_fuji-pro-400h_sooc.jpg"
+    },
+    {
+      "shot": "DSC09702",
+      "code": "hasselblad-hncs",
+      "label": "Hasselblad HNCS",
+      "brand": "Hasselblad",
+      "source": "Phocus HNCS-Hasselblad-X2D-II.dcp (29-knot + 36\u00d78\u00d78 HSV)",
+      "cc24_de": 0.48,
+      "real_med_de": 2.13,
+      "real_mean_de": 2.64,
+      "real_dl": 0.38,
+      "base": "compare/img/real_hasselblad-hncs_base.jpg",
+      "ref": "compare/img/real_hasselblad-hncs_ref.jpg",
+      "sooc": "compare/img/real_hasselblad-hncs_sooc.jpg"
+    },
+    {
+      "shot": "DSC09703",
+      "code": "leica-classic",
+      "label": "Leica Classic",
+      "brand": "Leica",
+      "source": "Leica Q3 43 official cube telemetry (ID 2) + 244-pair Leica RAW",
+      "cc24_de": 1.44,
+      "real_med_de": 2.65,
+      "real_mean_de": 3.44,
+      "real_dl": 0.47,
+      "base": "compare/img/real_leica-classic_base.jpg",
+      "ref": "compare/img/real_leica-classic_ref.jpg",
+      "sooc": "compare/img/real_leica-classic_sooc.jpg"
+    },
+    {
+      "shot": "DSC09704",
+      "code": "gr-positive-film",
+      "label": "GR Positive Film",
+      "brand": "Ricoh GR",
+      "source": "GRHDF_POSFILM_sRGB.cube (33\u00b3 Ricoh Positive Film)",
+      "cc24_de": 1.26,
+      "real_med_de": 1.73,
+      "real_mean_de": 2.42,
+      "real_dl": -0.04,
+      "base": "compare/img/real_gr-positive-film_base.jpg",
+      "ref": "compare/img/real_gr-positive-film_ref.jpg",
+      "sooc": "compare/img/real_gr-positive-film_sooc.jpg"
+    },
+    {
+      "shot": "DSC09705",
+      "code": "gr-retro",
+      "label": "GR Retro",
+      "brand": "Ricoh GR",
+      "source": "ColorChecker-measured Ricoh GR Retro (RAW+JPG unlocked!)",
+      "cc24_de": 2.12,
+      "real_med_de": 2.4,
+      "real_mean_de": 2.8,
+      "real_dl": 0.42,
+      "base": "compare/img/real_gr-retro_base.jpg",
+      "ref": "compare/img/real_gr-retro_ref.jpg",
+      "sooc": "compare/img/real_gr-retro_sooc.jpg"
+    },
+    {
+      "shot": "DSC09706",
+      "code": "kodak-portra-400",
+      "label": "Kodak Portra 400",
+      "brand": "Kodak",
+      "source": "Pat David / RawTherapee Kodak Portra 400 2 (144\u00b3 HaldCLUT)",
+      "cc24_de": 1.31,
+      "real_med_de": 2.12,
+      "real_mean_de": 2.98,
+      "real_dl": -0.18,
+      "base": "compare/img/real_kodak-portra-400_base.jpg",
+      "ref": "compare/img/real_kodak-portra-400_ref.jpg",
+      "sooc": "compare/img/real_kodak-portra-400_sooc.jpg"
+    },
+    {
+      "shot": "DSC09707",
+      "code": "kodak-gold-200",
+      "label": "Kodak Gold 200",
+      "brand": "Kodak",
+      "source": "Kodak Gold 200 Premier 65\u00b3 CUBE (display-white normalized)",
+      "cc24_de": 1.52,
+      "real_med_de": 2.63,
+      "real_mean_de": 3.45,
+      "real_dl": 0.31,
+      "base": "compare/img/real_kodak-gold-200_base.jpg",
+      "ref": "compare/img/real_kodak-gold-200_ref.jpg",
+      "sooc": "compare/img/real_kodak-gold-200_sooc.jpg"
+    },
+    {
+      "shot": "DSC09708",
+      "code": "kodak-vision-200t",
+      "label": "Kodak Vision 200T",
+      "brand": "Kodak",
+      "source": "Kodak Vision3 \u2192 2383 Print + Asteroid City pastel/teal grade",
+      "cc24_de": 1.8,
+      "real_med_de": 2.67,
+      "real_mean_de": 3.19,
+      "real_dl": 0.24,
+      "base": "compare/img/real_kodak-vision-200t_base.jpg",
+      "ref": "compare/img/real_kodak-vision-200t_ref.jpg",
+      "sooc": "compare/img/real_kodak-vision-200t_sooc.jpg"
+    },
+    {
+      "shot": "DSC09709",
+      "code": "canon-portrait",
+      "label": "Canon Portrait",
+      "brand": "Canon",
+      "source": "Canon EOS Portrait Picture Style (real skin test!)",
+      "cc24_de": 0.57,
+      "real_med_de": 2.83,
+      "real_mean_de": 3.17,
+      "real_dl": -0.24,
+      "base": "compare/img/real_canon-portrait_base.jpg",
+      "ref": "compare/img/real_canon-portrait_ref.jpg",
+      "sooc": "compare/img/real_canon-portrait_sooc.jpg"
+    }
+  ],
+  "all39": [
+    {
+      "idx": 0,
+      "code": "fuji-provia",
+      "label": "Fuji Provia",
+      "brand": "Fuji Sim",
+      "img": "compare/img/all39_fuji-provia.jpg"
+    },
+    {
+      "idx": 1,
+      "code": "fuji-velvia",
+      "label": "Fuji Velvia",
+      "brand": "Fuji Sim",
+      "img": "compare/img/all39_fuji-velvia.jpg"
+    },
+    {
+      "idx": 2,
+      "code": "fuji-astia",
+      "label": "Fuji Astia",
+      "brand": "Fuji Sim",
+      "img": "compare/img/all39_fuji-astia.jpg"
+    },
+    {
+      "idx": 3,
+      "code": "fuji-classic-chrome",
+      "label": "Fuji Classic Chrome",
+      "brand": "Fuji Sim",
+      "img": "compare/img/all39_fuji-classic-chrome.jpg"
+    },
+    {
+      "idx": 4,
+      "code": "fuji-classic-neg",
+      "label": "Fuji Classic Neg",
+      "brand": "Fuji Sim",
+      "img": "compare/img/all39_fuji-classic-neg.jpg"
+    },
+    {
+      "idx": 5,
+      "code": "fuji-nostalgic-neg",
+      "label": "Fuji Nostalgic Neg",
+      "brand": "Fuji Sim",
+      "img": "compare/img/all39_fuji-nostalgic-neg.jpg"
+    },
+    {
+      "idx": 6,
+      "code": "fuji-reala-ace",
+      "label": "Fuji Reala Ace",
+      "brand": "Fuji Sim",
+      "img": "compare/img/all39_fuji-reala-ace.jpg"
+    },
+    {
+      "idx": 7,
+      "code": "fuji-pro-neg-std",
+      "label": "Fuji Pro Neg Std",
+      "brand": "Fuji Sim",
+      "img": "compare/img/all39_fuji-pro-neg-std.jpg"
+    },
+    {
+      "idx": 8,
+      "code": "fuji-pro-neg-hi",
+      "label": "Fuji Pro Neg Hi",
+      "brand": "Fuji Sim",
+      "img": "compare/img/all39_fuji-pro-neg-hi.jpg"
+    },
+    {
+      "idx": 9,
+      "code": "fuji-eterna",
+      "label": "Fuji Eterna",
+      "brand": "Fuji Sim",
+      "img": "compare/img/all39_fuji-eterna.jpg"
+    },
+    {
+      "idx": 10,
+      "code": "fuji-bleach-bypass",
+      "label": "Fuji Bleach Bypass",
+      "brand": "Fuji Sim",
+      "img": "compare/img/all39_fuji-bleach-bypass.jpg"
+    },
+    {
+      "idx": 11,
+      "code": "fuji-pro-400h",
+      "label": "Fuji Pro 400H",
+      "brand": "Fuji Film",
+      "img": "compare/img/all39_fuji-pro-400h.jpg"
+    },
+    {
+      "idx": 12,
+      "code": "fuji-fortia-50",
+      "label": "Fuji Fortia 50",
+      "brand": "Fuji Film",
+      "img": "compare/img/all39_fuji-fortia-50.jpg"
+    },
+    {
+      "idx": 13,
+      "code": "fuji-superia-400",
+      "label": "Fuji Superia 400",
+      "brand": "Fuji Film",
+      "img": "compare/img/all39_fuji-superia-400.jpg"
+    },
+    {
+      "idx": 14,
+      "code": "fuji-c200",
+      "label": "Fuji C200",
+      "brand": "Fuji Film",
+      "img": "compare/img/all39_fuji-c200.jpg"
+    },
+    {
+      "idx": 15,
+      "code": "fuji-natura-1600",
+      "label": "Fuji Natura 1600",
+      "brand": "Fuji Film",
+      "img": "compare/img/all39_fuji-natura-1600.jpg"
+    },
+    {
+      "idx": 16,
+      "code": "hasselblad-hncs",
+      "label": "Hasselblad HNCS",
+      "brand": "Hasselblad",
+      "img": "compare/img/all39_hasselblad-hncs.jpg"
+    },
+    {
+      "idx": 17,
+      "code": "leica-contemporary",
+      "label": "Leica Contemporary",
+      "brand": "Leica",
+      "img": "compare/img/all39_leica-contemporary.jpg"
+    },
+    {
+      "idx": 18,
+      "code": "leica-classic",
+      "label": "Leica Classic",
+      "brand": "Leica",
+      "img": "compare/img/all39_leica-classic.jpg"
+    },
+    {
+      "idx": 19,
+      "code": "leica-eternal",
+      "label": "Leica Eternal",
+      "brand": "Leica",
+      "img": "compare/img/all39_leica-eternal.jpg"
+    },
+    {
+      "idx": 20,
+      "code": "gr-positive-film",
+      "label": "GR Positive Film",
+      "brand": "Ricoh GR",
+      "img": "compare/img/all39_gr-positive-film.jpg"
+    },
+    {
+      "idx": 21,
+      "code": "gr-negative-film",
+      "label": "GR Negative Film",
+      "brand": "Ricoh GR",
+      "img": "compare/img/all39_gr-negative-film.jpg"
+    },
+    {
+      "idx": 22,
+      "code": "gr-bleach-bypass",
+      "label": "GR Bleach Bypass",
+      "brand": "Ricoh GR",
+      "img": "compare/img/all39_gr-bleach-bypass.jpg"
+    },
+    {
+      "idx": 23,
+      "code": "gr-retro",
+      "label": "GR Retro",
+      "brand": "Ricoh GR",
+      "img": "compare/img/all39_gr-retro.jpg"
+    },
+    {
+      "idx": 24,
+      "code": "gr-cross-process",
+      "label": "GR Cross Process",
+      "brand": "Ricoh GR",
+      "img": "compare/img/all39_gr-cross-process.jpg"
+    },
+    {
+      "idx": 25,
+      "code": "kodak-portra-160",
+      "label": "Kodak Portra 160",
+      "brand": "Kodak",
+      "img": "compare/img/all39_kodak-portra-160.jpg"
+    },
+    {
+      "idx": 26,
+      "code": "kodak-portra-400",
+      "label": "Kodak Portra 400",
+      "brand": "Kodak",
+      "img": "compare/img/all39_kodak-portra-400.jpg"
+    },
+    {
+      "idx": 27,
+      "code": "kodak-portra-800",
+      "label": "Kodak Portra 800",
+      "brand": "Kodak",
+      "img": "compare/img/all39_kodak-portra-800.jpg"
+    },
+    {
+      "idx": 28,
+      "code": "kodak-gold-200",
+      "label": "Kodak Gold 200",
+      "brand": "Kodak",
+      "img": "compare/img/all39_kodak-gold-200.jpg"
+    },
+    {
+      "idx": 29,
+      "code": "kodak-ultramax-400",
+      "label": "Kodak UltraMax 400",
+      "brand": "Kodak",
+      "img": "compare/img/all39_kodak-ultramax-400.jpg"
+    },
+    {
+      "idx": 30,
+      "code": "kodak-colorplus-200",
+      "label": "Kodak ColorPlus 200",
+      "brand": "Kodak",
+      "img": "compare/img/all39_kodak-colorplus-200.jpg"
+    },
+    {
+      "idx": 31,
+      "code": "kodak-ektar-100",
+      "label": "Kodak Ektar 100",
+      "brand": "Kodak",
+      "img": "compare/img/all39_kodak-ektar-100.jpg"
+    },
+    {
+      "idx": 32,
+      "code": "kodak-ektachrome-e100",
+      "label": "Kodak Ektachrome",
+      "brand": "Kodak",
+      "img": "compare/img/all39_kodak-ektachrome-e100.jpg"
+    },
+    {
+      "idx": 33,
+      "code": "kodak-kodachrome-64",
+      "label": "Kodachrome 64",
+      "brand": "Kodak",
+      "img": "compare/img/all39_kodak-kodachrome-64.jpg"
+    },
+    {
+      "idx": 34,
+      "code": "kodak-vision3-500t",
+      "label": "Kodak Vision3 500T",
+      "brand": "Kodak",
+      "img": "compare/img/all39_kodak-vision3-500t.jpg"
+    },
+    {
+      "idx": 35,
+      "code": "kodak-vision-200t",
+      "label": "Kodak Vision 200T",
+      "brand": "Kodak",
+      "img": "compare/img/all39_kodak-vision-200t.jpg"
+    },
+    {
+      "idx": 36,
+      "code": "canon-standard",
+      "label": "Canon Standard",
+      "brand": "Canon",
+      "img": "compare/img/all39_canon-standard.jpg"
+    },
+    {
+      "idx": 37,
+      "code": "canon-portrait",
+      "label": "Canon Portrait",
+      "brand": "Canon",
+      "img": "compare/img/all39_canon-portrait.jpg"
+    },
+    {
+      "idx": 38,
+      "code": "canon-faithful",
+      "label": "Canon Faithful",
+      "brand": "Canon",
+      "img": "compare/img/all39_canon-faithful.jpg"
+    }
+  ]
+}

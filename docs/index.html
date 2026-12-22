@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Lab (A6000 3-Stage Hardware ISP) — Interactive Color Comparison</title>
+<style>
+  :root {
+    --bg: #0e1014;
+    --panel: #161920;
+    --panel-2: #1d212b;
+    --border: #2a303e;
+    --text: #e8ecf3;
+    --muted: #939db0;
+    --accent: #f0b44c;
+    --accent-2: #58b8ff;
+    --ok: #5cd68d;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    line-height: 1.5;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 18px 64px; }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px; margin-bottom: 28px;
+  }
+  .eyebrow {
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin-bottom: 6px;
+  }
+  h1 { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 32px); font-weight: 700; }
+  .sub { color: var(--muted); font-size: 15px; max-width: 820px; margin: 0; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .badge {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  }
+  .badge b { color: var(--accent); }
+
+  section { margin-bottom: 48px; }
+  h2 { font-size: 20px; margin: 0 0 6px; }
+  .sec-desc { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+  }
+
+  /* Pill selector rows */
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill {
+    cursor: pointer; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text);
+    padding: 7px 12px; border-radius: 8px; font-size: 13px;
+    transition: border-color .15s, background .15s;
+  }
+  .pill:hover { border-color: var(--accent-2); }
+  .pill.active {
+    background: rgba(240, 180, 76, 0.14);
+    border-color: var(--accent); color: #fff; font-weight: 600;
+  }
+  .pill small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+
+  /* Mode toggle */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .seg {
+    display: inline-flex; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 3px; gap: 3px;
+  }
+  .seg button {
+    cursor: pointer; border: 0; background: transparent; color: var(--muted);
+    padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;
+  }
+  .seg button.active { background: var(--panel-2); color: var(--text); }
+
+  /* Interactive before/after split slider */
+  .compare-stage {
+    position: relative; width: 100%; aspect-ratio: 3 / 2;
+    overflow: hidden; border-radius: 10px; background: #000;
+    user-select: none; touch-action: pan-y; cursor: ew-resize;
+    border: 1px solid var(--border);
+  }
+  .compare-stage img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block; pointer-events: none;
+  }
+  .compare-stage .img-top { clip-path: inset(0 50% 0 0); }
+  .divider {
+    position: absolute; top: 0; bottom: 0; left: 50%;
+    width: 2px; background: rgba(255,255,255,0.92);
+    box-shadow: 0 0 12px rgba(0,0,0,0.8); pointer-events: none;
+  }
+  .handle {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(14,16,20,0.88); border: 2px solid #fff;
+    color: #fff; font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.6); pointer-events: none;
+  }
+  .tag-lbl {
+    position: absolute; bottom: 12px; padding: 5px 10px; border-radius: 6px;
+    background: rgba(14,16,20,0.80); backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.14); font-size: 12px; font-weight: 600;
+    pointer-events: none;
+  }
+  .tag-left { left: 12px; color: #dce7ff; }
+  .tag-right { right: 12px; color: var(--accent); }
+
+  /* Metrics strip */
+  .metrics {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px; margin-top: 14px;
+  }
+  .metric {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .metric .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .metric .v { font-size: 17px; font-weight: 700; margin-top: 2px; }
+  .metric .v.ok { color: var(--ok); }
+  .source-line { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  /* All-39 selector & grid */
+  .compare-selects {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .compare-selects label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  select {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 13px;
+  }
+  .grid39 {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 10px; margin-top: 16px;
+  }
+  .thumb {
+    cursor: pointer; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden; transition: border-color .15s, transform .12s;
+  }
+  .thumb:hover { border-color: var(--accent-2); transform: translateY(-1px); }
+  .thumb.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .thumb img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+  .thumb .cap {
+    padding: 6px 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .thumb .cap span { color: var(--muted); font-size: 11px; }
+
+  footer {
+    border-top: 1px solid var(--border); padding-top: 20px; margin-top: 36px;
+    color: var(--muted); font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Sony ILCE-6000 FW 3.21 · CXD90014 3-Stage Hardware ISP</div>
+    <h1>Recipe Lab — Interactive Color Comparison Gallery</h1>
+    <p class="sub">
+      Real handheld indoor photos shot directly on a 2014 <b>Sony A6000</b> running our RAM-only
+      <b>96-knot 1D Gamma + 3×3 Q14 Matrix + Hardware 5×9×9 Companded YCbCr 3D LUT</b> pipeline
+      (both Live View and 24MP Still Capture JPEG, RAW untouched). Drag the divider to inspect.
+    </p>
+    <div class="badges">
+      <span class="badge"><b>39</b> Hardware ISP Looks</span>
+      <span class="badge">Real A6000 Silicon: <b>Med ΔE₀₀ 1.73–2.83</b></span>
+      <span class="badge"><b>100% RAM-Only</b> (Zero Flash Writes)</span>
+      <span class="badge">Full <b>24MP RAW + JPEG</b></span>
+    </div>
+  </header>
+
+  <!-- SECTION 1: REAL A6000 SILICON SHOTS -->
+  <section id="real-silicon">
+    <h2>1. Real Sony A6000 SOOC JPEG Proof (9 Handheld Indoor Shots)</h2>
+    <p class="sec-desc">
+      Every right-hand image below is an <b>unedited 24MP JPEG straight out of the Sony A6000</b>.
+      Switch between <b>Sony Stock vs A6000 ISP</b> (to see the color transformation) and
+      <b>True Reference LUT vs A6000 ISP</b> (to verify how closely the camera hardware matches the ground-truth LUT).
+    </p>
+
+    <div class="card">
+      <div class="pills" id="real-pills"></div>
+
+      <div class="toolbar">
+        <div class="seg" id="real-mode">
+          <button type="button" data-mode="base" class="active">Sony Stock (RAW) ↔ Real A6000 SOOC</button>
+          <button type="button" data-mode="ref">True Reference LUT ↔ Real A6000 SOOC</button>
+        </div>
+        <span style="font-size:12px;color:var(--muted)">Tip: drag slider or click anywhere on the photo</span>
+      </div>
+
+      <div class="compare-stage" id="real-stage">
+        <img id="real-img-right" alt="Real Sony A6000 SOOC JPEG">
+        <img id="real-img-left" class="img-top" alt="Comparison baseline">
+        <div class="divider" id="real-div"></div>
+        <div class="handle" id="real-handle">↔</div>
+        <div class="tag-lbl tag-left" id="real-lbl-left">Sony Stock (STILL)</div>
+        <div class="tag-lbl tag-right" id="real-lbl-right">Real A6000 SOOC JPEG</div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><div class="k">Camera File</div><div class="v" id="m-shot">—</div></div>
+        <div class="metric"><div class="k">Real Silicon Median ΔE₀₀</div><div class="v ok" id="m-med">—</div></div>
+        <div class="metric"><div class="k">Real Silicon Mean ΔE₀₀</div><div class="v" id="m-mean">—</div></div>
+        <div class="metric"><div class="k">Brightness Drift ΔL</div><div class="v" id="m-dl">—</div></div>
+        <div class="metric"><div class="k">Offline CC24 ΔE₀₀</div><div class="v ok" id="m-cc24">—</div></div>
+      </div>
+      <div class="source-line" id="m-source"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: ALL 39 HARDWARE ISP LOOKS ON THE EXACT SAME INDOOR FRAME -->
+  <section id="all-39">
+    <h2>2. All 39 Hardware ISP Looks — Same Indoor Scene (A ↔ B Explorer)</h2>
+    <p class="sec-desc">
+      Rendered from the exact <code>IspProfiles.java</code> &amp; <code>IspLut3D.java</code> tables through our verified
+      CXD90014 forward model onto the same indoor RAW frame (<code>DSC09704.ARW</code>). Compare any look against
+      Sony Factory STILL or cross-compare any two brands directly.
+    </p>
+
+    <div class="card">
+      <div class="compare-selects">
+        <label>Left (A): <select id="sel-left"></select></label>
+        <label>Right (B): <select id="sel-right"></select></label>
+      </div>
+
+      <div class="compare-stage" id="all-stage">
+        <img id="all-img-right" alt="Look B">
+        <img id="all-img-left" class="img-top" alt="Look A">
+        <div class="divider" id="all-div"></div>
+        <div class="handle" id="all-handle">↔</div>
+        <div class="tag-lbl tag-left" id="all-lbl-left">Sony Factory (STILL)</div>
+        <div class="tag-lbl tag-right" id="all-lbl-right">Fuji Classic Neg</div>
+      </div>
+
+      <div class="pills" id="brand-filters" style="margin-top:16px"></div>
+      <div class="grid39" id="grid39"></div>
+    </div>
+  </section>
+
+  <footer>
+    <b>Based on Recipe Lab by André Domingues</b>
+    (<a href="https://github.com/voxivoid/recipe-lab-sony-pmca">voxivoid/recipe-lab-sony-pmca</a>) ·
+    Licensed under <b>GNU GPL-3.0</b> ·
+    Hardware 3D LUT &amp; 39-look color-science fork (2026).
+  </footer>
+</div>
+
+<script>
+(function() {
+  function attachSlider(stageId, leftImgId, divId, handleId) {
+    const stage = document.getElementById(stageId);
+    const leftImg = document.getElementById(leftImgId);
+    const div = document.getElementById(divId);
+    const handle = document.getElementById(handleId);
+    let dragging = false;
+
+    function setPct(pct) {
+      const p = Math.max(0, Math.min(100, pct));
+      leftImg.style.clipPath = `inset(0 ${100 - p}% 0 0)`;
+      div.style.left = p + '%';
+      handle.style.left = p + '%';
+    }
+    function fromClientX(x) {
+      const r = stage.getBoundingClientRect();
+      setPct(((x - r.left) / r.width) * 100);
+    }
+    stage.addEventListener('pointerdown', e => {
+      dragging = true;
+      stage.setPointerCapture(e.pointerId);
+      fromClientX(e.clientX);
+    });
+    stage.addEventListener('pointermove', e => { if (dragging) fromClientX(e.clientX); });
+    stage.addEventListener('pointerup', () => { dragging = false; });
+    stage.addEventListener('pointercancel', () => { dragging = false; });
+    setPct(50);
+  }
+
+  attachSlider('real-stage', 'real-img-left', 'real-div', 'real-handle');
+  attachSlider('all-stage', 'all-img-left', 'all-div', 'all-handle');
+
+  fetch('compare/data.json')
+    .then(r => r.json())
+    .then(data => {
+      // --- Section 1: Real silicon shots ---
+      let activeReal = 0;
+      let realMode = 'base';
+      const pills = document.getElementById('real-pills');
+
+      function renderReal() {
+        const s = data.real_shots[activeReal];
+        document.getElementById('real-img-right').src = s.sooc;
+        document.getElementById('real-img-left').src = realMode === 'base' ? s.base : s.ref;
+        document.getElementById('real-lbl-left').textContent =
+          realMode === 'base' ? 'Sony Stock STILL (from RAW)' : `True Reference LUT (${s.label})`;
+        document.getElementById('real-lbl-right').textContent = `Real A6000 SOOC (${s.label})`;
+        document.getElementById('m-shot').textContent = `${s.shot}.JPG (${s.brand})`;
+        document.getElementById('m-med').textContent = s.real_med_de.toFixed(2);
+        document.getElementById('m-mean').textContent = s.real_mean_de.toFixed(2);
+        document.getElementById('m-dl').textContent = (s.real_dl >= 0 ? '+' : '') + s.real_dl.toFixed(2);
+        document.getElementById('m-cc24').textContent = s.cc24_de.toFixed(2);
+        document.getElementById('m-source').textContent = `Reference source: ${s.source}`;
+        Array.from(pills.children).forEach((el, idx) => el.classList.toggle('active', idx === activeReal));
+      }
+
+      data.real_shots.forEach((s, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill';
+        b.innerHTML = `${s.label}<small>${s.brand}</small>`;
+        b.onclick = () => { activeReal = idx; renderReal(); };
+        pills.appendChild(b);
+      });
+
+      document.querySelectorAll('#real-mode button').forEach(btn => {
+        btn.onclick = () => {
+          realMode = btn.dataset.mode;
+          document.querySelectorAll('#real-mode button').forEach(x => x.classList.toggle('active', x === btn));
+          renderReal();
+        };
+      });
+      renderReal();
+
+      // --- Section 2: All 39 looks ---
+      const options = [{ code: 'sony-still', label: 'Sony Factory (STILL)', brand: 'Sony', img: data.base_indoor }]
+        .concat(data.all39);
+      const selL = document.getElementById('sel-left');
+      const selR = document.getElementById('sel-right');
+      options.forEach(o => {
+        const o1 = new Option(`${o.brand}: ${o.label}`, o.code);
+        const o2 = new Option(`${o.brand}: ${o.label}`, o.code);
+        selL.add(o1); selR.add(o2);
+      });
+      selL.value = 'sony-still';
+      selR.value = 'fuji-classic-neg';
+
+      const byCode = Object.fromEntries(options.map(o => [o.code, o]));
+      function updateAllSlider() {
+        const a = byCode[selL.value], b = byCode[selR.value];
+        document.getElementById('all-img-left').src = a.img;
+        document.getElementById('all-img-right').src = b.img;
+        document.getElementById('all-lbl-left').textContent = a.label;
+        document.getElementById('all-lbl-right').textContent = b.label;
+        document.querySelectorAll('.thumb').forEach(t => t.classList.toggle('active', t.dataset.code === b.code));
+      }
+      selL.onchange = updateAllSlider;
+      selR.onchange = updateAllSlider;
+
+      const brands = ['All', 'Fuji Sim', 'Fuji Film', 'Hasselblad', 'Leica', 'Ricoh GR', 'Kodak', 'Canon'];
+      let activeBrand = 'All';
+      const bf = document.getElementById('brand-filters');
+      const grid = document.getElementById('grid39');
+
+      function renderGrid() {
+        grid.innerHTML = '';
+        data.all39.filter(x => activeBrand === 'All' || x.brand === activeBrand).forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'thumb' + (selR.value === item.code ? ' active' : '');
+          div.dataset.code = item.code;
+          div.innerHTML = `<img loading="lazy" src="${item.img}" alt="${item.label}"><div class="cap"><b>${item.label}</b><span>${item.brand}</span></div>`;
+          div.onclick = () => {
+            selR.value = item.code;
+            updateAllSlider();
+            document.getElementById('all-stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          };
+          grid.appendChild(div);
+        });
+      }
+
+      brands.forEach(br => {
+        const cnt = br === 'All' ? data.all39.length : data.all39.filter(x => x.brand === br).length;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill' + (br === 'All' ? ' active' : '');
+        b.innerHTML = `${br}<small>${cnt}</small>`;
+        b.onclick = () => {
+          activeBrand = br;
+          Array.from(bf.children).forEach(x => x.classList.toggle('active', x === b));
+          renderGrid();
+        };
+        bf.appendChild(b);
+      });
+
+      renderGrid();
+      updateAllSlider();
+    });
+})();
+</script>
+</body>
+</html>

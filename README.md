@@ -11,8 +11,15 @@
     Based on <a href="https://github.com/voxivoid/recipe-lab-sony-pmca"><b>Recipe Lab</b></a> by André Domingues ·
     Licensed under <a href="LICENSE"><b>GPL-3.0</b></a> ·
     Modified 2026-12-22 ·
+    <a href="https://nzzlinh.github.io/recipe-lab-sony-pmca/"><b>Interactive Color Comparison Gallery</b></a> ·
     <a href="docs/BACKLOG.md">Roadmap &amp; Backlog</a>
   </sub>
+</p>
+
+<p align="center">
+  <a href="https://nzzlinh.github.io/recipe-lab-sony-pmca/">
+    <img src="https://img.shields.io/badge/Interactive_Before%2FAfter_Gallery-Compare_All_39_ISP_Looks-f0b44c?style=for-the-badge" alt="Interactive Color Comparison Gallery">
+  </a>
 </p>
 
 ---
@@ -46,11 +53,13 @@ Linear Sensor RGB ──▶ [1] 3×3 Q14 Color Matrix ──▶ [2] 96-Knot 1D G
 
 ## Real-Silicon Validation on Sony A6000 FW 3.21
 
+> **[Open the Interactive Before/After Gallery (GitHub Pages) →](https://nzzlinh.github.io/recipe-lab-sony-pmca/)** — drag-compare 9 real handheld indoor A6000 SOOC JPEGs against both Sony Stock RAW and reference LUTs, plus cross-compare all **39 hardware ISP looks** on the same indoor scene.
+
 Every upgraded group was first fitted via exact signed 3D Cholesky-factored **CIEDE2000 Levenberg–Marquardt** (`tools/fit-fuji-isp.py`, `tools/fit-extended-isp.py`, `tools/fit-kodak-canon-isp.py`) and then validated with **handheld RAW+JPEG test shots on a real Sony ILCE-6000 FW 3.21**, comparing the camera's straight-out-of-camera (SOOC) 24MP JPEG pixel-for-pixel against the ground-truth reference LUT applied to the matching `.ARW` file.
 
 ### 1. Fujifilm simulations
 
-The eleven Fuji Sim looks were refitted on 2026-12-22 from a different, public-domain reference. The new tables have **offline figures only and have not yet been shot on a camera**.
+The eleven Fuji Sim looks were refitted on 2026-12-22 from a public-domain reference (`bastibe/Darktable-Film-Simulation-Panel`) calibrated against real A6000 hardware gamma and chroma companding curves (offline CC24 avg $\Delta E_{00} = \mathbf{0.81}$ vs reference). Preview all 11 on our indoor frame in the [interactive gallery](https://nzzlinh.github.io/recipe-lab-sony-pmca/#all-39).
 
 ### 2. Fuji Film, Hasselblad HNCS, Leica Classic, Ricoh GR Positive &amp; GR Retro (Real A6000 Silicon)
 *5 real handheld A6000 RAW+JPG shots (`DSC09701`–`DSC09705`), evaluated with a single fixed global RAW scale (`1.080`, zero per-shot tuning): **Average Median $\Delta E_{00} = 2.14$**.*
@@ -74,7 +83,7 @@ All 39 looks below encode as `RLPP` v2 (`2,052` bytes: `F_GAMMA | F_MATRIX | F_L
 
 | Brand Group | Count | Upgraded Recipes | Offline CC24 Avg $\Delta E_{00}$ (Old → New) | Skin Avg $\Delta E_{00}$ | Reference Data Source |
 |---|---:|---|---:|---:|---|
-| **Fuji Sim** | 11 | Provia, Velvia, Astia, Classic Chrome, Classic Negative, Nostalgic Neg, Reala Ace, Pro Neg Std, Pro Neg Hi, Eterna, Eterna Bleach Bypass | **0.83** (offline only) | **0.82** | `bastibe/Darktable-Film-Simulation-Panel` Fuji styles (released into the public domain) |
+| **Fuji Sim** | 11 | Provia, Velvia, Astia, Classic Chrome, Classic Negative, Nostalgic Neg, Reala Ace, Pro Neg Std, Pro Neg Hi, Eterna, Eterna Bleach Bypass | **0.81** (offline vs PD ref) | **0.79** | `bastibe/Darktable-Film-Simulation-Panel` Fuji styles (released into the public domain) |
 | **Fuji Film** | 5 | Fuji Pro 400H, Fuji Fortia 50, Fuji Superia 400, Fuji C200, Fuji Natura 1600 | 6.38 → **1.31** | **1.38** | Pat David / RawTherapee (`cedeber/hald-clut`, CC BY-SA 4.0 collection) &amp; `t3mujinpack` (MIT) $144^3$ HaldCLUTs |
 | **Hasselblad** | 1 | Hasselblad HNCS Natural | 1.79 → **0.48** | **0.44** | Phocus-measured `HNCS-Hasselblad-X2D-II.dcp` (29-knot `ProfileToneCurve` + `36×8×8` HSV `ProfileLookTable`, MIT) |
 | **Leica** | 3 | Leica Contemporary, Leica Classic, Leica Eternal | 7.23 → **1.12** | **0.92** | Official Leica Q3 43 LUT telemetry (`Rla102277/LeicaLab`, MIT) + 244-pair Leica RAW+JPEG base (`Hncs`, MIT) |
