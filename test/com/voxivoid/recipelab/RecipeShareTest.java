@@ -147,8 +147,8 @@ class RecipeShareTest {
         assertEquals(2, Recipes.subValues(3).length, "posterization options");
         assertEquals(12, IspProfiles.V2_CURVES, "v2 gammas, frozen");
         assertEquals(4, IspProfiles.V2_GAMUTS, "v2 colour modes, frozen");
-        assertEquals(48, IspProfiles.CURVES, "v3 gammas, with 0 for none");
-        assertEquals(40, IspProfiles.GAMUTS, "v3 colour modes");
+        assertEquals(51, IspProfiles.CURVES, "v3 gammas, with 0 for none");
+        assertEquals(43, IspProfiles.GAMUTS, "v3 colour modes");
         assertEquals(3, IspProfiles.RANGE_CODES.length, "black gamma ranges");
     }
 

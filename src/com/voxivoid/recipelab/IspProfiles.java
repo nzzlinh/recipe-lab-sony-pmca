@@ -34,7 +34,8 @@ final class IspProfiles {
             GR_RETRO = 35, GR_CROSS_PROCESS = 36,
             KODAK_PORTRA_160 = 37, KODAK_PORTRA_400 = 38, KODAK_PORTRA_800 = 39, KODAK_GOLD_200 = 40,
             KODAK_ULTRAMAX_400 = 41, KODAK_COLORPLUS_200 = 42, KODAK_EKTAR_100 = 43, KODAK_EKTACHROME = 44,
-            KODAK_KODACHROME_64 = 45, KODAK_VISION3_500T = 46, KODAK_VISION_200T = 47, CURVES = 48;
+            KODAK_KODACHROME_64 = 45, KODAK_VISION3_500T = 46, KODAK_VISION_200T = 47,
+            CANON_STANDARD = 48, CANON_PORTRAIT = 49, CANON_FAITHFUL = 50, CURVES = 51;
     /** number of curves in share-link version 2 (frozen); newer curves encode as version 3 */
     static final int V2_CURVES = 12;
     /** the file's spelling of each curve (frozen) and what the chip shows (canonical names, no language translates them) */
@@ -49,7 +50,8 @@ final class IspProfiles {
             "gr-retro", "gr-cross-process",
             "kodak-portra-160", "kodak-portra-400", "kodak-portra-800", "kodak-gold-200",
             "kodak-ultramax-400", "kodak-colorplus-200", "kodak-ektar-100", "kodak-ektachrome-e100",
-            "kodak-kodachrome-64", "kodak-vision3-500t", "kodak-vision-200t" };
+            "kodak-kodachrome-64", "kodak-vision3-500t", "kodak-vision-200t",
+            "canon-standard", "canon-portrait", "canon-faithful" };
     private static final String[] CURVE_LABEL = { null, "S-Log2", "S-Log3", "ITU709", "HLG",
             "Movie", "Still", "Cine1", "Cine2", "Cine3", "Cine4", "ITU709(800%)",
             "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
@@ -61,7 +63,8 @@ final class IspProfiles {
             "GR Retro", "GR Cross Process",
             "Kodak Portra 160", "Kodak Portra 400", "Kodak Portra 800", "Kodak Gold 200",
             "Kodak UltraMax 400", "Kodak ColorPlus 200", "Kodak Ektar 100", "Kodak Ektachrome",
-            "Kodachrome 64", "Kodak Vision3 500T", "Kodak Vision 200T" };
+            "Kodachrome 64", "Kodak Vision3 500T", "Kodak Vision 200T",
+            "Canon Standard", "Canon Portrait", "Canon Faithful" };
 
     /** colour modes (gamuts): CAMERA keeps the camera's colour (BT.709); from G_FUJI_PROVIA on, fitted 3x3 colour-science matrices */
     static final int CAMERA = 0, SGAMUT3 = 1, SGAMUT3_CINE = 2, BT2020 = 3,
@@ -74,7 +77,8 @@ final class IspProfiles {
             G_GR_RETRO = 27, G_GR_CROSS_PROCESS = 28,
             G_KODAK_PORTRA_160 = 29, G_KODAK_PORTRA_400 = 30, G_KODAK_PORTRA_800 = 31, G_KODAK_GOLD_200 = 32,
             G_KODAK_ULTRAMAX_400 = 33, G_KODAK_COLORPLUS_200 = 34, G_KODAK_EKTAR_100 = 35, G_KODAK_EKTACHROME = 36,
-            G_KODAK_KODACHROME_64 = 37, G_KODAK_VISION3_500T = 38, G_KODAK_VISION_200T = 39, GAMUTS = 40;
+            G_KODAK_KODACHROME_64 = 37, G_KODAK_VISION3_500T = 38, G_KODAK_VISION_200T = 39,
+            G_CANON_STANDARD = 40, G_CANON_PORTRAIT = 41, G_CANON_FAITHFUL = 42, GAMUTS = 43;
     /** number of colour modes in share-link version 2 (frozen); newer modes encode as version 3 */
     static final int V2_GAMUTS = 4;
 
@@ -116,7 +120,8 @@ final class IspProfiles {
             "gr-retro", "gr-cross-process",
             "kodak-portra-160", "kodak-portra-400", "kodak-portra-800", "kodak-gold-200",
             "kodak-ultramax-400", "kodak-colorplus-200", "kodak-ektar-100", "kodak-ektachrome-e100",
-            "kodak-kodachrome-64", "kodak-vision3-500t", "kodak-vision-200t" };
+            "kodak-kodachrome-64", "kodak-vision3-500t", "kodak-vision-200t",
+            "canon-standard", "canon-portrait", "canon-faithful" };
     private static final String[] GAMUT_LABEL = { "ITU709 Matrix", "S-Gamut3", "S-Gamut3.Cine", "BT.2020",
             "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
             "Fuji Nostalgic Neg", "Fuji Reala Ace", "Fuji Pro Neg Std", "Fuji Pro Neg Hi",
@@ -127,7 +132,8 @@ final class IspProfiles {
             "GR Retro", "GR Cross Process",
             "Kodak Portra 160", "Kodak Portra 400", "Kodak Portra 800", "Kodak Gold 200",
             "Kodak UltraMax 400", "Kodak ColorPlus 200", "Kodak Ektar 100", "Kodak Ektachrome",
-            "Kodachrome 64", "Kodak Vision3 500T", "Kodak Vision 200T" };
+            "Kodachrome 64", "Kodak Vision3 500T", "Kodak Vision 200T",
+            "Canon Standard", "Canon Portrait", "Canon Faithful" };
 
     /** black gamma ranges: the share of the output it reshapes, as Sony's Narrow / Middle / Wide */
     static final int NARROW = 0, MIDDLE = 1, WIDE = 2;
@@ -473,6 +479,22 @@ final class IspProfiles {
         428, 442, 455, 466, 476, 487, 497, 509, 527, 546, 566, 583, 597, 611, 622, 636, 647, 657, 665, 675, 685, 695, 705, 716,
         732, 747, 764, 780, 792, 803, 814, 825, 838, 848, 855, 861, 867, 874, 880, 886, 896, 903, 909, 918, 927, 934, 938, 943,
         948, 953, 957, 960, 962, 964, 967, 969, 977, 982, 985, 988, 990, 994, 995, 995, 999, 999, 999, 999, 999, 999, 999, 999 };
+    /** Canon EOS Picture Styles (Standard, Portrait, Faithful) fitted via tools/fit-kodak-canon-isp.py. */
+    private static final int[] CANON_STANDARD_TABLE = {
+        21, 31, 43, 55, 68, 80, 93, 107, 121, 134, 147, 160, 174, 184, 196, 209, 222, 233, 244, 256, 266, 277, 287, 299,
+        313, 324, 335, 346, 356, 367, 377, 389, 407, 425, 445, 464, 480, 494, 507, 520, 533, 546, 557, 569, 580, 591, 601, 612,
+        633, 653, 671, 688, 703, 717, 730, 742, 754, 765, 775, 785, 793, 802, 809, 816, 830, 842, 853, 865, 875, 885, 895, 903,
+        910, 916, 922, 928, 933, 938, 943, 947, 961, 969, 976, 982, 987, 992, 997, 1001, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011 };
+    private static final int[] CANON_PORTRAIT_TABLE = {
+        30, 42, 57, 72, 87, 101, 117, 133, 148, 162, 176, 191, 205, 216, 228, 242, 256, 267, 278, 289, 299, 310, 321, 332,
+        345, 356, 367, 377, 387, 397, 407, 418, 435, 452, 470, 488, 502, 515, 526, 538, 550, 562, 572, 583, 593, 603, 612, 622,
+        640, 658, 675, 690, 705, 717, 730, 740, 752, 762, 772, 781, 789, 797, 804, 811, 824, 836, 847, 858, 868, 878, 888, 896,
+        903, 909, 915, 921, 926, 931, 936, 940, 955, 964, 971, 978, 983, 988, 993, 997, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008 };
+    private static final int[] CANON_FAITHFUL_TABLE = {
+        27, 39, 53, 67, 81, 95, 110, 126, 141, 154, 168, 182, 196, 207, 218, 232, 245, 255, 266, 276, 286, 296, 306, 316,
+        329, 339, 349, 358, 367, 377, 386, 397, 413, 428, 445, 461, 475, 487, 497, 509, 520, 532, 542, 552, 562, 572, 582, 592,
+        610, 629, 646, 662, 677, 690, 703, 715, 727, 738, 748, 758, 767, 776, 783, 791, 805, 818, 830, 842, 854, 865, 875, 885,
+        893, 899, 906, 913, 918, 924, 930, 935, 951, 962, 970, 977, 983, 989, 995, 1000, 1013, 1013, 1013, 1013, 1013, 1013, 1013, 1013 };
     private static final int[][] TABLES = {
         MOVIE_TABLE, STILL_TABLE, CINE1_TABLE, CINE2_TABLE, CINE3_TABLE, CINE4_TABLE, ITU709_800_TABLE,
         FUJI_PROVIA_TABLE, FUJI_VELVIA_TABLE, FUJI_ASTIA_TABLE, FUJI_CLASSIC_CHROME_TABLE, FUJI_CLASSIC_NEG_TABLE,
@@ -484,7 +506,8 @@ final class IspProfiles {
         GR_RETRO_TABLE, GR_CROSS_PROCESS_TABLE,
         KODAK_PORTRA_160_TABLE, KODAK_PORTRA_400_TABLE, KODAK_PORTRA_800_TABLE, KODAK_GOLD_200_TABLE,
         KODAK_ULTRAMAX_400_TABLE, KODAK_COLORPLUS_200_TABLE, KODAK_EKTAR_100_TABLE, KODAK_EKTACHROME_TABLE,
-        KODAK_KODACHROME_64_TABLE, KODAK_VISION3_500T_TABLE, KODAK_VISION_200T_TABLE
+        KODAK_KODACHROME_64_TABLE, KODAK_VISION3_500T_TABLE, KODAK_VISION_200T_TABLE,
+        CANON_STANDARD_TABLE, CANON_PORTRAIT_TABLE, CANON_FAITHFUL_TABLE
     };
 
     /** whether a curve is one of Sony's tables rather than a published formula */
@@ -635,6 +658,9 @@ final class IspProfiles {
         { 13776, 3680, -1072, -171, 17178, -623, -401, 5856, 10929 },   // G_KODAK_KODACHROME_64
         { 10573, 4665, 1146, -108, 13175, 3317, -104, -2367, 18855 },   // G_KODAK_VISION3_500T
         { 12383, 4227, -226, 412, 11853, 4119, 92, 395, 15897 },   // G_KODAK_VISION_200T
+        { 18097, -1064, -649, -670, 17294, -240, 450, -643, 16577 },   // G_CANON_STANDARD
+        { 16534, 0, -150, -34, 16241, 177, 1260, 608, 14516 },   // G_CANON_PORTRAIT
+        { 16119, 254, 11, 130, 16100, 154, 355, 814, 15215 },   // G_CANON_FAITHFUL
     };
 
     /** whether a colour mode is a fitted 3x3 matrix table rather than a published primaries gamut */

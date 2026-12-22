@@ -184,10 +184,10 @@ public class Recipes {
         new Recipe(LEICA, "Leica Monochrom",                     MONO,     0,  2,  1, AUTO, 0,     0,  0),
         // ---- Hasselblad (Phocus-measured HNCS X2D II DCP on hardware ISP)
         ispLook(HASSEL,"Hasselblad HNCS Natural", IspProfiles.HASSEL_HNCS,  IspProfiles.G_HASSEL_HNCS),
-        // ---- Canon / Nikon
-        new Recipe(CANIK, "Canon Standard",                      STD,      1,  1,  0, AUTO, 0,     1, -1),
-        new Recipe(CANIK, "Canon Portrait",                      PORTRAIT, 0,  0, -1, AUTO, 0,     1, -1),
-        new Recipe(CANIK, "Canon Faithful",                      NEUTRAL,  0,  0,  0, AUTO, 0,     0,  0),
+        // ---- Canon / Nikon (Canon Standard/Portrait/Faithful fitted to hardware ISP 96-knot gamma + 3x3 matrix + 5x9x9 3D LUT)
+        ispLook(CANIK, "Canon Standard",                    IspProfiles.CANON_STANDARD,      IspProfiles.G_CANON_STANDARD),
+        ispLook(CANIK, "Canon Portrait",                    IspProfiles.CANON_PORTRAIT,      IspProfiles.G_CANON_PORTRAIT),
+        ispLook(CANIK, "Canon Faithful",                    IspProfiles.CANON_FAITHFUL,      IspProfiles.G_CANON_FAITHFUL),
         new Recipe(CANIK, "Nikon Flat",                          NEUTRAL, -3, -3, -1, AUTO, 0,     0,  0,  0,  0, 5),
         new Recipe(CANIK, "Nikon Vivid",                         VIVID,    1,  1,  1, AUTO, 0,     0,  0),
         // ---- Panasonic / Olympus

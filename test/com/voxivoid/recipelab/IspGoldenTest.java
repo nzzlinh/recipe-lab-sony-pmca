@@ -85,6 +85,9 @@ class IspGoldenTest {
         { "kodak-kodachrome-64", "kodak-kodachrome-64,kodak-kodachrome-64,0,0,middle,0,0,0,0,0" },
         { "kodak-vision3-500t", "kodak-vision3-500t,kodak-vision3-500t,0,0,middle,0,0,0,0,0" },
         { "kodak-vision-200t", "kodak-vision-200t,kodak-vision-200t,0,0,middle,0,0,0,0,0" },
+        { "canon-standard", "canon-standard,canon-standard,0,0,middle,0,0,0,0,0" },
+        { "canon-portrait", "canon-portrait,canon-portrait,0,0,middle,0,0,0,0,0" },
+        { "canon-faithful", "canon-faithful,canon-faithful,0,0,middle,0,0,0,0,0" },
     };
 
     /** a look from the file's spelling of it */
