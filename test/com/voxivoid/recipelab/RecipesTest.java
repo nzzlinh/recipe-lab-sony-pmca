@@ -202,8 +202,8 @@ class RecipesTest {
         assertEquals("Standard  -2/-1  5500K  B1  M1", recipe("Cinestill 50D (Blue Velvet)").summary());
         assertEquals("Fuji Eterna  Standard  0/0  DRO off", recipe("Eterna").summary());
         assertEquals("Neutral  -2/-2  DRO Lv5", recipe("Rec709 Video (flat-ish)").summary());
-        assertEquals("Portrait  -1/-1  +0.7  A3  G1", recipe("Kodak Portra 400").summary());
-        assertEquals("Neutral  -1/0  +0.3  DRO Lv3  3200K", recipe("Kodak Vision3 500T (daylight)").summary());
+        assertEquals("Kodak Portra 400  Standard  0/0  DRO off", recipe("Kodak Portra 400").summary());
+        assertEquals("Kodak Vision3 500T  Standard  0/0  DRO off  3200K", recipe("Kodak Vision3 500T (daylight)").summary());
     }
 
     @Test void summaryOfAnEffectNamesTheEffectAndItsSubParameter() {

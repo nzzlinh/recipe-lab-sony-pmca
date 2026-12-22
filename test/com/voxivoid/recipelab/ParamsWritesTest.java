@@ -27,14 +27,13 @@ class ParamsWritesTest {
         assertTrue(writesFromFactory("FACTORY (ST)", Q_FINE).isEmpty());
     }
 
-    @Test void portra400FromFactory() {
+    @Test void agfaVista200FromFactory() {
         assertEquals(Arrays.asList(
-                w(ID_STYLE, Recipes.PORTRAIT),
-                w(ID_SAT, -1), w(ID_CON, -1),
-                w(ID_WB_AB, 3), w(ID_WB_AB_AWB, 3),
-                w(ID_WB_GM, -1), w(ID_WB_GM_AWB, -1),   // G1 goes in magenta-positive
-                w(ID_EV, 2), w(ID_EV2, 2)),            // exposure bias and its companion copy
-                writesFromFactory("Kodak Portra 400", Q_FINE));
+                w(ID_SAT, 2), w(ID_CON, 1),
+                w(ID_WB_AB, 2), w(ID_WB_AB_AWB, 2),
+                w(ID_WB_GM, 1), w(ID_WB_GM_AWB, 1),     // M1 goes in magenta-positive
+                w(ID_EV, 1), w(ID_EV2, 1)),             // exposure bias and its companion copy
+                writesFromFactory("Agfa Vista 200", Q_FINE));
     }
 
     @Test void sonyVv2LeavesThePictureProfileAlone() {

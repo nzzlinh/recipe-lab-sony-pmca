@@ -31,7 +31,10 @@ final class IspProfiles {
             FFILM_PRO_400H = 23, FFILM_FORTIA_50 = 24, FFILM_SUPERIA_400 = 25, FFILM_C200 = 26,
             FFILM_NATURA_1600 = 27, HASSEL_HNCS = 28, LEICA_CONTEMPORARY = 29, LEICA_CLASSIC = 30,
             LEICA_ETERNAL = 31, GR_POSITIVE_FILM = 32, GR_NEGATIVE_FILM = 33, GR_BLEACH_BYPASS = 34,
-            GR_RETRO = 35, GR_CROSS_PROCESS = 36, CURVES = 37;
+            GR_RETRO = 35, GR_CROSS_PROCESS = 36,
+            KODAK_PORTRA_160 = 37, KODAK_PORTRA_400 = 38, KODAK_PORTRA_800 = 39, KODAK_GOLD_200 = 40,
+            KODAK_ULTRAMAX_400 = 41, KODAK_COLORPLUS_200 = 42, KODAK_EKTAR_100 = 43, KODAK_EKTACHROME = 44,
+            KODAK_KODACHROME_64 = 45, KODAK_VISION3_500T = 46, KODAK_VISION_200T = 47, CURVES = 48;
     /** number of curves in share-link version 2 (frozen); newer curves encode as version 3 */
     static final int V2_CURVES = 12;
     /** the file's spelling of each curve (frozen) and what the chip shows (canonical names, no language translates them) */
@@ -43,7 +46,10 @@ final class IspProfiles {
             "fuji-pro-400h", "fuji-fortia-50", "fuji-superia-400", "fuji-c200",
             "fuji-natura-1600", "hasselblad-hncs", "leica-contemporary", "leica-classic",
             "leica-eternal", "gr-positive-film", "gr-negative-film", "gr-bleach-bypass",
-            "gr-retro", "gr-cross-process" };
+            "gr-retro", "gr-cross-process",
+            "kodak-portra-160", "kodak-portra-400", "kodak-portra-800", "kodak-gold-200",
+            "kodak-ultramax-400", "kodak-colorplus-200", "kodak-ektar-100", "kodak-ektachrome-e100",
+            "kodak-kodachrome-64", "kodak-vision3-500t", "kodak-vision-200t" };
     private static final String[] CURVE_LABEL = { null, "S-Log2", "S-Log3", "ITU709", "HLG",
             "Movie", "Still", "Cine1", "Cine2", "Cine3", "Cine4", "ITU709(800%)",
             "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
@@ -52,7 +58,10 @@ final class IspProfiles {
             "Fuji Pro 400H", "Fuji Fortia 50", "Fuji Superia 400", "Fuji C200",
             "Fuji Natura 1600", "Hasselblad HNCS", "Leica Contemporary", "Leica Classic",
             "Leica Eternal", "GR Positive Film", "GR Negative Film", "GR Bleach Bypass",
-            "GR Retro", "GR Cross Process" };
+            "GR Retro", "GR Cross Process",
+            "Kodak Portra 160", "Kodak Portra 400", "Kodak Portra 800", "Kodak Gold 200",
+            "Kodak UltraMax 400", "Kodak ColorPlus 200", "Kodak Ektar 100", "Kodak Ektachrome",
+            "Kodachrome 64", "Kodak Vision3 500T", "Kodak Vision 200T" };
 
     /** colour modes (gamuts): CAMERA keeps the camera's colour (BT.709); from G_FUJI_PROVIA on, fitted 3x3 colour-science matrices */
     static final int CAMERA = 0, SGAMUT3 = 1, SGAMUT3_CINE = 2, BT2020 = 3,
@@ -62,7 +71,10 @@ final class IspProfiles {
             G_FFILM_PRO_400H = 15, G_FFILM_FORTIA_50 = 16, G_FFILM_SUPERIA_400 = 17, G_FFILM_C200 = 18,
             G_FFILM_NATURA_1600 = 19, G_HASSEL_HNCS = 20, G_LEICA_CONTEMPORARY = 21, G_LEICA_CLASSIC = 22,
             G_LEICA_ETERNAL = 23, G_GR_POSITIVE_FILM = 24, G_GR_NEGATIVE_FILM = 25, G_GR_BLEACH_BYPASS = 26,
-            G_GR_RETRO = 27, G_GR_CROSS_PROCESS = 28, GAMUTS = 29;
+            G_GR_RETRO = 27, G_GR_CROSS_PROCESS = 28,
+            G_KODAK_PORTRA_160 = 29, G_KODAK_PORTRA_400 = 30, G_KODAK_PORTRA_800 = 31, G_KODAK_GOLD_200 = 32,
+            G_KODAK_ULTRAMAX_400 = 33, G_KODAK_COLORPLUS_200 = 34, G_KODAK_EKTAR_100 = 35, G_KODAK_EKTACHROME = 36,
+            G_KODAK_KODACHROME_64 = 37, G_KODAK_VISION3_500T = 38, G_KODAK_VISION_200T = 39, GAMUTS = 40;
     /** number of colour modes in share-link version 2 (frozen); newer modes encode as version 3 */
     static final int V2_GAMUTS = 4;
 
@@ -101,7 +113,10 @@ final class IspProfiles {
             "fuji-pro-400h", "fuji-fortia-50", "fuji-superia-400", "fuji-c200",
             "fuji-natura-1600", "hasselblad-hncs", "leica-contemporary", "leica-classic",
             "leica-eternal", "gr-positive-film", "gr-negative-film", "gr-bleach-bypass",
-            "gr-retro", "gr-cross-process" };
+            "gr-retro", "gr-cross-process",
+            "kodak-portra-160", "kodak-portra-400", "kodak-portra-800", "kodak-gold-200",
+            "kodak-ultramax-400", "kodak-colorplus-200", "kodak-ektar-100", "kodak-ektachrome-e100",
+            "kodak-kodachrome-64", "kodak-vision3-500t", "kodak-vision-200t" };
     private static final String[] GAMUT_LABEL = { "ITU709 Matrix", "S-Gamut3", "S-Gamut3.Cine", "BT.2020",
             "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
             "Fuji Nostalgic Neg", "Fuji Reala Ace", "Fuji Pro Neg Std", "Fuji Pro Neg Hi",
@@ -109,7 +124,10 @@ final class IspProfiles {
             "Fuji Pro 400H", "Fuji Fortia 50", "Fuji Superia 400", "Fuji C200",
             "Fuji Natura 1600", "Hasselblad HNCS", "Leica Contemporary", "Leica Classic",
             "Leica Eternal", "GR Positive Film", "GR Negative Film", "GR Bleach Bypass",
-            "GR Retro", "GR Cross Process" };
+            "GR Retro", "GR Cross Process",
+            "Kodak Portra 160", "Kodak Portra 400", "Kodak Portra 800", "Kodak Gold 200",
+            "Kodak UltraMax 400", "Kodak ColorPlus 200", "Kodak Ektar 100", "Kodak Ektachrome",
+            "Kodachrome 64", "Kodak Vision3 500T", "Kodak Vision 200T" };
 
     /** black gamma ranges: the share of the output it reshapes, as Sony's Narrow / Middle / Wide */
     static final int NARROW = 0, MIDDLE = 1, WIDE = 2;
@@ -399,6 +417,62 @@ final class IspProfiles {
         281, 293, 306, 317, 329, 342, 355, 371, 394, 419, 447, 474, 496, 517, 535, 554, 572, 591, 606, 622, 637, 651, 666, 680,
         706, 732, 756, 777, 797, 815, 833, 848, 863, 877, 889, 901, 910, 919, 926, 933, 943, 951, 957, 963, 967, 972, 976, 979,
         981, 984, 986, 988, 989, 991, 993, 994, 1000, 1003, 1006, 1008, 1010, 1013, 1015, 1017, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    /** Kodak 11 color film stocks fitted via tools/fit-kodak-canon-isp.py against Pat David/RawTherapee, t3mujinpack and grmod 3D LUTs. */
+    private static final int[] KODAK_PORTRA_160_TABLE = {
+        13, 16, 20, 27, 36, 47, 59, 71, 85, 100, 114, 131, 147, 161, 175, 194, 213, 228, 242, 261, 277, 295, 311, 328,
+        348, 365, 381, 395, 409, 422, 438, 455, 475, 495, 518, 537, 553, 566, 578, 590, 601, 615, 622, 631, 641, 650, 658, 666,
+        684, 697, 713, 724, 737, 749, 759, 770, 779, 786, 794, 804, 812, 820, 827, 832, 845, 855, 864, 875, 886, 897, 904, 913,
+        920, 926, 931, 936, 941, 947, 953, 957, 970, 979, 985, 992, 997, 1002, 1007, 1010, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] KODAK_PORTRA_400_TABLE = {
+        21, 24, 28, 35, 43, 55, 67, 81, 94, 109, 123, 142, 156, 170, 185, 204, 223, 236, 254, 270, 286, 303, 320, 336,
+        358, 375, 391, 406, 422, 436, 452, 470, 492, 515, 542, 562, 579, 594, 609, 621, 633, 647, 655, 666, 678, 686, 695, 705,
+        722, 737, 751, 764, 777, 787, 798, 808, 820, 826, 834, 842, 851, 856, 863, 867, 880, 889, 897, 905, 915, 925, 930, 938,
+        942, 948, 952, 956, 961, 964, 970, 973, 981, 989, 995, 999, 1003, 1007, 1010, 1013, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] KODAK_PORTRA_800_TABLE = {
+        29, 34, 40, 51, 60, 71, 82, 93, 103, 115, 126, 139, 149, 160, 170, 186, 199, 210, 223, 237, 250, 265, 279, 293,
+        312, 326, 340, 354, 368, 381, 395, 412, 434, 456, 482, 506, 525, 540, 557, 572, 586, 603, 613, 626, 637, 649, 660, 672,
+        693, 712, 731, 746, 762, 775, 788, 799, 813, 820, 828, 838, 846, 854, 861, 867, 879, 889, 898, 907, 915, 926, 932, 939,
+        944, 949, 953, 957, 961, 965, 968, 971, 981, 987, 990, 997, 998, 1002, 1005, 1008, 1014, 1014, 1014, 1014, 1014, 1014, 1014, 1014 };
+    private static final int[] KODAK_GOLD_200_TABLE = {
+        20, 21, 23, 25, 30, 35, 41, 53, 60, 68, 83, 96, 106, 114, 128, 144, 159, 171, 182, 194, 205, 218, 230, 244,
+        261, 276, 291, 304, 316, 331, 346, 363, 390, 419, 449, 476, 501, 526, 549, 576, 597, 614, 630, 650, 669, 690, 714, 734,
+        760, 788, 820, 853, 868, 880, 895, 910, 929, 942, 945, 949, 953, 960, 965, 972, 982, 984, 987, 991, 997, 1001, 1002, 1003,
+        1004, 1006, 1008, 1008, 1009, 1009, 1010, 1010, 1011, 1012, 1012, 1012, 1012, 1012, 1013, 1013, 1013, 1013, 1013, 1013, 1013, 1013, 1013, 1013 };
+    private static final int[] KODAK_ULTRAMAX_400_TABLE = {
+        37, 45, 53, 62, 71, 79, 89, 99, 109, 118, 131, 143, 157, 168, 181, 195, 210, 222, 236, 248, 260, 275, 287, 300,
+        316, 330, 345, 357, 370, 384, 396, 411, 434, 455, 479, 503, 522, 540, 555, 571, 588, 605, 620, 635, 647, 663, 677, 690,
+        714, 740, 764, 782, 801, 819, 836, 852, 867, 881, 893, 905, 914, 923, 931, 937, 949, 959, 967, 974, 980, 983, 987, 989,
+        991, 992, 994, 995, 996, 997, 997, 999, 1001, 1003, 1004, 1004, 1006, 1008, 1008, 1009, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012 };
+    private static final int[] KODAK_COLORPLUS_200_TABLE = {
+        17, 25, 35, 46, 57, 69, 81, 94, 107, 119, 132, 145, 158, 168, 180, 194, 207, 218, 230, 242, 252, 264, 275, 288,
+        302, 315, 327, 338, 348, 360, 371, 384, 403, 422, 443, 464, 480, 495, 508, 522, 535, 549, 560, 572, 583, 594, 605, 615,
+        636, 656, 674, 691, 707, 721, 734, 746, 758, 769, 779, 790, 798, 807, 814, 822, 835, 848, 859, 871, 882, 892, 902, 910,
+        917, 923, 929, 935, 940, 945, 950, 955, 969, 978, 984, 991, 995, 1000, 1005, 1009, 1019, 1019, 1019, 1019, 1019, 1019, 1019, 1019 };
+    private static final int[] KODAK_EKTAR_100_TABLE = {
+        17, 30, 45, 60, 75, 88, 101, 115, 129, 138, 147, 160, 170, 179, 188, 199, 207, 217, 223, 233, 239, 248, 257, 265,
+        275, 285, 295, 304, 313, 323, 332, 344, 363, 385, 409, 434, 452, 466, 480, 492, 504, 516, 526, 536, 543, 553, 562, 569,
+        588, 603, 621, 636, 649, 663, 677, 686, 698, 710, 717, 728, 734, 743, 748, 755, 766, 776, 785, 794, 802, 814, 821, 827,
+        835, 839, 845, 852, 858, 863, 870, 875, 893, 907, 919, 931, 943, 955, 965, 977, 1017, 1017, 1017, 1017, 1017, 1017, 1017, 1017 };
+    private static final int[] KODAK_EKTACHROME_TABLE = {
+        9, 17, 26, 37, 49, 60, 74, 87, 100, 111, 123, 137, 149, 160, 172, 183, 196, 207, 215, 226, 236, 247, 256, 266,
+        281, 293, 305, 316, 326, 337, 349, 363, 380, 398, 419, 438, 454, 469, 482, 496, 510, 524, 537, 550, 561, 573, 584, 595,
+        616, 636, 655, 672, 688, 702, 717, 728, 742, 755, 764, 776, 786, 794, 803, 811, 825, 840, 851, 865, 875, 888, 897, 907,
+        913, 920, 926, 932, 937, 942, 948, 951, 964, 972, 979, 985, 989, 993, 999, 1004, 1020, 1020, 1020, 1020, 1020, 1020, 1020, 1020 };
+    private static final int[] KODAK_KODACHROME_64_TABLE = {
+        5, 9, 16, 22, 31, 39, 51, 62, 72, 82, 92, 106, 121, 133, 145, 160, 175, 187, 198, 211, 223, 237, 252, 268,
+        290, 310, 329, 346, 361, 377, 389, 403, 422, 442, 463, 482, 497, 512, 523, 535, 548, 561, 570, 581, 592, 600, 610, 619,
+        636, 653, 669, 683, 696, 708, 720, 730, 741, 751, 760, 769, 778, 785, 792, 799, 811, 823, 834, 845, 855, 865, 874, 882,
+        889, 895, 901, 907, 912, 917, 923, 928, 945, 957, 964, 971, 977, 983, 990, 997, 1020, 1020, 1020, 1020, 1020, 1020, 1020, 1020 };
+    private static final int[] KODAK_VISION3_500T_TABLE = {
+        21, 25, 32, 40, 51, 63, 76, 92, 105, 117, 132, 147, 161, 172, 186, 202, 217, 229, 242, 254, 264, 276, 287, 299,
+        315, 328, 341, 353, 363, 376, 388, 402, 423, 446, 469, 489, 508, 526, 542, 561, 576, 590, 601, 615, 628, 642, 656, 670,
+        692, 715, 737, 758, 775, 790, 807, 821, 838, 851, 861, 870, 878, 888, 895, 903, 916, 924, 933, 943, 953, 961, 965, 970,
+        975, 980, 984, 986, 988, 990, 993, 995, 1001, 1004, 1006, 1008, 1009, 1010, 1011, 1011, 1013, 1013, 1013, 1013, 1013, 1013, 1013, 1013 };
+    private static final int[] KODAK_VISION_200T_TABLE = {
+        43, 48, 56, 66, 82, 100, 122, 147, 169, 189, 211, 233, 254, 271, 288, 306, 323, 338, 353, 367, 379, 390, 401, 413,
+        428, 442, 455, 466, 476, 487, 497, 509, 527, 546, 566, 583, 597, 611, 622, 636, 647, 657, 665, 675, 685, 695, 705, 716,
+        732, 747, 764, 780, 792, 803, 814, 825, 838, 848, 855, 861, 867, 874, 880, 886, 896, 903, 909, 918, 927, 934, 938, 943,
+        948, 953, 957, 960, 962, 964, 967, 969, 977, 982, 985, 988, 990, 994, 995, 995, 999, 999, 999, 999, 999, 999, 999, 999 };
     private static final int[][] TABLES = {
         MOVIE_TABLE, STILL_TABLE, CINE1_TABLE, CINE2_TABLE, CINE3_TABLE, CINE4_TABLE, ITU709_800_TABLE,
         FUJI_PROVIA_TABLE, FUJI_VELVIA_TABLE, FUJI_ASTIA_TABLE, FUJI_CLASSIC_CHROME_TABLE, FUJI_CLASSIC_NEG_TABLE,
@@ -407,7 +481,10 @@ final class IspProfiles {
         FFILM_PRO_400H_TABLE, FFILM_FORTIA_50_TABLE, FFILM_SUPERIA_400_TABLE, FFILM_C200_TABLE,
         FFILM_NATURA_1600_TABLE, HASSEL_HNCS_TABLE, LEICA_CONTEMPORARY_TABLE, LEICA_CLASSIC_TABLE,
         LEICA_ETERNAL_TABLE, GR_POSITIVE_FILM_TABLE, GR_NEGATIVE_FILM_TABLE, GR_BLEACH_BYPASS_TABLE,
-        GR_RETRO_TABLE, GR_CROSS_PROCESS_TABLE
+        GR_RETRO_TABLE, GR_CROSS_PROCESS_TABLE,
+        KODAK_PORTRA_160_TABLE, KODAK_PORTRA_400_TABLE, KODAK_PORTRA_800_TABLE, KODAK_GOLD_200_TABLE,
+        KODAK_ULTRAMAX_400_TABLE, KODAK_COLORPLUS_200_TABLE, KODAK_EKTAR_100_TABLE, KODAK_EKTACHROME_TABLE,
+        KODAK_KODACHROME_64_TABLE, KODAK_VISION3_500T_TABLE, KODAK_VISION_200T_TABLE
     };
 
     /** whether a curve is one of Sony's tables rather than a published formula */
@@ -547,6 +624,17 @@ final class IspProfiles {
         { 14194, 1352, 838, 1282, 13719, 1383, 1442, 805, 14137 },   // G_GR_BLEACH_BYPASS
         { 10696, 3555, 2133, 2561, 11982, 1841, 2176, 4038, 10170 },   // G_GR_RETRO
         { 18769, -2736, 351, -176, 16943, -383, 833, -37, 15588 },   // G_GR_CROSS_PROCESS
+        { 13828, 630, 1926, 617, 13673, 2094, -22, 561, 15845 },   // G_KODAK_PORTRA_160
+        { 15963, -932, 1353, 480, 14771, 1133, -118, 1880, 14622 },   // G_KODAK_PORTRA_400
+        { 15832, -715, 1267, 540, 15464, 380, -242, 520, 16106 },   // G_KODAK_PORTRA_800
+        { 11840, 2910, 1634, -822, 13259, 3947, -345, -1776, 18505 },   // G_KODAK_GOLD_200
+        { 17725, -1592, 251, 72, 16335, -23, -225, -1553, 18162 },   // G_KODAK_ULTRAMAX_400
+        { 15861, 1226, -703, -609, 16864, 129, -1099, -159, 17642 },   // G_KODAK_COLORPLUS_200
+        { 17961, -1936, 359, 488, 15162, 734, -364, 2441, 14307 },   // G_KODAK_EKTAR_100
+        { 12518, 5352, -1486, -1820, 17546, 658, -309, 4122, 12571 },   // G_KODAK_EKTACHROME
+        { 13776, 3680, -1072, -171, 17178, -623, -401, 5856, 10929 },   // G_KODAK_KODACHROME_64
+        { 10573, 4665, 1146, -108, 13175, 3317, -104, -2367, 18855 },   // G_KODAK_VISION3_500T
+        { 12383, 4227, -226, 412, 11853, 4119, 92, 395, 15897 },   // G_KODAK_VISION_200T
     };
 
     /** whether a colour mode is a fitted 3x3 matrix table rather than a published primaries gamut */

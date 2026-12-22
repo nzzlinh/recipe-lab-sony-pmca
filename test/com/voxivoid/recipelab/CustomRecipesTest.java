@@ -55,11 +55,11 @@ class CustomRecipesTest {
     }
 
     @Test void theFileReadsLikeTheChips() {
-        String text = RecipeFormats.write(mine("Golden Hour", "Kodak Vision 200T (Asteroid City)"), "ILCE-6000");
+        String text = RecipeFormats.write(mine("Golden Hour", "Classic Cinema"), "ILCE-6000");
         assertTrue(text.startsWith("# Recipe Lab custom recipe"), text);
-        for (String line : new String[] { "format: 2", "family: sony-creative-style", "name: \"Golden Hour\"", "made-on: \"ILCE-6000\"", "style: neutral",
-                "saturation: -2", "contrast: -3", "effect: off", "white-balance: 5000K", "amber-blue: +2",
-                "green-magenta: +3", "exposure: +0.3", "dro: 3" })
+        for (String line : new String[] { "format: 2", "family: sony-creative-style", "name: \"Golden Hour\"", "made-on: \"ILCE-6000\"", "style: standard",
+                "saturation: 0", "contrast: -1", "effect: off", "white-balance: 6000K", "amber-blue: +2",
+                "green-magenta: 0", "exposure: 0", "dro: 3" })
             assertTrue(text.contains("\n" + line), line + " in\n" + text);
         assertFalse(text.contains("effect-option"), "only an effect with options writes one");
     }
@@ -113,7 +113,7 @@ class CustomRecipesTest {
     }
 
     @Test void aRecipeWithoutOneStaysFormat2ForAppsThatPredateProfiles() {
-        assertTrue(RecipeFormats.write(mine("x", "Kodak Gold 200"), null).contains("\nformat: 2\n"));
+        assertTrue(RecipeFormats.write(mine("x", "Agfa Vista 200"), null).contains("\nformat: 2\n"));
         assertTrue(RecipeFormats.write(mine("x", "Velvia"), null).contains("\nformat: " + RecipeFormats.current().version() + "\n"));
     }
 

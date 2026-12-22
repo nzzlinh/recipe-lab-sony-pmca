@@ -148,18 +148,18 @@ public class Recipes {
         ispLook(FFILM, "Fuji Superia 400",  IspProfiles.FFILM_SUPERIA_400,  IspProfiles.G_FFILM_SUPERIA_400),
         ispLook(FFILM, "Fuji C200",         IspProfiles.FFILM_C200,         IspProfiles.G_FFILM_C200),
         ispLook(FFILM, "Fuji Natura 1600",  IspProfiles.FFILM_NATURA_1600,  IspProfiles.G_FFILM_NATURA_1600),
-        // ---- Kodak
-        new Recipe(KODAK, "Kodak Portra 160",                    PORTRAIT,-3, -2,  0, AUTO, 0,     1, -1,  0,  2, 6),   // warm pastel with a touch of magenta
-        new Recipe(KODAK, "Kodak Portra 400",                    PORTRAIT,-1, -1,  0, AUTO, 0,     3,  1,  0,  2, 6),   // golden, soft
-        new Recipe(KODAK, "Kodak Portra 800",                    PORTRAIT,-2, -2,  0, AUTO, 0,     1,  1,  0,  1, 6),   // matte, faded warm
-        new Recipe(KODAK, "Kodak Gold 200",                      STD,      2,  1,  0, AUTO, 0,     3,  1,  0,  1, 6),
-        new Recipe(KODAK, "Kodak Ultra Max 400",                 STD,      0,  0,  0, AUTO, 0,     0,  1,  0,  1, 6),
-        new Recipe(KODAK, "Kodak Color Plus 200",                STD,      1,  1,  0, AUTO, 0,     2,  1,  0,  1, 6),
-        new Recipe(KODAK, "Kodak Ektar 100",                     STD,      3,  1,  1, AUTO, 0,     0,  0,  0, -1, 6),
-        new Recipe(KODAK, "Kodak Ektachrome E100",               CLEAR,    3,  1,  0, AUTO, 0,    -1,  0,  0, -1, 6),
-        new Recipe(KODAK, "Kodachrome 64",                       DEEP,     3,  2,  1, AUTO, 0,    -1,  0,  0, -1, 6),   // M1 on Deep went magenta; the reference is cool-neutral
-        new Recipe(KODAK, "Kodak Vision3 500T (daylight)",       NEUTRAL, -1,  0,  0, K,    3200,  0,  0,  0,  1, 3),
-        new Recipe(KODAK, "Kodak Vision 200T (Asteroid City)",   NEUTRAL, -2, -3,  0, K,    5000,  2,  3,  0,  1, 3),   // yellow-green pastel, teal sky; Retro Photo washed it out
+        // ---- Kodak (11 color stocks fitted to hardware ISP 96-knot gamma + 3x3 matrix + 5x9x9 3D LUT; DRO off)
+        ispLook(KODAK, "Kodak Portra 160",                  IspProfiles.KODAK_PORTRA_160,    IspProfiles.G_KODAK_PORTRA_160),
+        ispLook(KODAK, "Kodak Portra 400",                  IspProfiles.KODAK_PORTRA_400,    IspProfiles.G_KODAK_PORTRA_400),
+        ispLook(KODAK, "Kodak Portra 800",                  IspProfiles.KODAK_PORTRA_800,    IspProfiles.G_KODAK_PORTRA_800),
+        ispLook(KODAK, "Kodak Gold 200",                    IspProfiles.KODAK_GOLD_200,      IspProfiles.G_KODAK_GOLD_200),
+        ispLook(KODAK, "Kodak Ultra Max 400",               IspProfiles.KODAK_ULTRAMAX_400,  IspProfiles.G_KODAK_ULTRAMAX_400),
+        ispLook(KODAK, "Kodak Color Plus 200",              IspProfiles.KODAK_COLORPLUS_200, IspProfiles.G_KODAK_COLORPLUS_200),
+        ispLook(KODAK, "Kodak Ektar 100",                   IspProfiles.KODAK_EKTAR_100,     IspProfiles.G_KODAK_EKTAR_100),
+        ispLook(KODAK, "Kodak Ektachrome E100",             IspProfiles.KODAK_EKTACHROME,    IspProfiles.G_KODAK_EKTACHROME),
+        ispLook(KODAK, "Kodachrome 64",                     IspProfiles.KODAK_KODACHROME_64, IspProfiles.G_KODAK_KODACHROME_64),
+        ispLook(KODAK, "Kodak Vision3 500T (daylight)",     IspProfiles.KODAK_VISION3_500T,  IspProfiles.G_KODAK_VISION3_500T, K, 3200),
+        ispLook(KODAK, "Kodak Vision 200T (Asteroid City)", IspProfiles.KODAK_VISION_200T,   IspProfiles.G_KODAK_VISION_200T),
         new Recipe(KODAK, "Kodak Tri-X 400",                     MONO,     0,  2,  2, AUTO, 0,     0,  0,  0,  1, 6),
         new Recipe(KODAK, "Kodak T-Max",                         MONO,     0,  2,  3, AUTO, 0,     0,  0,  0,  0, 6),
         new Recipe(KODAK, "Kodak Tri-X 1600 (pushed)",           MONO,     0,  0,  0, AUTO, 0,     0,  0,  7,  1, 6),   // HC Mono
@@ -234,7 +234,11 @@ public class Recipes {
 
     /** a colour-science-fitted hardware ISP film look: Standard 0/0/0 + DRO off so gamma, 3x3 matrix and 5x9x9 3D LUT act cleanly */
     private static Recipe ispLook(int group, String name, int curve, int gamut) {
-        return new Recipe(group, name, STD, 0, 0, 0, AUTO, 0, 0, 0, 0, 0, DRO_OFF, 0, new IspProfiles.Look(curve, gamut));
+        return ispLook(group, name, curve, gamut, AUTO, 0);
+    }
+
+    private static Recipe ispLook(int group, String name, int curve, int gamut, int wbMode, int kelvin) {
+        return new Recipe(group, name, STD, 0, 0, 0, wbMode, kelvin, 0, 0, 0, 0, DRO_OFF, 0, new IspProfiles.Look(curve, gamut));
     }
 
     /**

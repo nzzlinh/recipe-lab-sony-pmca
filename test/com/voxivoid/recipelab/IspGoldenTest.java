@@ -74,6 +74,17 @@ class IspGoldenTest {
         { "gr-bleach-bypass", "gr-bleach-bypass,gr-bleach-bypass,0,0,middle,0,0,0,0,0" },
         { "gr-retro", "gr-retro,gr-retro,0,0,middle,0,0,0,0,0" },
         { "gr-cross-process", "gr-cross-process,gr-cross-process,0,0,middle,0,0,0,0,0" },
+        { "kodak-portra-160", "kodak-portra-160,kodak-portra-160,0,0,middle,0,0,0,0,0" },
+        { "kodak-portra-400", "kodak-portra-400,kodak-portra-400,0,0,middle,0,0,0,0,0" },
+        { "kodak-portra-800", "kodak-portra-800,kodak-portra-800,0,0,middle,0,0,0,0,0" },
+        { "kodak-gold-200", "kodak-gold-200,kodak-gold-200,0,0,middle,0,0,0,0,0" },
+        { "kodak-ultramax-400", "kodak-ultramax-400,kodak-ultramax-400,0,0,middle,0,0,0,0,0" },
+        { "kodak-colorplus-200", "kodak-colorplus-200,kodak-colorplus-200,0,0,middle,0,0,0,0,0" },
+        { "kodak-ektar-100", "kodak-ektar-100,kodak-ektar-100,0,0,middle,0,0,0,0,0" },
+        { "kodak-ektachrome-e100", "kodak-ektachrome-e100,kodak-ektachrome-e100,0,0,middle,0,0,0,0,0" },
+        { "kodak-kodachrome-64", "kodak-kodachrome-64,kodak-kodachrome-64,0,0,middle,0,0,0,0,0" },
+        { "kodak-vision3-500t", "kodak-vision3-500t,kodak-vision3-500t,0,0,middle,0,0,0,0,0" },
+        { "kodak-vision-200t", "kodak-vision-200t,kodak-vision-200t,0,0,middle,0,0,0,0,0" },
     };
 
     /** a look from the file's spelling of it */

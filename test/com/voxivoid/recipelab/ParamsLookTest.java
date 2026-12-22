@@ -79,7 +79,7 @@ class ParamsLookTest {
         Params.stage(recipe("Velvia"), e);
         assertEquals(new IspProfiles.Look(IspProfiles.FUJI_VELVIA, IspProfiles.G_FUJI_VELVIA), Params.look(e));
         assertEquals(Recipes.DRO_OFF, e[R_DRO], "Fuji ISP sims keep DRO off");
-        Params.stage(recipe("Kodak Gold 200"), e);
+        Params.stage(recipe("Agfa Vista 200"), e);
         assertNull(Params.look(e), "a recipe without a profile turns it off");
         assertArrayEquals(factoryLookRows(), java.util.Arrays.copyOfRange(e, R_GAMMA, R_SCURVE + 1), "and leaves the profile rows neutral");
     }
