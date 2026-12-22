@@ -27,7 +27,11 @@ final class IspProfiles {
             MOVIE = 5, STILL = 6, CINE1 = 7, CINE2 = 8, CINE3 = 9, CINE4 = 10, ITU709_800 = 11,
             FUJI_PROVIA = 12, FUJI_VELVIA = 13, FUJI_ASTIA = 14, FUJI_CLASSIC_CHROME = 15, FUJI_CLASSIC_NEG = 16,
             FUJI_NOSTALGIC_NEG = 17, FUJI_REALA_ACE = 18, FUJI_PRO_NEG_STD = 19, FUJI_PRO_NEG_HI = 20,
-            FUJI_ETERNA = 21, FUJI_BLEACH_BYPASS = 22, CURVES = 23;
+            FUJI_ETERNA = 21, FUJI_BLEACH_BYPASS = 22,
+            FFILM_PRO_400H = 23, FFILM_FORTIA_50 = 24, FFILM_SUPERIA_400 = 25, FFILM_C200 = 26,
+            FFILM_NATURA_1600 = 27, HASSEL_HNCS = 28, LEICA_CONTEMPORARY = 29, LEICA_CLASSIC = 30,
+            LEICA_ETERNAL = 31, GR_POSITIVE_FILM = 32, GR_NEGATIVE_FILM = 33, GR_BLEACH_BYPASS = 34,
+            GR_RETRO = 35, GR_CROSS_PROCESS = 36, CURVES = 37;
     /** number of curves in share-link version 2 (frozen); newer curves encode as version 3 */
     static final int V2_CURVES = 12;
     /** the file's spelling of each curve (frozen) and what the chip shows (canonical names, no language translates them) */
@@ -35,18 +39,30 @@ final class IspProfiles {
             "movie", "still", "cine1", "cine2", "cine3", "cine4", "itu709-800",
             "fuji-provia", "fuji-velvia", "fuji-astia", "fuji-classic-chrome", "fuji-classic-neg",
             "fuji-nostalgic-neg", "fuji-reala-ace", "fuji-pro-neg-std", "fuji-pro-neg-hi",
-            "fuji-eterna", "fuji-bleach-bypass" };
+            "fuji-eterna", "fuji-bleach-bypass",
+            "fuji-pro-400h", "fuji-fortia-50", "fuji-superia-400", "fuji-c200",
+            "fuji-natura-1600", "hasselblad-hncs", "leica-contemporary", "leica-classic",
+            "leica-eternal", "gr-positive-film", "gr-negative-film", "gr-bleach-bypass",
+            "gr-retro", "gr-cross-process" };
     private static final String[] CURVE_LABEL = { null, "S-Log2", "S-Log3", "ITU709", "HLG",
             "Movie", "Still", "Cine1", "Cine2", "Cine3", "Cine4", "ITU709(800%)",
             "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
             "Fuji Nostalgic Neg", "Fuji Reala Ace", "Fuji Pro Neg Std", "Fuji Pro Neg Hi",
-            "Fuji Eterna", "Fuji Bleach Bypass" };
+            "Fuji Eterna", "Fuji Bleach Bypass",
+            "Fuji Pro 400H", "Fuji Fortia 50", "Fuji Superia 400", "Fuji C200",
+            "Fuji Natura 1600", "Hasselblad HNCS", "Leica Contemporary", "Leica Classic",
+            "Leica Eternal", "GR Positive Film", "GR Negative Film", "GR Bleach Bypass",
+            "GR Retro", "GR Cross Process" };
 
     /** colour modes (gamuts): CAMERA keeps the camera's colour (BT.709); from G_FUJI_PROVIA on, fitted 3x3 colour-science matrices */
     static final int CAMERA = 0, SGAMUT3 = 1, SGAMUT3_CINE = 2, BT2020 = 3,
             G_FUJI_PROVIA = 4, G_FUJI_VELVIA = 5, G_FUJI_ASTIA = 6, G_FUJI_CLASSIC_CHROME = 7, G_FUJI_CLASSIC_NEG = 8,
             G_FUJI_NOSTALGIC_NEG = 9, G_FUJI_REALA_ACE = 10, G_FUJI_PRO_NEG_STD = 11, G_FUJI_PRO_NEG_HI = 12,
-            G_FUJI_ETERNA = 13, G_FUJI_BLEACH_BYPASS = 14, GAMUTS = 15;
+            G_FUJI_ETERNA = 13, G_FUJI_BLEACH_BYPASS = 14,
+            G_FFILM_PRO_400H = 15, G_FFILM_FORTIA_50 = 16, G_FFILM_SUPERIA_400 = 17, G_FFILM_C200 = 18,
+            G_FFILM_NATURA_1600 = 19, G_HASSEL_HNCS = 20, G_LEICA_CONTEMPORARY = 21, G_LEICA_CLASSIC = 22,
+            G_LEICA_ETERNAL = 23, G_GR_POSITIVE_FILM = 24, G_GR_NEGATIVE_FILM = 25, G_GR_BLEACH_BYPASS = 26,
+            G_GR_RETRO = 27, G_GR_CROSS_PROCESS = 28, GAMUTS = 29;
     /** number of colour modes in share-link version 2 (frozen); newer modes encode as version 3 */
     static final int V2_GAMUTS = 4;
 
@@ -81,11 +97,19 @@ final class IspProfiles {
     static final String[] GAMUT_CODES = { "camera", "s-gamut3", "s-gamut3-cine", "bt2020",
             "fuji-provia", "fuji-velvia", "fuji-astia", "fuji-classic-chrome", "fuji-classic-neg",
             "fuji-nostalgic-neg", "fuji-reala-ace", "fuji-pro-neg-std", "fuji-pro-neg-hi",
-            "fuji-eterna", "fuji-bleach-bypass" };
+            "fuji-eterna", "fuji-bleach-bypass",
+            "fuji-pro-400h", "fuji-fortia-50", "fuji-superia-400", "fuji-c200",
+            "fuji-natura-1600", "hasselblad-hncs", "leica-contemporary", "leica-classic",
+            "leica-eternal", "gr-positive-film", "gr-negative-film", "gr-bleach-bypass",
+            "gr-retro", "gr-cross-process" };
     private static final String[] GAMUT_LABEL = { "ITU709 Matrix", "S-Gamut3", "S-Gamut3.Cine", "BT.2020",
             "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
             "Fuji Nostalgic Neg", "Fuji Reala Ace", "Fuji Pro Neg Std", "Fuji Pro Neg Hi",
-            "Fuji Eterna", "Fuji Bleach Bypass" };
+            "Fuji Eterna", "Fuji Bleach Bypass",
+            "Fuji Pro 400H", "Fuji Fortia 50", "Fuji Superia 400", "Fuji C200",
+            "Fuji Natura 1600", "Hasselblad HNCS", "Leica Contemporary", "Leica Classic",
+            "Leica Eternal", "GR Positive Film", "GR Negative Film", "GR Bleach Bypass",
+            "GR Retro", "GR Cross Process" };
 
     /** black gamma ranges: the share of the output it reshapes, as Sony's Narrow / Middle / Wide */
     static final int NARROW = 0, MIDDLE = 1, WIDE = 2;
@@ -301,11 +325,89 @@ final class IspProfiles {
         273, 283, 294, 305, 316, 326, 337, 348, 369, 391, 412, 433, 453, 472, 490, 507, 524, 540, 557, 573, 588, 602, 616, 630,
         655, 678, 700, 720, 739, 756, 771, 783, 795, 806, 818, 830, 839, 847, 854, 861, 875, 888, 899, 908, 916, 924, 931, 938,
         945, 952, 957, 963, 968, 972, 977, 980, 990, 995, 1001, 1006, 1007, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011 };
+    /**
+     * Extended film-look 96-knot tone curves (Fuji Film, Hasselblad HNCS, Leica Q3, Ricoh GR), fitted via
+     * tools/fit-extended-isp.py against measured HaldCLUTs, Phocus DCP, Q3 43 telemetry and ColorChecker LUTs.
+     */
+    private static final int[] FFILM_PRO_400H_TABLE = {
+        26, 31, 39, 50, 61, 73, 86, 99, 112, 125, 138, 153, 167, 181, 193, 211, 228, 241, 256, 272, 286, 304, 318, 334,
+        353, 369, 384, 398, 412, 426, 440, 457, 479, 500, 523, 545, 561, 574, 587, 600, 611, 625, 632, 643, 652, 661, 670, 679,
+        696, 710, 723, 736, 748, 760, 769, 778, 790, 795, 803, 812, 821, 827, 832, 838, 850, 859, 868, 876, 886, 897, 903, 910,
+        916, 922, 926, 931, 936, 940, 947, 950, 960, 970, 975, 983, 987, 992, 996, 1001, 1010, 1010, 1010, 1010, 1010, 1010, 1010, 1010 };
+    private static final int[] FFILM_FORTIA_50_TABLE = {
+        24, 29, 34, 41, 50, 60, 74, 89, 101, 115, 127, 141, 159, 170, 183, 199, 214, 226, 237, 249, 260, 270, 283, 295,
+        309, 320, 331, 342, 353, 366, 377, 389, 411, 433, 457, 482, 505, 523, 542, 562, 582, 602, 619, 637, 654, 669, 684, 701,
+        729, 753, 775, 793, 811, 824, 837, 847, 858, 867, 876, 884, 890, 897, 902, 908, 917, 926, 934, 941, 947, 954, 960, 965,
+        969, 972, 975, 978, 982, 984, 987, 990, 996, 1001, 1006, 1007, 1011, 1013, 1016, 1018, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] FFILM_SUPERIA_400_TABLE = {
+        37, 39, 43, 50, 58, 68, 76, 87, 97, 109, 120, 133, 146, 156, 168, 184, 199, 211, 226, 244, 259, 278, 295, 313,
+        336, 353, 369, 385, 402, 414, 432, 451, 473, 495, 521, 544, 561, 576, 589, 605, 617, 633, 641, 652, 662, 673, 683, 694,
+        714, 732, 748, 762, 777, 790, 802, 813, 824, 831, 838, 848, 856, 863, 869, 873, 885, 893, 900, 909, 917, 926, 930, 938,
+        941, 947, 949, 953, 955, 959, 963, 967, 972, 978, 980, 984, 987, 990, 992, 994, 1003, 1003, 1003, 1003, 1003, 1003, 1003, 1003 };
+    private static final int[] FFILM_C200_TABLE = {
+        10, 20, 30, 42, 56, 68, 81, 95, 108, 120, 133, 148, 163, 176, 191, 208, 225, 240, 254, 268, 281, 294, 307, 320,
+        337, 351, 363, 375, 387, 399, 412, 425, 447, 467, 489, 513, 532, 547, 562, 576, 590, 603, 614, 624, 634, 644, 653, 660,
+        677, 693, 706, 720, 731, 742, 753, 762, 770, 779, 787, 794, 802, 808, 813, 818, 828, 837, 846, 855, 862, 870, 879, 884,
+        890, 894, 900, 904, 909, 913, 919, 921, 936, 945, 953, 959, 966, 974, 982, 990, 1017, 1017, 1017, 1017, 1017, 1017, 1017, 1017 };
+    private static final int[] FFILM_NATURA_1600_TABLE = {
+        63, 87, 106, 120, 133, 144, 157, 168, 179, 187, 197, 205, 216, 223, 232, 240, 250, 258, 265, 273, 280, 290, 297, 307,
+        317, 325, 335, 343, 352, 362, 369, 381, 395, 412, 429, 448, 463, 474, 487, 500, 514, 527, 534, 547, 558, 565, 576, 584,
+        601, 618, 634, 647, 660, 672, 682, 691, 702, 712, 719, 729, 738, 744, 751, 757, 769, 781, 792, 803, 814, 823, 832, 841,
+        848, 855, 861, 867, 873, 880, 884, 889, 908, 920, 929, 938, 948, 957, 968, 978, 1017, 1017, 1017, 1017, 1017, 1017, 1017, 1017 };
+    private static final int[] HASSEL_HNCS_TABLE = {
+        15, 31, 50, 68, 85, 101, 117, 131, 146, 159, 172, 184, 196, 208, 219, 230, 241, 252, 262, 272, 282, 292, 301, 310,
+        319, 328, 337, 346, 354, 363, 371, 379, 394, 409, 423, 437, 451, 463, 476, 488, 500, 511, 522, 533, 543, 553, 564, 573,
+        592, 611, 629, 645, 661, 677, 691, 705, 719, 731, 743, 755, 766, 776, 787, 796, 814, 831, 847, 861, 874, 887, 898, 909,
+        919, 928, 937, 945, 952, 960, 966, 972, 993, 1008, 1019, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] LEICA_CONTEMPORARY_TABLE = {
+        27, 42, 59, 77, 96, 113, 132, 151, 169, 186, 202, 219, 236, 249, 262, 278, 293, 306, 318, 331, 342, 354, 365, 377,
+        391, 403, 415, 425, 435, 446, 456, 467, 484, 501, 519, 536, 550, 562, 573, 584, 595, 606, 615, 625, 634, 643, 652, 661,
+        677, 693, 708, 722, 735, 746, 757, 766, 776, 785, 793, 801, 808, 816, 822, 828, 839, 850, 860, 871, 880, 890, 898, 906,
+        913, 918, 924, 929, 934, 939, 944, 948, 961, 969, 975, 981, 986, 991, 995, 999, 1009, 1009, 1009, 1009, 1009, 1009, 1009, 1009 };
+    private static final int[] LEICA_CLASSIC_TABLE = {
+        22, 33, 47, 61, 77, 91, 108, 125, 142, 159, 175, 192, 208, 221, 235, 251, 267, 280, 293, 307, 319, 332, 344, 358,
+        374, 387, 400, 412, 423, 436, 447, 461, 481, 501, 524, 544, 561, 576, 589, 602, 615, 628, 638, 649, 660, 669, 679, 689,
+        707, 724, 739, 753, 766, 776, 787, 795, 804, 813, 820, 827, 833, 840, 845, 850, 860, 869, 877, 885, 893, 900, 906, 913,
+        917, 922, 926, 930, 934, 938, 941, 945, 956, 963, 968, 973, 977, 981, 985, 989, 997, 997, 997, 997, 997, 997, 997, 997 };
+    private static final int[] LEICA_ETERNAL_TABLE = {
+        8, 14, 22, 31, 40, 50, 60, 72, 83, 94, 105, 117, 129, 139, 150, 163, 177, 188, 201, 213, 225, 238, 249, 263,
+        279, 293, 306, 318, 331, 344, 356, 371, 394, 416, 442, 467, 487, 505, 520, 536, 552, 568, 581, 595, 608, 621, 634, 647,
+        670, 693, 714, 731, 748, 762, 775, 786, 798, 809, 819, 828, 835, 844, 850, 857, 869, 880, 890, 900, 908, 917, 925, 932,
+        937, 942, 947, 952, 956, 960, 965, 968, 980, 988, 993, 999, 1003, 1007, 1011, 1014, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] GR_POSITIVE_FILM_TABLE = {
+        8, 8, 8, 8, 16, 27, 39, 58, 75, 88, 107, 119, 137, 150, 159, 177, 189, 200, 216, 227, 234, 246, 257, 265,
+        280, 294, 302, 314, 328, 338, 347, 362, 378, 401, 420, 443, 455, 471, 484, 496, 512, 524, 533, 546, 555, 565, 579, 589,
+        614, 636, 658, 673, 694, 706, 722, 734, 745, 758, 766, 777, 788, 796, 803, 812, 827, 841, 855, 864, 876, 887, 895, 904,
+        910, 915, 921, 927, 934, 938, 942, 947, 967, 976, 985, 997, 1003, 1005, 1006, 1008, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011 };
+    private static final int[] GR_NEGATIVE_FILM_TABLE = {
+        12, 12, 23, 33, 50, 64, 81, 95, 111, 124, 136, 150, 162, 173, 187, 200, 215, 226, 236, 247, 257, 266, 275, 286,
+        297, 307, 320, 329, 338, 351, 362, 373, 392, 409, 431, 448, 463, 475, 487, 500, 511, 524, 534, 544, 556, 568, 577, 589,
+        607, 629, 647, 666, 680, 696, 709, 722, 735, 745, 758, 769, 776, 786, 792, 797, 810, 822, 833, 845, 855, 866, 876, 884,
+        891, 898, 903, 908, 911, 917, 922, 927, 940, 953, 960, 967, 974, 981, 987, 992, 1003, 1003, 1003, 1003, 1003, 1003, 1003, 1003 };
+    private static final int[] GR_BLEACH_BYPASS_TABLE = {
+        8, 8, 8, 8, 24, 38, 57, 73, 90, 107, 119, 135, 147, 159, 175, 188, 204, 216, 225, 238, 249, 258, 266, 279,
+        290, 299, 316, 326, 335, 349, 360, 370, 390, 405, 429, 444, 464, 476, 489, 505, 515, 530, 540, 548, 562, 574, 582, 595,
+        616, 640, 656, 678, 692, 710, 722, 735, 750, 758, 772, 783, 789, 800, 808, 814, 829, 843, 853, 868, 876, 888, 899, 905,
+        911, 918, 923, 928, 930, 939, 946, 951, 964, 979, 986, 992, 996, 1000, 1004, 1006, 1011, 1011, 1011, 1011, 1011, 1011, 1011, 1011 };
+    private static final int[] GR_RETRO_TABLE = {
+        50, 59, 69, 79, 89, 100, 113, 126, 138, 150, 161, 173, 185, 195, 206, 219, 233, 245, 257, 269, 280, 292, 303, 316,
+        330, 342, 354, 365, 376, 387, 397, 409, 426, 442, 460, 476, 489, 501, 511, 522, 532, 542, 549, 558, 565, 573, 580, 588,
+        602, 616, 630, 642, 655, 666, 676, 684, 692, 700, 707, 714, 720, 726, 732, 738, 749, 760, 770, 780, 790, 800, 810, 819,
+        827, 834, 842, 850, 857, 865, 873, 880, 907, 925, 939, 954, 966, 977, 989, 999, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] GR_CROSS_PROCESS_TABLE = {
+        49, 57, 65, 74, 83, 93, 104, 114, 124, 134, 143, 152, 161, 169, 178, 188, 199, 208, 217, 227, 236, 247, 256, 267,
+        281, 293, 306, 317, 329, 342, 355, 371, 394, 419, 447, 474, 496, 517, 535, 554, 572, 591, 606, 622, 637, 651, 666, 680,
+        706, 732, 756, 777, 797, 815, 833, 848, 863, 877, 889, 901, 910, 919, 926, 933, 943, 951, 957, 963, 967, 972, 976, 979,
+        981, 984, 986, 988, 989, 991, 993, 994, 1000, 1003, 1006, 1008, 1010, 1013, 1015, 1017, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
     private static final int[][] TABLES = {
         MOVIE_TABLE, STILL_TABLE, CINE1_TABLE, CINE2_TABLE, CINE3_TABLE, CINE4_TABLE, ITU709_800_TABLE,
         FUJI_PROVIA_TABLE, FUJI_VELVIA_TABLE, FUJI_ASTIA_TABLE, FUJI_CLASSIC_CHROME_TABLE, FUJI_CLASSIC_NEG_TABLE,
         FUJI_NOSTALGIC_NEG_TABLE, FUJI_REALA_ACE_TABLE, FUJI_PRO_NEG_STD_TABLE, FUJI_PRO_NEG_HI_TABLE,
-        FUJI_ETERNA_TABLE, FUJI_BLEACH_BYPASS_TABLE
+        FUJI_ETERNA_TABLE, FUJI_BLEACH_BYPASS_TABLE,
+        FFILM_PRO_400H_TABLE, FFILM_FORTIA_50_TABLE, FFILM_SUPERIA_400_TABLE, FFILM_C200_TABLE,
+        FFILM_NATURA_1600_TABLE, HASSEL_HNCS_TABLE, LEICA_CONTEMPORARY_TABLE, LEICA_CLASSIC_TABLE,
+        LEICA_ETERNAL_TABLE, GR_POSITIVE_FILM_TABLE, GR_NEGATIVE_FILM_TABLE, GR_BLEACH_BYPASS_TABLE,
+        GR_RETRO_TABLE, GR_CROSS_PROCESS_TABLE
     };
 
     /** whether a curve is one of Sony's tables rather than a published formula */
@@ -431,6 +533,20 @@ final class IspProfiles {
         { 17141, -3041, 2284, 657, 14574, 1153, 1148, -1235, 16471 },  // G_FUJI_PRO_NEG_HI
         { 16311, -1750, 1823, 534, 14222, 1628, 220, 703, 15461 },     // G_FUJI_ETERNA
         { 11388, 2104, 2892, 1550, 12351, 2483, 1304, 4512, 10568 },   // G_FUJI_BLEACH_BYPASS
+        { 15067, -1094, 2411, 479, 14860, 1045, -86, 995, 15475 },   // G_FFILM_PRO_400H
+        { 15773, 1463, -852, -302, 16668, 18, -223, -1946, 18553 },   // G_FFILM_FORTIA_50
+        { 12859, 2114, 1411, 759, 14542, 1083, -118, 3334, 13168 },   // G_FFILM_SUPERIA_400
+        { 13220, 3910, -746, -2170, 18810, -256, -1446, 1118, 16712 },   // G_FFILM_C200
+        { 14675, 3765, -2056, -974, 16674, 684, -28, 4192, 12220 },   // G_FFILM_NATURA_1600
+        { 16447, 104, -167, 285, 15961, 138, -195, -244, 16823 },   // G_HASSEL_HNCS
+        { 16110, 679, -405, -16, 16510, -110, -48, 1854, 14578 },   // G_LEICA_CONTEMPORARY
+        { 13675, 3446, -737, 535, 15191, 658, 208, 4215, 11961 },   // G_LEICA_CLASSIC
+        { 16831, 886, -1333, -909, 17677, -384, -486, -1240, 18110 },   // G_LEICA_ETERNAL
+        { 17924, -29, -1511, -1594, 18879, -901, -938, -896, 18218 },   // G_GR_POSITIVE_FILM
+        { 15640, 1114, -370, -313, 15582, 1115, 276, 503, 15605 },   // G_GR_NEGATIVE_FILM
+        { 14194, 1352, 838, 1282, 13719, 1383, 1442, 805, 14137 },   // G_GR_BLEACH_BYPASS
+        { 10696, 3555, 2133, 2561, 11982, 1841, 2176, 4038, 10170 },   // G_GR_RETRO
+        { 18769, -2736, 351, -176, 16943, -383, 833, -37, 15588 },   // G_GR_CROSS_PROCESS
     };
 
     /** whether a colour mode is a fitted 3x3 matrix table rather than a published primaries gamut */

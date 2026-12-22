@@ -142,12 +142,12 @@ public class Recipes {
         new Recipe(FSIM,  "Acros +R (red filter)",               MONO,     0,  0,  0, K,    2500,  0,  0,  7,  0, 6),   // HC Mono: deep blacks, dramatic sky
         new Recipe(FSIM,  "Acros +G (green filter)",             MONO,     0,  1,  1, K,    5600,  0,  4),
         new Recipe(FSIM,  "Sepia",                               SEPIA,    0,  0,  0, AUTO, 0,     0,  0),
-        // ---- Fujifilm film stocks
-        new Recipe(FFILM, "Fuji Pro 400H",                       LIGHT,   -2, -2,  0, AUTO, 0,    -1,  1,  0,  2, 6),   // cool pastel; the high-key green tint was a green wash
-        new Recipe(FFILM, "Fuji Fortia 50",                      VIVID,    3,  2,  0, AUTO, 0,    -1,  0,  0, -1, 6),   // M1 on top went magenta
-        new Recipe(FFILM, "Fuji Superia 400",                    STD,      1,  1,  0, AUTO, 0,     1,  1,  0,  1, 6),
-        new Recipe(FFILM, "Fuji C200",                           STD,      0,  0,  0, AUTO, 0,    -1,  1),
-        new Recipe(FFILM, "Fuji Natura 1600",                    PORTRAIT,-2, -2,  0, AUTO, 0,     1,  0,  0,  1, 6),
+        // ---- Fujifilm film stocks (hardware ISP 96-knot gamma + 3x3 matrix + 5x9x9 3D LUT; DRO off)
+        ispLook(FFILM, "Fuji Pro 400H",     IspProfiles.FFILM_PRO_400H,     IspProfiles.G_FFILM_PRO_400H),
+        ispLook(FFILM, "Fuji Fortia 50",    IspProfiles.FFILM_FORTIA_50,    IspProfiles.G_FFILM_FORTIA_50),
+        ispLook(FFILM, "Fuji Superia 400",  IspProfiles.FFILM_SUPERIA_400,  IspProfiles.G_FFILM_SUPERIA_400),
+        ispLook(FFILM, "Fuji C200",         IspProfiles.FFILM_C200,         IspProfiles.G_FFILM_C200),
+        ispLook(FFILM, "Fuji Natura 1600",  IspProfiles.FFILM_NATURA_1600,  IspProfiles.G_FFILM_NATURA_1600),
         // ---- Kodak
         new Recipe(KODAK, "Kodak Portra 160",                    PORTRAIT,-3, -2,  0, AUTO, 0,     1, -1,  0,  2, 6),   // warm pastel with a touch of magenta
         new Recipe(KODAK, "Kodak Portra 400",                    PORTRAIT,-1, -1,  0, AUTO, 0,     3,  1,  0,  2, 6),   // golden, soft
@@ -168,22 +168,22 @@ public class Recipes {
         new Recipe(CINE,  "Cinestill 800T",                      NEUTRAL,  0,  0,  0, K,    3200,  0, -1,  0,  1, 6),
         new Recipe(CINE,  "Classic Cinema",                      STD,      0, -1,  0, K,    6000,  2,  0,  0,  0, 3),   // golden and saturated, not muted
         new Recipe(CINE,  "Rec709 Video (flat-ish)",             NEUTRAL, -2, -2,  0, AUTO, 0,     0,  0,  0,  0, 5),
-        // ---- Ricoh GR image controls
-        new Recipe(RICOH, "GR Positive Film",                    STD,      3,  2,  0, AUTO, 0,     2,  0,  0, -1, 6),
-        new Recipe(RICOH, "GR Negative Film",                    NEUTRAL, -2,  1,  0, AUTO, 0,    -1,  1,  0,  1, 6),
-        new Recipe(RICOH, "GR Bleach Bypass",                    NEUTRAL, -3,  3,  1, AUTO, 0,     0,  0,  0,  0, DRO_OFF),   // the store keeps sat -3 at most, so DRO off carries the rest
-        new Recipe(RICOH, "GR Retro",                            STD,     -3, -1,  0, AUTO, 0,     3, -1,  4,  0, 6),
-        new Recipe(RICOH, "GR Cross Process",                    VIVID,    2,  2,  0, AUTO, 0,    -2,  4),
+        // ---- Ricoh GR image controls (color modes fitted to hardware ISP 96-knot gamma + 3x3 matrix + 5x9x9 3D LUT)
+        ispLook(RICOH, "GR Positive Film",  IspProfiles.GR_POSITIVE_FILM,   IspProfiles.G_GR_POSITIVE_FILM),
+        ispLook(RICOH, "GR Negative Film",  IspProfiles.GR_NEGATIVE_FILM,   IspProfiles.G_GR_NEGATIVE_FILM),
+        ispLook(RICOH, "GR Bleach Bypass",  IspProfiles.GR_BLEACH_BYPASS,   IspProfiles.G_GR_BLEACH_BYPASS),
+        ispLook(RICOH, "GR Retro",          IspProfiles.GR_RETRO,           IspProfiles.G_GR_RETRO),
+        ispLook(RICOH, "GR Cross Process",  IspProfiles.GR_CROSS_PROCESS,   IspProfiles.G_GR_CROSS_PROCESS),
         new Recipe(RICOH, "GR Hi-Contrast B&W",                  MONO,     0,  3,  1, AUTO, 0,     0,  0,  7,  0, 6),
         new Recipe(RICOH, "GR Hard Monotone",                    MONO,     0,  2,  2, AUTO, 0,     0,  0),
         new Recipe(RICOH, "GR Soft Monotone",                    MONO,     0, -2, -1, AUTO, 0,     0,  0),
-        // ---- Leica
-        new Recipe(LEICA, "Leica Contemporary",                  STD,      1,  1,  0, AUTO, 0,     0,  0),
-        new Recipe(LEICA, "Leica Classic",                       STD,     -1,  2,  0, AUTO, 0,     1,  0),
-        new Recipe(LEICA, "Leica Eternal",                       NEUTRAL, -3, -1,  0, AUTO, 0,     1,  0,  0,  0, 3),
+        // ---- Leica (Q3 43 Leica Looks telemetry + 244-pair Leica RAW color science on hardware ISP)
+        ispLook(LEICA, "Leica Contemporary",IspProfiles.LEICA_CONTEMPORARY, IspProfiles.G_LEICA_CONTEMPORARY),
+        ispLook(LEICA, "Leica Classic",     IspProfiles.LEICA_CLASSIC,      IspProfiles.G_LEICA_CLASSIC),
+        ispLook(LEICA, "Leica Eternal",     IspProfiles.LEICA_ETERNAL,      IspProfiles.G_LEICA_ETERNAL),
         new Recipe(LEICA, "Leica Monochrom",                     MONO,     0,  2,  1, AUTO, 0,     0,  0),
-        // ---- Hasselblad
-        new Recipe(HASSEL,"Hasselblad HNCS Natural",             NEUTRAL, -1, -1,  0, AUTO, 0,     0,  0),
+        // ---- Hasselblad (Phocus-measured HNCS X2D II DCP on hardware ISP)
+        ispLook(HASSEL,"Hasselblad HNCS Natural", IspProfiles.HASSEL_HNCS,  IspProfiles.G_HASSEL_HNCS),
         // ---- Canon / Nikon
         new Recipe(CANIK, "Canon Standard",                      STD,      1,  1,  0, AUTO, 0,     1, -1),
         new Recipe(CANIK, "Canon Portrait",                      PORTRAIT, 0,  0, -1, AUTO, 0,     1, -1),
@@ -232,6 +232,10 @@ public class Recipes {
         return new Recipe(FSIM, name, STD, 0, 0, 0, AUTO, 0, ab, gm, 0, 0, DRO_OFF, 0, new IspProfiles.Look(curve, gamut));
     }
 
+    /** a colour-science-fitted hardware ISP film look: Standard 0/0/0 + DRO off so gamma, 3x3 matrix and 5x9x9 3D LUT act cleanly */
+    private static Recipe ispLook(int group, String name, int curve, int gamut) {
+        return new Recipe(group, name, STD, 0, 0, 0, AUTO, 0, 0, 0, 0, 0, DRO_OFF, 0, new IspProfiles.Look(curve, gamut));
+    }
 
     /**
      * The camera's factory look: the first recipe of the Sony group, a recipe like the others — users looked for it and

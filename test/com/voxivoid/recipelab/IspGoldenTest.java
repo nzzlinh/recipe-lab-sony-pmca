@@ -60,6 +60,20 @@ class IspGoldenTest {
         { "fuji-pro-neg-hi", "fuji-pro-neg-hi,fuji-pro-neg-hi,0,0,middle,0,0,0,0,0" },
         { "fuji-eterna", "fuji-eterna,fuji-eterna,0,0,middle,0,0,0,0,0" },
         { "fuji-bleach-bypass", "fuji-bleach-bypass,fuji-bleach-bypass,0,0,middle,0,0,0,0,0" },
+        { "fuji-pro-400h", "fuji-pro-400h,fuji-pro-400h,0,0,middle,0,0,0,0,0" },
+        { "fuji-fortia-50", "fuji-fortia-50,fuji-fortia-50,0,0,middle,0,0,0,0,0" },
+        { "fuji-superia-400", "fuji-superia-400,fuji-superia-400,0,0,middle,0,0,0,0,0" },
+        { "fuji-c200", "fuji-c200,fuji-c200,0,0,middle,0,0,0,0,0" },
+        { "fuji-natura-1600", "fuji-natura-1600,fuji-natura-1600,0,0,middle,0,0,0,0,0" },
+        { "hasselblad-hncs", "hasselblad-hncs,hasselblad-hncs,0,0,middle,0,0,0,0,0" },
+        { "leica-contemporary", "leica-contemporary,leica-contemporary,0,0,middle,0,0,0,0,0" },
+        { "leica-classic", "leica-classic,leica-classic,0,0,middle,0,0,0,0,0" },
+        { "leica-eternal", "leica-eternal,leica-eternal,0,0,middle,0,0,0,0,0" },
+        { "gr-positive-film", "gr-positive-film,gr-positive-film,0,0,middle,0,0,0,0,0" },
+        { "gr-negative-film", "gr-negative-film,gr-negative-film,0,0,middle,0,0,0,0,0" },
+        { "gr-bleach-bypass", "gr-bleach-bypass,gr-bleach-bypass,0,0,middle,0,0,0,0,0" },
+        { "gr-retro", "gr-retro,gr-retro,0,0,middle,0,0,0,0,0" },
+        { "gr-cross-process", "gr-cross-process,gr-cross-process,0,0,middle,0,0,0,0,0" },
     };
 
     /** a look from the file's spelling of it */

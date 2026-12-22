@@ -188,7 +188,8 @@ class RecipesTest {
 
     @Test void isEffectMeansAPictureEffectIsOn() {
         assertFalse(recipe("Velvia").isEffect());
-        assertTrue(recipe("GR Retro").isEffect());
+        assertFalse(recipe("GR Retro").isEffect());
+        assertTrue(recipe("Polaroid / Instax").isEffect());
         assertTrue(recipe("Sony SH (soft high-key)").isEffect());
     }
 
@@ -207,7 +208,7 @@ class RecipesTest {
 
     @Test void summaryOfAnEffectNamesTheEffectAndItsSubParameter() {
         assertEquals("High-key blue  +1.0  A1", recipe("Sony SH (soft high-key)").summary());
-        assertEquals("Retro  A3  M1", recipe("GR Retro").summary());
+        assertEquals("Retro  +0.3  A1  M2", recipe("Polaroid / Instax").summary());
         assertEquals("HC mono  2500K", recipe("Acros +R (red filter)").summary());
     }
 

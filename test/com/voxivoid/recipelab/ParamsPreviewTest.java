@@ -93,7 +93,7 @@ class ParamsPreviewTest {
         assertEquals("3", p.get("exposure-compensation"));
         int[] e = staged(recipe("Sony SH (soft high-key)"), factoryRows(), Q_FINE); e[R_SUB] = 2;   // no recipe uses a non-zero sub today
         assertEquals("green", preview(e).get("pe-soft-high-key-effect"));
-        p = previewOf("GR Retro", Q_FINE);
+        p = previewOf("Polaroid / Instax", Q_FINE);
         assertEquals("retro-photo", p.get("picture-effect"));
         assertFalse(p.containsKey("pe-soft-high-key-effect"));
         assertEquals("standard", p.get("color-mode"), "the style is still sent; the camera ignores it under an effect");
