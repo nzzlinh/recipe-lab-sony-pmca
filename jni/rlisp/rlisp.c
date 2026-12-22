@@ -58,9 +58,43 @@ void *memset(void *d, int c, ul n) { u8 *a = d; while (n--) *a++ = (u8)c; return
 
 #include "bodies.h"
 
+/* Optional hardware 5x9x9 YCbCr 3D LUT metadata per body/firmware (verified from av-cam.bin).
+ * - lut_ctrl_wr (0x626988) and lut_3d_wr (0x626a68) stay ORIGINAL so Sony's own lut_3d_wr writes ALL 8 SRAM banks
+ *   in BOTH Live View AND 24MP Still Capture (including across ISP channel resets on shutter press).
+ * - Redirects the 3D LUT source pointer at 0x4381d2fa (8 bytes inside 0x4381d2f8..0x4381d303: movw/movt r3, #buf_va)
+ *   to a verified-static 1620-byte .rodata debug-string slot (0x43c25000 = base + 0x6e4000, "[ACCY][WARN][UART]"),
+ *   and also writes 0xF3217000 immediately for instant Live View update.
+ * Kept separate from BODIES[] so IspBodiesTest's parser of bodies.h is unaffected. */
+struct lut3d_body {
+    const char *model, *fw;
+    ul off[2];                 /* lut_ctrl_wr (0x626988), lut_3d_wr (0x626a68) — kept original */
+    u8 sig[2][SIG];            /* their first 32 bytes in av-cam.bin */
+    ul cap_off, buf_off;       /* 4-byte aligned 0x2dc2f8 (0x4381d2f8) & .rodata debug-log slot 0x6e4000 */
+    u8 cap_sig[SIG];           /* original 32 bytes at cap_off */
+    u8 buf_sig[16];            /* original 16 bytes at buf_off ("%02X\0[ACCY][WARN") */
+    ul ctrl_pa, bank_pa;       /* 0xF3215D00 (on gamma page), 0xF3217000 (8 banks in one 4K page) */
+};
+static const struct lut3d_body LUT3D_BODIES[] = {
+    { "ILCE-6000", "3.21", { 0x626988UL, 0x626a68UL },
+      { { 0x70, 0xb5, 0x0c, 0x46, 0x05, 0x46, 0x67, 0xf7, 0x68, 0xfa, 0x21, 0x78, 0xff, 0xf7, 0xcc, 0xfe,
+          0x28, 0x46, 0x67, 0xf7, 0x62, 0xfa, 0x21, 0x7a, 0xff, 0xf7, 0x36, 0xff, 0x28, 0x46, 0x67, 0xf7 },
+        { 0x70, 0xb5, 0x04, 0x46, 0x0d, 0x46, 0x67, 0xf7, 0xf8, 0xf9, 0x01, 0x21, 0xff, 0xf7, 0x3c, 0xff,
+          0x20, 0x46, 0x67, 0xf7, 0xf2, 0xf9, 0x00, 0x21, 0x6a, 0x68, 0xff, 0xf7, 0x49, 0xff, 0x20, 0x46 } },
+      0x2dc2f8UL, 0x6e4000UL,
+      { 0x0f, 0xfa, 0x00, 0x23, 0x02, 0x93, 0xd5, 0xf8, 0xc4, 0x30, 0x20, 0x46, 0x02, 0xa9, 0x03, 0x93,
+        0x4a, 0xf3, 0xae, 0xfb, 0x33, 0x68, 0xdb, 0x78, 0x00, 0x2b, 0x37, 0xd0, 0x1e, 0x4b, 0x03, 0x20 },
+      { 0x25, 0x30, 0x32, 0x58, 0x00, 0x5b, 0x41, 0x43, 0x43, 0x59, 0x5d, 0x5b, 0x57, 0x41, 0x52, 0x4e },
+      0xF3215D00UL, 0xF3217000UL },
+};
+#define NLUT3D_BODIES (sizeof LUT3D_BODIES / sizeof LUT3D_BODIES[0])
+
 #define NG 96
 #define NM 9
+#define NLUT 405
+#define NBANKS 8
 #define PAGE 0x1000UL
+static const ul LUT_BANK_OFF[NBANKS] = { 0x000, 0x200, 0x300, 0x400, 0x500, 0x600, 0x700, 0x800 };
+static const ul LUT_BANK_LEN[NBANKS] = { 75, 60, 60, 48, 50, 40, 40, 32 };
 /* the gamma leaf's first 12 bytes (add.w r0,#0x15000; mov.w r2,#0x180; add.w r0,#0x300) and the matrix setter's first
  * 6 (push {r4-r6,lr}; mov r4,r1; mov r5,r0), 0x1cc bytes after it on most av-cams scanned (not the A6500 or RX100 V):
  * what probe looks for on a body that has no row yet */
@@ -298,37 +332,181 @@ static int any_enabled(void)
 
 /* ---- the setters of the row in use ---- */
 static const struct body *g_row;
+static ul g_base;
 static ul g_set[2];
-static int setter_state(int i)
+static const struct lut3d_body *g_lrow;
+static ul g_lset[2], g_cap_pa, g_buf_pa;
+static int g_lst[2], g_cap_st, g_buf_ok, g_lok;
+static u8 g_cap_patch[12];
+
+static void enc_movw_movt(u8 *p, int rd, ul v, int is_movt)
+{
+    ul imm4 = (v >> 12) & 0xFU, i = (v >> 11) & 1U, imm3 = (v >> 8) & 7U, imm8 = v & 0xFFU;
+    ul hw1 = (is_movt ? 0xF2C0U : 0xF240U) | (i << 10) | imm4;
+    ul hw2 = (imm3 << 12) | ((ul)rd << 8) | imm8;
+    p[0] = (u8)hw1; p[1] = (u8)(hw1 >> 8); p[2] = (u8)hw2; p[3] = (u8)(hw2 >> 8);
+}
+static volatile ul *mmap_page(ul page);
+static volatile ul *g_cap_page, *g_buf_page;
+
+static void uncached_read(volatile ul **slot, ul pa, u8 *dst, ul n)
+{
+    ul page = pa & ~(PAGE - 1);
+    if (!*slot) *slot = mmap_page(page);
+    volatile ul *src = *slot + ((pa - page) >> 2);
+    for (ul i = 0; i < (n >> 2); i++) {
+        ul w = src[i];
+        dst[i * 4] = (u8)w; dst[i * 4 + 1] = (u8)(w >> 8);
+        dst[i * 4 + 2] = (u8)(w >> 16); dst[i * 4 + 3] = (u8)(w >> 24);
+    }
+}
+static int cap_state(void)
 {
     u8 b[SIG];
-    mem_read(g_set[i], b, SIG);
-    return sig_state(b, g_row->sig[i]);
+    if (!in_ram(g_cap_pa, SIG)) return ST_UNKNOWN;
+    uncached_read(&g_cap_page, g_cap_pa, b, SIG);
+    if (!bytes_eq(b + 12, g_lrow->cap_sig + 12, SIG - 12)) return ST_UNKNOWN;
+    if (bytes_eq(b, g_lrow->cap_sig, 12)) return ST_ORIG;
+    if (bytes_eq(b, g_cap_patch, 12)) return ST_PATCHED;
+    return ST_UNKNOWN;
 }
-static void setter_set(int i, int patch)
+static void cap_set(int patch)
 {
-    u8 b[4] = { g_row->sig[i][0], g_row->sig[i][1], g_row->sig[i][2], g_row->sig[i][3] };
-    if (patch) { b[0] = 0x70; b[1] = 0x47; }
-    if (!in_ram(g_set[i], 4)) fail("setter outside System RAM");
-    mem_at(g_set[i]);
-    if (sc(SYS_write, g_mem, (long)b, 4, 0, 0) != 4) fail("write setter");
-    if (setter_state(i) != (patch ? ST_PATCHED : ST_ORIG)) fail("setter readback");
+    const u8 *src = patch ? g_cap_patch : g_lrow->cap_sig;
+    if (!in_ram(g_cap_pa, 12)) fail("cap hook outside System RAM");
+    /* Write 3 aligned 32-bit words via O_SYNC mmap (uncached straight to physical DDR) */
+    ul page = g_cap_pa & ~(PAGE - 1);
+    if (!g_cap_page) g_cap_page = mmap_page(page);
+    volatile ul *dst = g_cap_page + ((g_cap_pa - page) >> 2);
+    for (int i = 0; i < 3; i++) {
+        ul w = (ul)src[i * 4] | ((ul)src[i * 4 + 1] << 8) | ((ul)src[i * 4 + 2] << 16) | ((ul)src[i * 4 + 3] << 24);
+        dst[i] = w;
+    }
+    asm volatile("dsb sy" ::: "memory");
+    if (cap_state() != (patch ? ST_PATCHED : ST_ORIG)) fail("cap hook readback");
+}
+static int cap_buf_sane(void)
+{
+    u8 b[16];
+    if (!in_ram(g_buf_pa, NLUT * 4)) return 0;
+    uncached_read(&g_buf_page, g_buf_pa, b, 16);
+    if (bytes_eq(b, g_lrow->buf_sig, 16)) return 1;            /* untouched original debug strings */
+    /* or already contains our valid packed 3D LUT words (high bits 0xFF808080 == 0 on all 4 words) */
+    for (int i = 0; i < 4; i++) {
+        ul w = (ul)b[i * 4] | ((ul)b[i * 4 + 1] << 8) | ((ul)b[i * 4 + 2] << 16) | ((ul)b[i * 4 + 3] << 24);
+        if (w & 0xFF808080UL) return 0;
+    }
+    return 1;
+}
+static void cap_buf_write(const ul *words)
+{
+    if (!in_ram(g_buf_pa, NLUT * 4)) fail("cap buf outside System RAM");
+    /* Single 4K page O_SYNC mmap: bypasses Linux L1/L2 cache so all 405 words hit physical DDR immediately */
+    ul page = g_buf_pa & ~(PAGE - 1);
+    if (!g_buf_page) g_buf_page = mmap_page(page);
+    volatile ul *dst = g_buf_page + ((g_buf_pa - page) >> 2);
+    for (ul i = 0; i < NLUT; i++) dst[i] = words ? (words[i] & 0x7F7F7FUL) : 0UL;
+    asm volatile("dsb sy" ::: "memory");
+    for (ul i = 0; i < NLUT; i++) {
+        ul w = words ? (words[i] & 0x7F7F7FUL) : 0UL;
+        if (dst[i] != w) fail("cap buf readback");
+    }
 }
 
-/* ---- ISP registers (MMIO) through an mmap of /dev/mem: both tables sit in one page ---- */
-static volatile ul *g_isp;
+static int setter_state_at(ul pa, const u8 *sig)
+{
+    u8 b[SIG];
+    mem_read(pa, b, SIG);
+    return sig_state(b, sig);
+}
+static int setter_state(int i) { return setter_state_at(g_set[i], g_row->sig[i]); }
+static void setter_set_at(ul pa, const u8 *sig, int patch)
+{
+    u8 b[4] = { sig[0], sig[1], sig[2], sig[3] };
+    if (patch) { b[0] = 0x70; b[1] = 0x47; }
+    if (!in_ram(pa, 4)) fail("setter outside System RAM");
+    mem_at(pa);
+    if (sc(SYS_write, g_mem, (long)b, 4, 0, 0) != 4) fail("write setter");
+    if (setter_state_at(pa, sig) != (patch ? ST_PATCHED : ST_ORIG)) fail("setter readback");
+}
+static void setter_set(int i, int patch) { setter_set_at(g_set[i], g_row->sig[i], patch); }
+
+static void init_lut3d_setters(ul base)
+{
+    g_lrow = 0; g_lok = 0; g_cap_st = ST_UNKNOWN; g_buf_ok = 0;
+    for (ul i = 0; i < NLUT3D_BODIES; i++) {
+        if (streq(LUT3D_BODIES[i].model, g_model) && streq(LUT3D_BODIES[i].fw, g_fw)) { g_lrow = &LUT3D_BODIES[i]; break; }
+    }
+    if (!g_lrow || !base) return;
+    for (int i = 0; i < 2; i++) {
+        u8 b[SIG];
+        g_lset[i] = base + g_lrow->off[i];
+        g_lst[i] = mem_try(g_lset[i], b, SIG) ? sig_state(b, g_lrow->sig[i]) : ST_UNKNOWN;
+    }
+    g_cap_pa = base + g_lrow->cap_off;
+    g_buf_pa = base + g_lrow->buf_off;
+    ul buf_va = (base - 0x40000000UL) + g_lrow->buf_off;
+    g_cap_patch[0] = g_lrow->cap_sig[0];
+    g_cap_patch[1] = g_lrow->cap_sig[1];
+    enc_movw_movt(g_cap_patch + 2, 3, buf_va & 0xFFFFUL, 0);    /* 0x4381d2fa: movw r3, #lo(buf_va) */
+    enc_movw_movt(g_cap_patch + 6, 3, buf_va >> 16, 1);        /* 0x4381d2fe: movt r3, #hi(buf_va) */
+    g_cap_patch[10] = g_lrow->cap_sig[10];
+    g_cap_patch[11] = g_lrow->cap_sig[11];                     /* 0x4381d302: mov r0, r4 (unchanged) */
+    g_cap_st = cap_state();
+    g_buf_ok = cap_buf_sane();
+    g_lok = (g_lst[0] != ST_UNKNOWN && g_lst[1] != ST_UNKNOWN);
+}
+
+/* ---- ISP registers (MMIO) through an mmap of /dev/mem ---- */
+static long g_mmio_fd = -1;
+static volatile ul *g_isp, *g_lut_page;
+static volatile ul *mmap_page(ul page)
+{
+    if (g_mmio_fd < 0 && (g_mmio_fd = sc(SYS_open, (long)"/dev/mem", 2 | 0x101000 /*O_RDWR|O_SYNC*/, 0, 0, 0)) < 0)
+        fail("open /dev/mem");
+    long m = sc6(SYS_mmap2, 0, PAGE, 3, 1 /*MAP_SHARED*/, g_mmio_fd, (long)(page >> 12));
+    if ((ul)m > (ul)-4096) fail("mmap ISP");
+    return (volatile ul *)m;
+}
 static volatile ul *isp(ul pa)
 {
     ul page = g_row->gamma_pa & ~(PAGE - 1);
     if ((g_row->matrix_pa & ~(PAGE - 1)) != page || pa < page || pa >= page + PAGE) fail("ISP tables not in one page");
-    if (!g_isp) {
-        long fd = sc(SYS_open, (long)"/dev/mem", 2 | 0x101000 /*O_RDWR|O_SYNC*/, 0, 0, 0);
-        if (fd < 0) fail("open /dev/mem");
-        long m = sc6(SYS_mmap2, 0, PAGE, 3, 1 /*MAP_SHARED*/, fd, (long)(page >> 12));
-        if ((ul)m > (ul)-4096) fail("mmap ISP");
-        g_isp = (volatile ul *)m;
-    }
+    if (!g_isp) g_isp = mmap_page(page);
     return g_isp + ((pa - page) >> 2);
+}
+static volatile ul *lut_bank(int b)
+{
+    ul page = g_lrow->bank_pa & ~(PAGE - 1);
+    if (!g_lut_page) g_lut_page = mmap_page(page);
+    return g_lut_page + (((g_lrow->bank_pa - page) + LUT_BANK_OFF[b]) >> 2);
+}
+static int lut3d_write(const ul *words)
+{
+    volatile ul *ctrl = isp(g_lrow->ctrl_pa);
+    int bad = 0;
+    ctrl[16] = 1;                                         /* 0x15D40 = 1: CPU access to 3D LUT SRAM */
+    asm volatile("" ::: "memory");
+    ul idx = 0;
+    for (int b = 0; b < NBANKS; b++) {
+        volatile ul *dst = lut_bank(b);
+        for (ul j = 0; j < LUT_BANK_LEN[b]; j++, idx++) {
+            dst[j] = words ? (words[idx] & 0x7F7F7FUL) : 0UL;
+        }
+    }
+    asm volatile("" ::: "memory");
+    /* CPU readback ORs with fixed hardware shadow bits (L3D_ZERO); verify all 1-bits we wrote stuck */
+    idx = 0;
+    for (int b = 0; b < NBANKS; b++) {
+        volatile ul *dst = lut_bank(b);
+        for (ul j = 0; j < LUT_BANK_LEN[b]; j++, idx++) {
+            ul w = words ? (words[idx] & 0x7F7F7FUL) : 0UL;
+            if (((dst[j] & 0x7F7F7FUL) & w) != w) bad++;
+        }
+    }
+    asm volatile("" ::: "memory");
+    ctrl[16] = 0;                                         /* 0x15D40 = 0: hand SRAM back to ISP */
+    return bad;
 }
 static int s16(ul w) { w &= 0xFFFF; return w & 0x8000 ? (int)w - 65536 : (int)w; }
 
@@ -361,12 +539,14 @@ static void check_body(int st[2], int need_enabled)
     ul base;
     g_row = pick_row(need_enabled, &base);
     if (!g_row) refuse_for_good("REFUSE sig");
+    g_base = base;
     for (int i = 0; i < 2; i++) {
         g_set[i] = base + g_row->off[i];
         st[i] = setter_state(i);
         out(i ? "SETTER matrix " : "SETTER gamma "); out(state_name(st[i])); out("\n");
     }
     if (st[0] == ST_UNKNOWN || st[1] == ST_UNKNOWN) refuse_for_good("REFUSE sig");
+    init_lut3d_setters(base);
     /* No check of the live tables here: the A6000 shows a gamma word of 1732 before ISP init, and matrices whose rows sum
      * anywhere from -376 to 1950, all in normal use (docs/PICTURE-PROFILES.md, rule 8). The signatures above decide. */
 }
@@ -374,7 +554,10 @@ static void check_body(int st[2], int need_enabled)
 /* ---- the profile the app wrote (IspProfiles.encode) ---- */
 #define F_GAMMA 1
 #define F_MATRIX 2
-struct profile { u8 magic[4]; ul version, flags; ul gamma[NG]; long t[NM]; /* Q14 */ };
+#define F_LUT3D 4
+#define PROFILE_V1_SIZE (4 + 4 + 4 + NG * 4 + NM * 4)
+#define PROFILE_V2_SIZE (PROFILE_V1_SIZE + NLUT * 4)
+struct profile { u8 magic[4]; ul version, flags; ul gamma[NG]; long t[NM]; /* Q14 */ ul lut3d[NLUT]; };
 /* what apply remembers between runs: the stock matrix it built on, and the matrix it last wrote */
 struct state { u8 magic[4]; long stock[NM], last[NM]; };
 
@@ -391,26 +574,30 @@ static long round_q14(long x) { return x >= 0 ? (x + 8192) >> 14 : -((-x + 8192)
 static const long STD_MATRIX[NM] = { 1292, -180, -88, -44, 1340, -272, -24, -108, 1156 };
 static int stock_ok(const long *s)
 {
+    int off = 0;
     for (int r = 0; r < 3; r++) {
         long sum = s[r * 3] + s[r * 3 + 1] + s[r * 3 + 2];
         if (sum < 1024 - STOCK_SLACK || sum > 1024 + STOCK_SLACK) return 0;
+        for (int c = 0; c < 3; c++) if (c != r && s[r * 3 + c]) off = 1;
     }
-    return 1;
+    return off; /* reject hardware power-on identity matrix (1024,0,0 / 0,1024,0 / 0,0,1024) */
 }
 
 static void read_profile(struct profile *p)
 {
-    if (read_file(path(g_dir, "profile.bin"), p, sizeof *p) != (long)sizeof *p || p->magic[0] != 'R' || p->magic[1] != 'L'
-        || p->magic[2] != 'P' || p->magic[3] != 'P' || p->version != 1)
-        fail("profile.bin missing or not version 1");
+    long n = read_file(path(g_dir, "profile.bin"), p, sizeof *p);
+    if (n < (long)PROFILE_V1_SIZE || p->magic[0] != 'R' || p->magic[1] != 'L' || p->magic[2] != 'P' || p->magic[3] != 'P')
+        fail("profile.bin missing or bad magic");
+    if (p->version == 1 && n == (long)PROFILE_V1_SIZE && !(p->flags & F_LUT3D)) return;
+    if (p->version == 2 && n == (long)PROFILE_V2_SIZE) return;
+    fail("profile.bin version or size mismatch");
 }
 
 static void cmd_apply(const struct profile *pp, const int st[2])
 {
-    const struct profile p = *pp;
     long live[NM], m[NM];
     for (int i = 0; i < NM; i++) live[i] = s16(isp(g_row->matrix_pa)[i]);
-    if (p.flags & F_MATRIX) {
+    if (pp->flags & F_MATRIX) {
         /* The stock matrix is the creative style's own. It is only read clean while both setters are the camera's and
          * the register does not still hold what we wrote last (Off leaves our values until the camera's next event),
          * and only when it looks like a style's (stock_ok): a transient is never built on. A saved stock that fails
@@ -436,7 +623,7 @@ static void cmd_apply(const struct profile *pp, const int st[2])
             long sum = 0;
             for (int c = 0; c < 3; c++) {
                 long acc = 0;
-                for (int k = 0; k < 3; k++) acc += p.t[r * 3 + k] * s.stock[k * 3 + c];
+                for (int k = 0; k < 3; k++) acc += pp->t[r * 3 + k] * s.stock[k * 3 + c];
                 m[r * 3 + c] = round_q14(acc); sum += m[r * 3 + c];
             }
             m[r * 3 + r] += 1024 - sum;                       /* white stays white */
@@ -447,15 +634,41 @@ static void cmd_apply(const struct profile *pp, const int st[2])
     }
 
     /* freeze first, then write: the camera's writer cannot race us afterwards */
-    if ((p.flags & F_GAMMA) && st[0] != ST_PATCHED) setter_set(0, 1);
-    if ((p.flags & F_MATRIX) && st[1] != ST_PATCHED) setter_set(1, 1);
+    if ((pp->flags & F_GAMMA) && st[0] != ST_PATCHED) setter_set(0, 1);
+    if ((pp->flags & F_MATRIX) && st[1] != ST_PATCHED) setter_set(1, 1);
     volatile ul *g = isp(g_row->gamma_pa), *mx = isp(g_row->matrix_pa);
-    if (p.flags & F_GAMMA) for (int i = 0; i < NG; i++) g[i] = p.gamma[i] & 0x3FF;
-    if (p.flags & F_MATRIX) for (int i = 0; i < NM; i++) mx[i] = (ul)m[i] & 0xFFFF;
+    if (pp->flags & F_GAMMA) for (int i = 0; i < NG; i++) g[i] = pp->gamma[i] & 0x3FF;
+    if (pp->flags & F_MATRIX) for (int i = 0; i < NM; i++) mx[i] = (ul)m[i] & 0xFFFF;
 
     int bad = 0;
-    if (p.flags & F_GAMMA) for (int i = 0; i < NG; i++) if (g[i] != (p.gamma[i] & 0x3FF)) bad++;
-    if (p.flags & F_MATRIX) for (int i = 0; i < NM; i++) if (s16(mx[i]) != m[i]) bad++;
+    if (pp->flags & F_GAMMA) for (int i = 0; i < NG; i++) if (g[i] != (pp->gamma[i] & 0x3FF)) bad++;
+    if (pp->flags & F_MATRIX) for (int i = 0; i < NM; i++) if (s16(mx[i]) != m[i]) bad++;
+
+    /* Hardware 5x9x9 YCbCr 3D LUT: keep lut_ctrl_wr & lut_3d_wr ORIGINAL so Sony's own lut_3d_wr loads BOTH Live View
+     * and 24MP Still Capture; redirect the source pointer at 0x4381d2fa (movw/movt r3, #0x43c25000) to our 405-word
+     * buffer in .rodata, and also write 0xF3217000 immediately for instant Live View update. */
+    if (g_lok) {
+        if (pp->flags & F_LUT3D) {
+            if (g_lst[0] == ST_PATCHED) setter_set_at(g_lset[0], g_lrow->sig[0], 0);
+            if (g_lst[1] == ST_PATCHED) setter_set_at(g_lset[1], g_lrow->sig[1], 0);
+            if (g_cap_st != ST_UNKNOWN && g_buf_ok) {
+                cap_buf_write(pp->lut3d);
+                if (g_cap_st != ST_PATCHED) cap_set(1);
+                out("LUT3D ptr="); outx(g_buf_pa, 8); out("\n");
+            } else {
+                out("LUT3D ptr skipped st="); outd(g_cap_st); out(" buf_ok="); outd(g_buf_ok); out("\n");
+            }
+            int lbad = lut3d_write(pp->lut3d);
+            bad += lbad;
+            out("LUT3D wrote 405 bad="); outd(lbad); out("\n");
+        } else if (g_lst[0] == ST_PATCHED || g_lst[1] == ST_PATCHED || g_cap_st == ST_PATCHED) {
+            if (g_cap_st == ST_PATCHED) cap_set(0);
+            for (int i = 0; i < 2; i++) if (g_lst[i] == ST_PATCHED) setter_set_at(g_lset[i], g_lrow->sig[i], 0);
+            lut3d_write(0);
+            out("LUT3D cleared\n");
+        }
+    }
+
     out("GAMMA "); for (int i = 0; i < 6; i++) { outd(g[i]); out(" "); } out("\n");
     out("MATRIX "); for (int i = 0; i < NM; i++) { outd(s16(mx[i])); out(" "); } out("\n");
     if (bad) { out("MISMATCH "); outd(bad); out("\n"); finish("MISMATCH", 3); }
@@ -466,6 +679,12 @@ static void cmd_off(void)
 {
     int st[2]; check_body(st, 0);
     for (int i = 0; i < 2; i++) if (st[i] == ST_PATCHED) setter_set(i, 0);
+    if (g_lok && (g_lst[0] == ST_PATCHED || g_lst[1] == ST_PATCHED || g_cap_st == ST_PATCHED)) {
+        if (g_cap_st == ST_PATCHED) cap_set(0);
+        lut3d_write(0);
+        for (int i = 0; i < 2; i++) if (g_lst[i] == ST_PATCHED) setter_set_at(g_lset[i], g_lrow->sig[i], 0);
+        out("LUT3D restored\n");
+    }
     finish("OFF", 0);
 }
 
@@ -475,6 +694,17 @@ static void cmd_reapply(const struct profile *p, const int st[2])
         volatile ul *g = isp(g_row->gamma_pa);
         int match = 1;
         for (int i = 0; i < NG && match; i++) if (g[i] != (p->gamma[i] & 0x3FF)) match = 0;
+        if ((p->flags & F_MATRIX) && st[1] != ST_PATCHED) match = 0;
+        if ((p->flags & F_MATRIX) && match) {
+            static struct state s;
+            if (read_file(path(g_dir, "state.bin"), &s, sizeof s) == (long)sizeof s && s.magic[0] == 'R' && s.magic[3] == 'T' && stock_ok(s.stock)) {
+                volatile ul *mx = isp(g_row->matrix_pa);
+                for (int i = 0; i < NM && match; i++) if (s16(mx[i]) != s.last[i]) match = 0;
+            } else {
+                match = 0;
+            }
+        }
+        if ((p->flags & F_LUT3D) && g_lok && (g_cap_st != ST_UNKNOWN && g_cap_st != ST_PATCHED)) match = 0;
         if (match) {
             out("GAMMA "); for (int i = 0; i < 6; i++) { outd(g[i]); out(" "); } out("\n");
             finish("MATCH", 0);
@@ -588,6 +818,11 @@ static void cmd_probe(void)
             print_tables();
             ok = 1;                                       /* the signatures decide; the tables are information only */
             out(isp_sane() ? "ISP sane\n" : "ISP gamma over 10 bits (normal before ISP init)\n");
+            init_lut3d_setters(base);
+            if (g_lrow) {
+                out("LUT3D SETTER write "); out(state_name(g_lst[1])); out(" "); outx(g_lset[1], 8); out("\n");
+                out("LUT3D CAP "); out(state_name(g_cap_st)); out(" "); outx(g_cap_pa, 8); out(" buf_ok="); outd(g_buf_ok); out("\n");
+            }
         }
     }
     finish(ok ? "PROBE ok" : "PROBE fail", 0);
@@ -600,7 +835,7 @@ void cmain(int argc, char **argv)
     g_dir = argv[2];
     long fd = sc(SYS_open, (long)path(g_dir, "log"), 1 | 0100 | 01000, 0666, 0, 0);
     if (fd >= 0) { g_log = fd; sc(SYS_fchmod, fd, 0666, 0, 0, 0); }
-    out("RLISP 2 "); out(op); out("\n");
+    out("RLISP 3 "); out(op); out("\n");
     if (streq(op, "ping")) { out("RESULT PONG uid="); outd(sc(SYS_getuid32, 0, 0, 0, 0, 0)); out("\n"); sc(SYS_exit, 0, 0, 0, 0, 0); }
     else if (streq(op, "apply") || streq(op, "reapply")) {
         static struct profile p;
