@@ -36,6 +36,7 @@ UNITS=(
   src/com/voxivoid/recipelab/Recipes.java
   src/com/voxivoid/recipelab/Params.java
   src/com/voxivoid/recipelab/Favorites.java
+  src/com/voxivoid/recipelab/FujiRoll.java
   src/com/voxivoid/recipelab/CustomRecipes.java
   src/com/voxivoid/recipelab/CardLog.java
   src/com/voxivoid/recipelab/CardGuard.java
@@ -63,6 +64,7 @@ UNITS=(
   src/com/voxivoid/recipelab/DevTools.java
   src/com/voxivoid/recipelab/IspProfiles.java
   src/com/voxivoid/recipelab/IspLut3D.java
+  src/com/voxivoid/recipelab/ExternalLuts.java
   src/com/voxivoid/recipelab/IspBodies.java
   src/com/voxivoid/recipelab/Keys.java
   src/com/voxivoid/recipelab/KeyProbe.java

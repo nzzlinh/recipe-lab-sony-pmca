@@ -68,6 +68,24 @@ final class Keys {
         }
     }
 
+    /** Rear Control Wheel turn (A6000 DIAL_2 528/529, NEX KURU 522/523): controls the inner LUT roll in Fuji Dual-Roll mode. */
+    static int wheelTurn(int scan) {
+        switch (scan) {
+            case K_WHEEL_CW: case K_DIAL2_CW: return +1;
+            case K_WHEEL_CCW: case K_DIAL2_CCW: return -1;
+            default: return 0;
+        }
+    }
+
+    /** Top Control Dial turn (A6000 DIAL_1 525/526, DIAL_3 635/634): controls the outer category roll in Fuji Dual-Roll mode. */
+    static int dialTurn(int scan) {
+        switch (scan) {
+            case K_DIAL_CW: case K_DIAL3_CW: return +1;
+            case K_DIAL_CCW: case K_DIAL3_CCW: return -1;
+            default: return 0;
+        }
+    }
+
     /** how far behind a turn may arrive and still move anything: past it, the wheel stopped (or reversed) long ago */
     static final long STALE_MS = 250;
     /** an age past this is a clock that is not the uptime one, never a backlog: such a turn is taken */

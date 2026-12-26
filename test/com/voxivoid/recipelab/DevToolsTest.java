@@ -63,7 +63,7 @@ class DevToolsTest {
         assertEquals(DevTools.ROWS, DevTools.rows(DevTools.LEVEL_DEV));
         String[] labels = new String[DevTools.APP_ROWS];
         for (int r = 0; r < DevTools.APP_ROWS; r++) labels[r] = DevTools.appLabel(r);
-        assertEquals(Arrays.asList("Browse recipes", "New recipe", "Read Recipe QR Code", "Transfer to phone", "Sync recipes", "Panel visibility", "Language", "Reset settings", "Save a bug report", "About", "Developer  >"), Arrays.asList(labels));
+        assertEquals(Arrays.asList("Browse recipes", "New recipe", "Read Recipe QR Code", "Transfer to phone", "Sync recipes", "Picker style", "Panel visibility", "Language", "Reset settings", "Save a bug report", "About", "Developer  >"), Arrays.asList(labels));
         assertTrue(DevTools.appDetail(DevTools.APP_NEW).contains("current settings"), "the row says what it keeps");
         assertEquals(DevTools.APP_BROWSE, 0, "the menu opens on Browse, so a body without Fn is one press from the list");
     }
@@ -93,10 +93,34 @@ class DevToolsTest {
         assertEquals("No keys", DevTools.appValue(DevTools.APP_PANEL, Params.OV_QUIET, Lang.AUTO));
         assertEquals("Label", DevTools.appValue(DevTools.APP_PANEL, Params.OV_PILL, Lang.AUTO));
         assertEquals("Hidden", DevTools.appValue(DevTools.APP_PANEL, Params.OV_HIDDEN, Lang.AUTO));
+        assertEquals("Fuji Roll", DevTools.appValue(DevTools.APP_UI_STYLE, Params.OV_FULL, Lang.AUTO, DevTools.UI_FUJI));
+        assertEquals("Classic", DevTools.appValue(DevTools.APP_UI_STYLE, Params.OV_FULL, Lang.AUTO, DevTools.UI_CLASSIC));
+        assertEquals(DevTools.UI_CLASSIC, DevTools.nextUiStyle(DevTools.UI_FUJI, +1));
+        assertEquals(DevTools.UI_FUJI, DevTools.nextUiStyle(DevTools.UI_CLASSIC, +1));
         for (int r = 0; r < DevTools.APP_ROWS; r++)
-            if (r != DevTools.APP_PANEL && r != DevTools.APP_LANG) assertNull(DevTools.appValue(r, Params.OV_FULL, Lang.AUTO), "row " + r);
+            if (r != DevTools.APP_UI_STYLE && r != DevTools.APP_PANEL && r != DevTools.APP_LANG)
+                assertNull(DevTools.appValue(r, Params.OV_FULL, Lang.AUTO), "row " + r);
         assertFalse(DevTools.appDetail(DevTools.APP_PANEL).contains("left / right"), "the drawn arrows say how to change it");
         assertFalse(DevTools.appDetail(DevTools.APP_LANG).contains("left / right"));
+    }
+
+    @Test void transferPageGeneratesStandardWifiQrWhenReady() {
+        assertNull(DevTools.wifiQrText(null, "pass"));
+        assertNull(DevTools.wifiQrText("—", "—"));
+        assertEquals("WIFI:T:WPA;S:DIRECT-aB12\\:ILCE-6000;P:pass\\;word;;",
+                DevTools.wifiQrText("DIRECT-aB12:ILCE-6000", "pass;word"));
+        assertEquals("WIFI:T:nopass;S:OpenCam;P:;;", DevTools.wifiQrText("OpenCam", ""));
+
+        TransferState upState = started();
+        upState.up("\"DIRECT-xY:ILCE-6000\"", "abcd1234");
+        DevTools.TransferPage ready = DevTools.transferPage(upState, new Stats(), 0, true);
+        assertNotNull(ready.qrText);
+        assertEquals("WIFI:T:WPA;S:DIRECT-xY\\:ILCE-6000;P:abcd1234;;", ready.qrText);
+        io.nayuki.qrcodegen.QrCode qr = io.nayuki.qrcodegen.QrCode.encodeText(ready.qrText, io.nayuki.qrcodegen.QrCode.Ecc.MEDIUM);
+        assertTrue(qr.size >= 21);
+
+        TransferState starting = new TransferState();
+        assertNull(DevTools.transferPage(starting, new Stats(), 0, true).qrText);
     }
 
     @Test void theLanguageRowNamesEachLanguageInItsOwnScript() {

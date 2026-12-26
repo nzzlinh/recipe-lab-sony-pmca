@@ -24,13 +24,16 @@ final class DevTools {
     static final int LEVEL_APP = 0, LEVEL_DEV = 1;
 
     /** app menu rows, in display order */
-    static final int APP_BROWSE = 0, APP_NEW = 1, APP_READ_QR = 2, APP_TRANSFER = 3, APP_SYNC = 4, APP_PANEL = 5, APP_LANG = 6,
-            APP_RESET = 7, APP_REPORT = 8, APP_ABOUT = 9, APP_DEV = 10, APP_ROWS = 11;
+    static final int APP_BROWSE = 0, APP_NEW = 1, APP_READ_QR = 2, APP_TRANSFER = 3, APP_SYNC = 4, APP_UI_STYLE = 5, APP_PANEL = 6, APP_LANG = 7,
+            APP_RESET = 8, APP_REPORT = 9, APP_ABOUT = 10, APP_DEV = 11, APP_ROWS = 12;
+
+    /** picker UI styles: Fujifilm dual-roll translucent HUD over live view (default) vs original Classic layout */
+    static final int UI_FUJI = 0, UI_CLASSIC = 1;
 
     /** the icons the menus draw beside their rows (MenuView draws them: the camera font has no symbol glyphs) */
     static final int IC_BROWSE = 0, IC_NEW = 1, IC_PANEL = 2, IC_LANGUAGE = 3, IC_RESET = 4, IC_ABOUT = 5, IC_DEV = 6,
-            IC_SNAPSHOT = 7, IC_LOCK = 8, IC_SAMPLES = 9, IC_CLOCK = 10, IC_KEYS = 11, IC_REPORT = 12, IC_TRANSFER = 13, IC_SYNC = 14, IC_QR = 15;
-    private static final int[] APP_ICONS = { IC_BROWSE, IC_NEW, IC_QR, IC_TRANSFER, IC_SYNC, IC_PANEL, IC_LANGUAGE, IC_RESET, IC_REPORT, IC_ABOUT, IC_DEV };
+            IC_SNAPSHOT = 7, IC_LOCK = 8, IC_SAMPLES = 9, IC_CLOCK = 10, IC_KEYS = 11, IC_REPORT = 12, IC_TRANSFER = 13, IC_SYNC = 14, IC_QR = 15, IC_UI_STYLE = 16;
+    private static final int[] APP_ICONS = { IC_BROWSE, IC_NEW, IC_QR, IC_TRANSFER, IC_SYNC, IC_UI_STYLE, IC_PANEL, IC_LANGUAGE, IC_RESET, IC_REPORT, IC_ABOUT, IC_DEV };
     private static final int[] DEV_ICONS = { IC_SNAPSHOT, IC_LOCK, IC_SAMPLES, IC_CLOCK, IC_KEYS };
 
     /** the icon of each row of a level, in row order */
@@ -70,6 +73,7 @@ final class DevTools {
             case APP_READ_QR: return Lang.t("menu_read_qr");
             case APP_TRANSFER: return Lang.t("menu_transfer");
             case APP_SYNC: return Lang.t("menu_sync");
+            case APP_UI_STYLE: return Lang.t("menu_ui_style");
             case APP_PANEL: return Lang.t("menu_panel");
             case APP_LANG: return Lang.t("menu_language");
             case APP_RESET: return Lang.t("menu_reset");
@@ -88,6 +92,7 @@ final class DevTools {
             case APP_READ_QR: return Lang.t("menu_read_qr_detail");
             case APP_TRANSFER: return Lang.t("menu_transfer_detail");
             case APP_SYNC: return Lang.t("menu_sync_detail");
+            case APP_UI_STYLE: return Lang.t("menu_ui_style_detail");
             case APP_PANEL: return Lang.t("menu_panel_detail");
             case APP_LANG: return Lang.t("menu_language_detail");
             case APP_RESET: return Lang.t("menu_reset_detail");
@@ -104,12 +109,22 @@ final class DevTools {
      * ({@link Lang#choiceLabel}): Auto, or a language by its own name.
      */
     static String appValue(int row, int overlay, int langChoice) {
+        return appValue(row, overlay, langChoice, UI_FUJI);
+    }
+
+    static String appValue(int row, int overlay, int langChoice, int uiStyle) {
         switch (row) {
+            case APP_UI_STYLE: return uiStyleLabel(uiStyle);
             case APP_PANEL: return panelLabel(overlay);
             case APP_LANG: return Lang.choiceLabel(langChoice);
             default: return null;
         }
     }
+
+    static String uiStyleLabel(int uiStyle) { return Lang.t(uiStyle == UI_CLASSIC ? "ui_classic" : "ui_fuji"); }
+    static int nextUiStyle(int uiStyle, int dir) { return (uiStyle == UI_CLASSIC ? 1 : 0) == 0 ? UI_CLASSIC : UI_FUJI; }
+    static String uiStyleCode(int uiStyle) { return uiStyle == UI_CLASSIC ? "classic" : "fuji"; }
+    static int parseUiStyle(String code) { return "classic".equals(code) ? UI_CLASSIC : UI_FUJI; }
 
     /** a panel state as the menu names it */
     static String panelLabel(int overlay) {
@@ -176,12 +191,31 @@ final class DevTools {
         static final int STARTING = 0, READY = 1, ERROR = 2;
         int tone;
         String chip, networkLabel, network, passwordLabel, password;
+        /** standard WIFI:T:WPA;S:...;P:...;; QR code payload while hotspot is ready, else null */
+        String qrText;
         /** what went wrong, said under the card; null when nothing did */
         String problem;
         /** what to do now: join and import, or how to try again */
         String instruction;
         /** footer: the address, the last request (or a hotspot note, or waiting), the totals */
         String address, last, totals;
+    }
+
+    /** Standard Wi-Fi QR payload (`WIFI:T:WPA;S:...;P:...;;`) parsed by Android/iOS and A6000 LUT Studio. */
+    static String wifiQrText(String ssid, String password) {
+        if (ssid == null || ssid.isEmpty() || "—".equals(ssid)) return null;
+        boolean open = password == null || password.isEmpty() || "—".equals(password);
+        return "WIFI:T:" + (open ? "nopass" : "WPA") + ";S:" + escapeWifi(ssid) + ";P:" + (open ? "" : escapeWifi(password)) + ";;";
+    }
+
+    private static String escapeWifi(String s) {
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '\\' || c == ';' || c == ',' || c == ':' || c == '"') b.append('\\');
+            b.append(c);
+        }
+        return b.toString();
     }
 
     /** The Transfer to phone page for {@code s}. */
@@ -200,6 +234,7 @@ final class DevTools {
         p.passwordLabel = Lang.t("transfer_password");
         p.network = s.ready() && s.ssid() != null ? s.ssid() : "—";
         p.password = s.ready() && s.password() != null ? s.password() : "—";
+        p.qrText = s.ready() ? wifiQrText(s.ssid(), s.password()) : null;
         p.instruction = Lang.t(s.failed() ? "transfer_hint_retry" : sync ? "sync_instruction" : "transfer_instruction");
         p.address = TransferState.address();
         String last = stats.lastRequest();

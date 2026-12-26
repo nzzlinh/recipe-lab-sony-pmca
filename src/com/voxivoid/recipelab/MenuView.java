@@ -9,6 +9,8 @@ import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
 
+import io.nayuki.qrcodegen.QrCode;
+
 /**
  * Full-screen modal list, Canvas-drawn like PickerView. Two shapes: rows to pick from (name + what it does — the app
  * menu and the developer menu), or a read-only page of name / value lines (About, the key logger). A row may carry a
@@ -42,7 +44,11 @@ public class MenuView extends View {
     private DevTools.TransferPage transfer;                       // the Transfer to phone page, or null for rows / a page
     private final Paint chip = new Paint(Paint.ANTI_ALIAS_FLAG), chipText = new Paint(Paint.ANTI_ALIAS_FLAG),
             card = new Paint(Paint.ANTI_ALIAS_FLAG), cardEdge = new Paint(Paint.ANTI_ALIAS_FLAG), big = new Paint(Paint.ANTI_ALIAS_FLAG),
-            label = new Paint(Paint.ANTI_ALIAS_FLAG), body = new Paint(Paint.ANTI_ALIAS_FLAG), foot = new Paint(Paint.ANTI_ALIAS_FLAG);
+            label = new Paint(Paint.ANTI_ALIAS_FLAG), body = new Paint(Paint.ANTI_ALIAS_FLAG), foot = new Paint(Paint.ANTI_ALIAS_FLAG),
+            qrWhite = new Paint(), qrInk = new Paint();
+    private String qrCachedText;
+    private boolean[] qrModules;
+    private int qrSize;
     private final String[] wrapped = new String[3];
     private static final int READY_GREEN = 0xFF6CC48A, ERROR_RED = 0xFFE5604F, ERROR_TEXT = 0xFFFF8A7A;
 
@@ -67,6 +73,8 @@ public class MenuView extends View {
         label.setTextSize(9 * d); label.setColor(0x99FFFFFF);
         body.setTextSize(11 * d);
         foot.setTextSize(9.5f * d);
+        qrWhite.setColor(0xFFFFFFFF);
+        qrInk.setColor(0xFF000000);
     }
 
     /** the display language's typeface ({@link UiFont}) */
@@ -204,30 +212,49 @@ public class MenuView extends View {
         float titleX = pad + 16 * d;
         c.drawText(ellipsize(title, head, chipL - 8 * d - titleX), titleX, pad + 7 * d, head);
 
-        // the card: network and password, as large as fits
-        float cardTop = top + 9 * d, cardBottom = cardTop + 92 * d, cx = pad + 12 * d, cw = inner - 24 * d;
-        r.set(pad, cardTop, w - pad, cardBottom);
+        // the card: network and password, plus scannable Wi-Fi QR code on the right when ready
+        ensureQr(p.qrText);
+        boolean showQr = qrModules != null && qrSize > 0;
+        float footTop = legTop - 34 * d;                             // the footer's two lines sit above the legend's rule
+        float cardTop = top + 9 * d, cardBottom = cardTop + 92 * d;
+        float qrSide = showQr ? Math.min(136 * d, Math.max(92 * d, footTop - cardTop - 6 * d)) : 0;
+        float leftRight = showQr ? w - pad - qrSide - 10 * d : w - pad;
+        float leftW = leftRight - pad, cx = pad + 12 * d, cw = leftW - 24 * d;
+        r.set(pad, cardTop, leftRight, cardBottom);
         c.drawRoundRect(r, 6 * d, 6 * d, card);
         cardEdge.setColor(p.tone == DevTools.TransferPage.READY ? 0x806CC48A : 0x40F2B85C);
         c.drawRoundRect(r, 6 * d, 6 * d, cardEdge);
-        c.drawLine(cx, cardTop + 46 * d, w - pad - 12 * d, cardTop + 46 * d, rule);
+        c.drawLine(cx, cardTop + 46 * d, leftRight - 12 * d, cardTop + 46 * d, rule);
         c.drawText(p.networkLabel, cx, cardTop + 14 * d, label);
         bigLine(c, p.network, cx, cardTop + 38 * d, cw);
         c.drawText(p.passwordLabel, cx, cardTop + 60 * d, label);
         bigLine(c, p.password, cx, cardTop + 84 * d, cw);
 
+        if (showQr) {
+            float qrX = w - pad - qrSide, qrY = cardTop;
+            c.drawRect(qrX, qrY, qrX + qrSide, qrY + qrSide, qrWhite);
+            float m = qrSide / (qrSize + 8);                         // four light modules of quiet zone on every side
+            for (int qy = 0; qy < qrSize; qy++) {
+                for (int qx = 0; qx < qrSize; qx++) {
+                    if (qrModules[qy * qrSize + qx]) {
+                        float ql = qrX + (qx + 4) * m, qt = qrY + (qy + 4) * m;
+                        c.drawRect(ql, qt, ql + m + 0.5f, qt + m + 0.5f, qrInk);
+                    }
+                }
+            }
+        }
+
         // what went wrong, then what to do
         float y = cardBottom + 17 * d;
         if (p.problem != null) {
             body.setColor(ERROR_TEXT); body.setFakeBoldText(true);
-            c.drawText(ellipsize(p.problem, body, inner), pad, y, body);
+            c.drawText(ellipsize(p.problem, body, leftW), pad, y, body);
             body.setFakeBoldText(false);
             y += 15 * d;
         }
         body.setColor(0xDDFFFFFF);
-        float footTop = legTop - 34 * d;                             // the footer's two lines sit above the legend's rule
         int maxLines = Math.max(1, Math.min(wrapped.length, (int) ((footTop - y) / (14 * d)) + 1));
-        int n = wrap(p.instruction, body, inner, maxLines);
+        int n = wrap(p.instruction, body, leftW, maxLines);
         for (int i = 0; i < n; i++, y += 14 * d) c.drawText(wrapped[i], pad, y, body);
 
         // footer: address · last request, then the totals
@@ -239,6 +266,20 @@ public class MenuView extends View {
         foot.setColor(0x99FFFFFF);
         c.drawText(ellipsize(p.last, foot, w - pad - ax), ax, fy, foot);
         c.drawText(ellipsize(p.totals, foot, inner), pad, fy + 13 * d, foot);
+    }
+
+    private void ensureQr(String text) {
+        if (text == null) { qrCachedText = null; qrModules = null; qrSize = 0; return; }
+        if (text.equals(qrCachedText)) return;
+        try {
+            QrCode code = QrCode.encodeText(text, QrCode.Ecc.MEDIUM);
+            int s = code.size;
+            boolean[] mods = new boolean[s * s];
+            for (int y = 0; y < s; y++) for (int x = 0; x < s; x++) mods[y * s + x] = code.getModule(x, y);
+            qrCachedText = text; qrModules = mods; qrSize = s;
+        } catch (Throwable t) {
+            qrCachedText = null; qrModules = null; qrSize = 0;
+        }
     }
 
     /** a card value: up to 22 dp, smaller when it would not fit {@code width}; an absent one (—) dimmed */
@@ -293,6 +334,12 @@ public class MenuView extends View {
                 box.set(cx - s, cy - s * 0.75f, cx + s, cy + s * 0.75f);
                 c.drawRoundRect(box, 2 * d, 2 * d, glyph);
                 c.drawLine(cx - s * 0.6f, cy + s * 0.35f, cx + s * 0.6f, cy + s * 0.35f, glyph);
+                return;
+            case DevTools.IC_UI_STYLE:                              // two vertical side-by-side film rolls
+                box.set(cx - s * 0.85f, cy - s * 0.85f, cx - s * 0.1f, cy + s * 0.85f);
+                c.drawRoundRect(box, 1.5f * d, 1.5f * d, glyph);
+                box.set(cx + s * 0.1f, cy - s * 0.85f, cx + s * 0.85f, cy + s * 0.85f);
+                c.drawRoundRect(box, 1.5f * d, 1.5f * d, glyph);
                 return;
             case DevTools.IC_LANGUAGE:                              // a globe: ring, meridian, equator
                 c.drawCircle(cx, cy, s, glyph);
