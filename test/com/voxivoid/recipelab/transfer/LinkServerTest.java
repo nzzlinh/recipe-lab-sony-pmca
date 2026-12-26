@@ -601,4 +601,40 @@ class LinkServerTest {
         assertTrue(new File(card, "RECIPES/A.YML").isDirectory(), "what was there stays");
         assertArrayEquals(new String[] { "A.YML" }, new File(card, "RECIPES").list(), "the temporary file is gone");
     }
+
+    private Response putBytes(String target, byte[] body) throws IOException {
+        byte[] head = ("PUT " + target + " HTTP/1.1\r\nHost: camera\r\nContent-Length: " + body.length + "\r\n\r\n").getBytes("US-ASCII");
+        byte[] all = new byte[head.length + body.length];
+        System.arraycopy(head, 0, all, 0, head.length);
+        System.arraycopy(body, 0, all, head.length, body.length);
+        return raw(new String(all, "ISO-8859-1"));
+    }
+
+    @Test void lutPutListAndDeleteRoundTrip() throws IOException {
+        int[] gamma = new int[96];
+        for (int i = 0; i < 96; i++) gamma[i] = i * 10;
+        int[] mat = new int[] { 16384, 0, 0, 0, 16384, 0, 0, 0, 16384 };
+        byte[] lut3d = new byte[405 * 3];
+        byte[] rlt = com.voxivoid.recipelab.ExternalLuts.encode("lut-01", "Kodak 2383", gamma, mat, lut3d);
+
+        Response created = putBytes("/files/LUTS/kodak238.rlt", rlt);
+        assertEquals(201, created.status);
+        assertEquals("{\"path\":\"LUTS/KODAK238.RLT\"}", created.text());
+        assertTrue(get("/api/luts").text().contains("LUTS/KODAK238.RLT"));
+        assertFalse(get("/api/files").text().contains("KODAK238"), "LUTS folder is never listed as photos");
+
+        Response replaced = putBytes("/files/LUTS/KODAK238.RLT", rlt);
+        assertEquals(200, replaced.status);
+
+        byte[] bad = rlt.clone();
+        bad[100] ^= 0x55;
+        assertEquals(400, putBytes("/files/LUTS/BADCRC.RLT", bad).status, "corrupt CRC must be rejected");
+        assertEquals(403, putBytes("/files/LUTS/TOOLONGNAME.RLT", rlt).status, "non-8.3 name rejected");
+        assertEquals(403, putBytes("/files/LUTS/EVIL.TXT", rlt).status, "non-.RLT extension rejected");
+
+        Response del = request("DELETE", "/files/LUTS/KODAK238.RLT");
+        assertEquals(200, del.status);
+        assertFalse(get("/api/luts").text().contains("KODAK238"));
+        assertEquals(404, request("DELETE", "/files/LUTS/KODAK238.RLT").status);
+    }
 }

@@ -35,7 +35,10 @@ final class IspProfiles {
             KODAK_PORTRA_160 = 37, KODAK_PORTRA_400 = 38, KODAK_PORTRA_800 = 39, KODAK_GOLD_200 = 40,
             KODAK_ULTRAMAX_400 = 41, KODAK_COLORPLUS_200 = 42, KODAK_EKTAR_100 = 43, KODAK_EKTACHROME = 44,
             KODAK_KODACHROME_64 = 45, KODAK_VISION3_500T = 46, KODAK_VISION_200T = 47,
-            CANON_STANDARD = 48, CANON_PORTRAIT = 49, CANON_FAITHFUL = 50, CURVES = 51;
+            CANON_STANDARD = 48, CANON_PORTRAIT = 49, CANON_FAITHFUL = 50,
+            LUT_01 = 51, LUT_02 = 52, LUT_03 = 53, LUT_04 = 54, LUT_05 = 55, LUT_06 = 56, LUT_07 = 57, LUT_08 = 58,
+            LUT_09 = 59, LUT_10 = 60, LUT_11 = 61, LUT_12 = 62, LUT_13 = 63, LUT_14 = 64, LUT_15 = 65, LUT_16 = 66,
+            CURVES = 67;
     /** number of curves in share-link version 2 (frozen); newer curves encode as version 3 */
     static final int V2_CURVES = 12;
     /** the file's spelling of each curve (frozen) and what the chip shows (canonical names, no language translates them) */
@@ -51,7 +54,9 @@ final class IspProfiles {
             "kodak-portra-160", "kodak-portra-400", "kodak-portra-800", "kodak-gold-200",
             "kodak-ultramax-400", "kodak-colorplus-200", "kodak-ektar-100", "kodak-ektachrome-e100",
             "kodak-kodachrome-64", "kodak-vision3-500t", "kodak-vision-200t",
-            "canon-standard", "canon-portrait", "canon-faithful" };
+            "canon-standard", "canon-portrait", "canon-faithful",
+            "lut-01", "lut-02", "lut-03", "lut-04", "lut-05", "lut-06", "lut-07", "lut-08",
+            "lut-09", "lut-10", "lut-11", "lut-12", "lut-13", "lut-14", "lut-15", "lut-16" };
     private static final String[] CURVE_LABEL = { null, "S-Log2", "S-Log3", "ITU709", "HLG",
             "Movie", "Still", "Cine1", "Cine2", "Cine3", "Cine4", "ITU709(800%)",
             "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
@@ -64,7 +69,9 @@ final class IspProfiles {
             "Kodak Portra 160", "Kodak Portra 400", "Kodak Portra 800", "Kodak Gold 200",
             "Kodak UltraMax 400", "Kodak ColorPlus 200", "Kodak Ektar 100", "Kodak Ektachrome",
             "Kodachrome 64", "Kodak Vision3 500T", "Kodak Vision 200T",
-            "Canon Standard", "Canon Portrait", "Canon Faithful" };
+            "Canon Standard", "Canon Portrait", "Canon Faithful",
+            "LUT 01", "LUT 02", "LUT 03", "LUT 04", "LUT 05", "LUT 06", "LUT 07", "LUT 08",
+            "LUT 09", "LUT 10", "LUT 11", "LUT 12", "LUT 13", "LUT 14", "LUT 15", "LUT 16" };
 
     /** colour modes (gamuts): CAMERA keeps the camera's colour (BT.709); from G_FUJI_PROVIA on, fitted 3x3 colour-science matrices */
     static final int CAMERA = 0, SGAMUT3 = 1, SGAMUT3_CINE = 2, BT2020 = 3,
@@ -78,7 +85,10 @@ final class IspProfiles {
             G_KODAK_PORTRA_160 = 29, G_KODAK_PORTRA_400 = 30, G_KODAK_PORTRA_800 = 31, G_KODAK_GOLD_200 = 32,
             G_KODAK_ULTRAMAX_400 = 33, G_KODAK_COLORPLUS_200 = 34, G_KODAK_EKTAR_100 = 35, G_KODAK_EKTACHROME = 36,
             G_KODAK_KODACHROME_64 = 37, G_KODAK_VISION3_500T = 38, G_KODAK_VISION_200T = 39,
-            G_CANON_STANDARD = 40, G_CANON_PORTRAIT = 41, G_CANON_FAITHFUL = 42, GAMUTS = 43;
+            G_CANON_STANDARD = 40, G_CANON_PORTRAIT = 41, G_CANON_FAITHFUL = 42,
+            G_LUT_01 = 43, G_LUT_02 = 44, G_LUT_03 = 45, G_LUT_04 = 46, G_LUT_05 = 47, G_LUT_06 = 48, G_LUT_07 = 49, G_LUT_08 = 50,
+            G_LUT_09 = 51, G_LUT_10 = 52, G_LUT_11 = 53, G_LUT_12 = 54, G_LUT_13 = 55, G_LUT_14 = 56, G_LUT_15 = 57, G_LUT_16 = 58,
+            GAMUTS = 59;
     /** number of colour modes in share-link version 2 (frozen); newer modes encode as version 3 */
     static final int V2_GAMUTS = 4;
 
@@ -121,7 +131,9 @@ final class IspProfiles {
             "kodak-portra-160", "kodak-portra-400", "kodak-portra-800", "kodak-gold-200",
             "kodak-ultramax-400", "kodak-colorplus-200", "kodak-ektar-100", "kodak-ektachrome-e100",
             "kodak-kodachrome-64", "kodak-vision3-500t", "kodak-vision-200t",
-            "canon-standard", "canon-portrait", "canon-faithful" };
+            "canon-standard", "canon-portrait", "canon-faithful",
+            "lut-01", "lut-02", "lut-03", "lut-04", "lut-05", "lut-06", "lut-07", "lut-08",
+            "lut-09", "lut-10", "lut-11", "lut-12", "lut-13", "lut-14", "lut-15", "lut-16" };
     private static final String[] GAMUT_LABEL = { "ITU709 Matrix", "S-Gamut3", "S-Gamut3.Cine", "BT.2020",
             "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
             "Fuji Nostalgic Neg", "Fuji Reala Ace", "Fuji Pro Neg Std", "Fuji Pro Neg Hi",
@@ -133,7 +145,9 @@ final class IspProfiles {
             "Kodak Portra 160", "Kodak Portra 400", "Kodak Portra 800", "Kodak Gold 200",
             "Kodak UltraMax 400", "Kodak ColorPlus 200", "Kodak Ektar 100", "Kodak Ektachrome",
             "Kodachrome 64", "Kodak Vision3 500T", "Kodak Vision 200T",
-            "Canon Standard", "Canon Portrait", "Canon Faithful" };
+            "Canon Standard", "Canon Portrait", "Canon Faithful",
+            "LUT 01", "LUT 02", "LUT 03", "LUT 04", "LUT 05", "LUT 06", "LUT 07", "LUT 08",
+            "LUT 09", "LUT 10", "LUT 11", "LUT 12", "LUT 13", "LUT 14", "LUT 15", "LUT 16" };
 
     /** black gamma ranges: the share of the output it reshapes, as Sony's Narrow / Middle / Wide */
     static final int NARROW = 0, MIDDLE = 1, WIDE = 2;
@@ -196,8 +210,21 @@ final class IspProfiles {
         }
     }
 
-    static String curveLabel(int c) { return c == OFF ? Lang.t("value_off") : CURVE_LABEL[isWithdrawn(c) ? ITU709 : c]; }
-    static String gamutLabel(int g) { return GAMUT_LABEL[g]; }
+    static String curveLabel(int c) {
+        if (c == OFF) return Lang.t("value_off");
+        if (isCustomLut(c)) {
+            String custom = ExternalLuts.customCurveLabel(c);
+            if (custom != null) return custom;
+        }
+        return CURVE_LABEL[isWithdrawn(c) ? ITU709 : c];
+    }
+    static String gamutLabel(int g) {
+        if (isCustomGamut(g)) {
+            String custom = ExternalLuts.customGamutLabel(g);
+            if (custom != null) return custom;
+        }
+        return GAMUT_LABEL[g];
+    }
     static String rangeLabel(int r) { return Lang.t(r == NARROW ? "isp_range_narrow" : r == WIDE ? "isp_range_wide" : "isp_range_middle"); }
     static String kneeLabel(int k) { return k == KNEE_OFF ? Lang.t("value_off") : k + "%"; }
 
@@ -468,8 +495,20 @@ final class IspProfiles {
         CANON_STANDARD_TABLE, CANON_PORTRAIT_TABLE, CANON_FAITHFUL_TABLE
     };
 
-    /** whether a curve is a fitted table rather than a published formula */
-    static boolean isTable(int curve) { return curve >= FUJI_PROVIA && curve < CURVES; }
+    /** whether a curve is a built-in fitted table rather than a published formula or dynamic external LUT slot */
+    static boolean isTable(int curve) { return curve >= FUJI_PROVIA && curve < LUT_01; }
+
+    /** whether a curve index is one of the 16 dynamic SD-card LUT slots (lut-01 .. lut-16) */
+    static boolean isCustomLut(int curve) { return curve >= LUT_01 && curve < CURVES; }
+
+    /** whether a gamut index is one of the 16 dynamic SD-card LUT colour slots (lut-01 .. lut-16) */
+    static boolean isCustomGamut(int gamut) { return gamut >= G_LUT_01 && gamut < GAMUTS; }
+
+    /** whether a curve should be skipped by the GAMMA chip picker (withdrawn Sony firmware curves, or empty LUT slots) */
+    static boolean isHiddenCurve(int curve) { return isWithdrawn(curve) || (isCustomLut(curve) && !ExternalLuts.hasCustomCurve(curve)); }
+
+    /** whether a colour mode should be skipped by the COLOR chip picker (empty external LUT slots) */
+    static boolean isHiddenGamut(int gamut) { return isCustomGamut(gamut) && !ExternalLuts.hasCustomGamut(gamut); }
 
     /**
      * Movie, Still, Cine1-4 and ITU709(800%) were tables read from Sony firmware and are no longer distributed. Their numbers
@@ -488,6 +527,8 @@ final class IspProfiles {
 
     /** the base curve's output, 10-bit code value (a formula's not clipped), for a scene reflectance */
     static double curveCode(int curve, double r) {
+        ExternalLuts.Lut ext = ExternalLuts.forCurve(curve);
+        if (ext != null) return tableCode(ext.gamma, r);
         switch (curve) {
             case SLOG2: return 64 + 876 * slog2(r);                  // S-Log2 is specified in legal range
             case SLOG3: return slog3(r) * 1023;                       // S-Log3 is code values already
@@ -496,6 +537,7 @@ final class IspProfiles {
             case HLG: return hlg(r * HLG_WHITE) * 1023;
             default:
                 if (isTable(curve)) return tableCode(TABLES[curve - FUJI_PROVIA], r);
+                if (isCustomLut(curve)) return rec709(r) * 1023;
                 throw new IllegalArgumentException("curve " + curve);
         }
     }
@@ -628,11 +670,20 @@ final class IspProfiles {
         { 16119, 254, 11, 130, 16100, 154, 355, 814, 15215 },   // G_CANON_FAITHFUL
     };
 
-    /** whether a colour mode is a fitted 3x3 matrix table rather than a published primaries gamut */
-    static boolean isMatrixTable(int gamut) { return gamut >= G_FUJI_PROVIA && gamut < GAMUTS; }
+    /** whether a colour mode is a built-in fitted 3x3 matrix table rather than a published primaries gamut */
+    static boolean isMatrixTable(int gamut) { return gamut >= G_FUJI_PROVIA && gamut < G_LUT_01; }
 
-    /** the matrix from BT.709 RGB to a colour mode: inv(M_target) · M_709 for gamuts, or the fitted 3x3 table */
+    /** the matrix from BT.709 RGB to a colour mode: external LUT override, fitted 3x3 table, or inv(M_target) · M_709 */
     static double[][] gamut(int g) {
+        ExternalLuts.Lut ext = ExternalLuts.forGamut(g);
+        if (ext != null) {
+            int[] q = ext.matrixQ14;
+            return new double[][] {
+                { q[0] / 16384.0, q[1] / 16384.0, q[2] / 16384.0 },
+                { q[3] / 16384.0, q[4] / 16384.0, q[5] / 16384.0 },
+                { q[6] / 16384.0, q[7] / 16384.0, q[8] / 16384.0 },
+            };
+        }
         if (isMatrixTable(g)) {
             int[] q = FUJI_MATRICES_Q14[g - G_FUJI_PROVIA];
             return new double[][] {
@@ -641,6 +692,7 @@ final class IspProfiles {
                 { q[6] / 16384.0, q[7] / 16384.0, q[8] / 16384.0 },
             };
         }
+        if (isCustomGamut(g)) return new double[][] { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } };
         return multiply(inverse(rgbToXyz(primaries(g), D65)), rgbToXyz(P709, D65));
     }
 
@@ -700,9 +752,25 @@ final class IspProfiles {
     static final int FILE_SIZE = 4 + 4 + 4 + 96 * 4 + 9 * 4;
     static final int FILE_SIZE_LUT3D = FILE_SIZE + IspLut3D.NODES * 4;
 
+    /** Stage 3 3D LUT deltas scaled by the look's colour saturation (so sat = -32 keeps B&W neutral without chroma bleed). */
+    static byte[] lut3dDeltas(Look l) {
+        byte[] d = IspLut3D.deltas(l.gamut);
+        if (d == null || l.sat == 0) return d;
+        double s = 1.0 + l.sat / (double) SAT_MAX;
+        byte[] out = new byte[d.length];
+        for (int i = 0; i < d.length; i += 3) {
+            out[i] = d[i];
+            int cb = (int) Math.round(d[i + 1] * s);
+            int cr = (int) Math.round(d[i + 2] * s);
+            out[i + 1] = (byte) Math.max(-64, Math.min(63, cb));
+            out[i + 2] = (byte) Math.max(-64, Math.min(63, cr));
+        }
+        return out;
+    }
+
     static byte[] encode(Look l) {
         if (l == null || l.problem() != null) throw new IllegalArgumentException("no look: " + l);
-        byte[] d = IspLut3D.deltas(l.gamut);
+        byte[] d = lut3dDeltas(l);
         boolean hasLut = d != null;
         byte[] b = new byte[hasLut ? FILE_SIZE_LUT3D : FILE_SIZE];
         b[0] = 'R'; b[1] = 'L'; b[2] = 'P'; b[3] = 'P';

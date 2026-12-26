@@ -128,7 +128,7 @@ class IspGoldenTest {
             String gamma = line.split("\\|")[1].split(",")[0];
             if (!seen.contains(gamma)) seen.add(gamma);
         }
-        for (int c = 1; c < IspProfiles.CURVES; c++) assertTrue(seen.contains(IspProfiles.CURVE_CODES[c]), IspProfiles.CURVE_CODES[c]);
+        for (int c = 1; c < IspProfiles.LUT_01; c++) assertTrue(seen.contains(IspProfiles.CURVE_CODES[c]), IspProfiles.CURVE_CODES[c]);
     }
 
     @Test void theFileKeepsStudiosOldRows() throws Exception {

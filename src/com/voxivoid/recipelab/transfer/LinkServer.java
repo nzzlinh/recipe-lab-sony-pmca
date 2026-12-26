@@ -30,9 +30,12 @@ import java.util.concurrent.Semaphore;
  *                                              the file itself (large); XAVC S clip: its THMBNL JPEG;
  *                                              X-Orientation header
  * GET  /api/recipes                            the custom recipe files in RECIPES (JSON)
+ * GET  /api/luts                               the external 3-stage ISP LUT files in LUTS (JSON)
  * GET  /files/REL  (and HEAD, Range)           the file itself
- * PUT  /files/RECIPES/NAME.YML                 writes a custom recipe file (new or replaced), nothing else
- * DELETE /files/RECIPES/NAME.YML              removes a custom recipe file, nothing else
+ * PUT  /files/RECIPES/NAME.YML                 writes a custom recipe file (new or replaced)
+ * PUT  /files/LUTS/NAME.RLT                    writes a validated external LUT file (new or replaced)
+ * DELETE /files/RECIPES/NAME.YML               removes a custom recipe file
+ * DELETE /files/LUTS/NAME.RLT                  removes an external LUT file
  * </pre>
  */
 public final class LinkServer {
@@ -202,6 +205,7 @@ public final class LinkServer {
         if (p.equals("/api/info")) return json(out, Protocol.infoJson(model, name), head);
         if (p.equals("/api/files")) return json(out, FileIndex.toJson(FileIndex.scan(root)), head);
         if (p.equals("/api/recipes")) return json(out, FileIndex.toJson(FileIndex.recipes(root)), head);
+        if (p.equals("/api/luts")) return json(out, FileIndex.toJson(FileIndex.luts(root)), head);
         if (p.equals("/api/preview")) return preview(req, out, head);
         if (p.startsWith("/files/")) return file(req, p.substring("/files/".length()), out, head);
         throw new HttpException(404, "not found");
@@ -297,14 +301,22 @@ public final class LinkServer {
     private int putRecipe(HttpRequest req, String p, InputStream in, OutputStream out) throws IOException, HttpException {
         String rel = p.startsWith("/files/") ? p.substring("/files/".length()) : "";
         int slash = rel.indexOf('/');
+        String dirPart = slash < 0 ? "" : rel.substring(0, slash);
         String leaf = slash < 0 ? "" : rel.substring(slash + 1);
-        if (slash < 0 || !rel.substring(0, slash).equalsIgnoreCase(FileIndex.RECIPES) || !recipeFileName(leaf))
-            throw new HttpException(403, "only RECIPES/NAME.YML can be written");
-        byte[] body = req.body(in, Protocol.MAX_RECIPE_BYTES);
+        boolean isRecipe = slash >= 0 && dirPart.equalsIgnoreCase(FileIndex.RECIPES) && recipeFileName(leaf);
+        boolean isLut = slash >= 0 && dirPart.equalsIgnoreCase(FileIndex.LUTS) && com.voxivoid.recipelab.ExternalLuts.validFileName(leaf);
+        if (!isRecipe && !isLut)
+            throw new HttpException(403, "only RECIPES/NAME.YML or LUTS/NAME.RLT can be written");
+        byte[] body = req.body(in, isLut ? com.voxivoid.recipelab.ExternalLuts.FILE_SIZE : Protocol.MAX_RECIPE_BYTES);
+        if (isLut) {
+            String err = com.voxivoid.recipelab.ExternalLuts.validate(body);
+            if (err != null) throw new HttpException(400, "invalid LUT: " + err);
+        }
         leaf = leaf.toUpperCase(Locale.US);
-        String folder = FileIndex.RECIPES;                           // the card's own spelling of the folder, when it has one
+        String targetDirName = isLut ? FileIndex.LUTS : FileIndex.RECIPES;
+        String folder = targetDirName;                               // the card's own spelling of the folder, when it has one
         String[] top = root.dir().list();
-        if (top != null) for (int i = 0; i < top.length; i++) if (top[i].equalsIgnoreCase(FileIndex.RECIPES)) folder = top[i];
+        if (top != null) for (int i = 0; i < top.length; i++) if (top[i].equalsIgnoreCase(targetDirName)) folder = top[i];
         File dir = root.resolve(folder);
         boolean replaced;
         synchronized (writing) {
@@ -344,12 +356,16 @@ public final class LinkServer {
     private int deleteRecipe(String p, OutputStream out) throws IOException, HttpException {
         String rel = p.startsWith("/files/") ? p.substring("/files/".length()) : "";
         int slash = rel.indexOf('/');
+        String dirPart = slash < 0 ? "" : rel.substring(0, slash);
         String leaf = slash < 0 ? "" : rel.substring(slash + 1);
-        if (slash < 0 || !rel.substring(0, slash).equalsIgnoreCase(FileIndex.RECIPES) || !recipeFileName(leaf))
-            throw new HttpException(403, "only RECIPES/NAME.YML can be deleted");
+        boolean isRecipe = slash >= 0 && dirPart.equalsIgnoreCase(FileIndex.RECIPES) && recipeFileName(leaf);
+        boolean isLut = slash >= 0 && dirPart.equalsIgnoreCase(FileIndex.LUTS) && com.voxivoid.recipelab.ExternalLuts.validFileName(leaf);
+        if (!isRecipe && !isLut)
+            throw new HttpException(403, "only RECIPES/NAME.YML or LUTS/NAME.RLT can be deleted");
+        String targetDirName = isLut ? FileIndex.LUTS : FileIndex.RECIPES;
         String folder = null;                                        // the card's own spelling of the folder
         String[] top = root.dir().list();
-        if (top != null) for (int i = 0; i < top.length; i++) if (top[i].equalsIgnoreCase(FileIndex.RECIPES)) folder = top[i];
+        if (top != null) for (int i = 0; i < top.length; i++) if (top[i].equalsIgnoreCase(targetDirName)) folder = top[i];
         if (folder == null) throw new HttpException(404, "not found");
         synchronized (writing) {
             File dir = root.resolve(folder);

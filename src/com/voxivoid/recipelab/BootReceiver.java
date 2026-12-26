@@ -69,6 +69,8 @@ public class BootReceiver extends BroadcastReceiver {
         String model = KeyProbe.prop("model.name"), fw = KeyProbe.firmware();
         if (!IspBodies.bootAllowed(model, fw)) return false;
         try {
+            File root = Environment.getExternalStorageDirectory();
+            ExternalLuts.reload(root == null ? null : new File(root, ExternalLuts.DIR), new File(c.getFilesDir(), ExternalLuts.DIR));
             String cmd = IspProfiles.bootCommand(c.getApplicationInfo().nativeLibraryDir + "/librlisp.so", dir.getPath());
             if (cmd == null) return false;
             dir.mkdirs();

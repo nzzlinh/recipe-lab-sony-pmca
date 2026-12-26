@@ -66,7 +66,7 @@ class IspProfilesTest {
 
     // ------------------------------------------------------------ fitted tables, and the withdrawn Sony curves
     @Test void aFittedCurveWithNoAdjustmentIsItsTable() {
-        for (int c = IspProfiles.FUJI_PROVIA; c < IspProfiles.CURVES; c++) {
+        for (int c = IspProfiles.FUJI_PROVIA; c < IspProfiles.LUT_01; c++) {
             assertTrue(IspProfiles.isTable(c));
             int[] g = IspProfiles.gamma(new IspProfiles.Look(c, IspProfiles.CAMERA));
             for (int i = 0; i < 96; i++)
@@ -132,7 +132,7 @@ class IspProfilesTest {
     }
 
     @Test void fittedFujiTablesAreMonotoneAndWhitePreserving() {
-        for (int c = IspProfiles.FUJI_PROVIA; c < IspProfiles.CURVES; c++) {
+        for (int c = IspProfiles.FUJI_PROVIA; c < IspProfiles.LUT_01; c++) {
             int g = IspProfiles.defaultGamut(c);
             assertTrue(IspProfiles.isTable(c), IspProfiles.CURVE_CODES[c]);
             assertTrue(IspProfiles.isMatrixTable(g), IspProfiles.GAMUT_CODES[g]);
@@ -453,7 +453,7 @@ class IspProfilesTest {
             assertTrue(slot >= bankStart[bank] && slot < bankStart[bank + 1], "parity bank mismatch");
         }
         for (int g = 0; g < IspProfiles.G_FUJI_PROVIA; g++) assertNull(IspLut3D.deltas(g), "non-3DLUT gamut " + g);
-        for (int g = IspProfiles.G_FUJI_PROVIA; g < IspProfiles.GAMUTS; g++) {
+        for (int g = IspProfiles.G_FUJI_PROVIA; g < IspProfiles.G_LUT_01; g++) {
             byte[] d = IspLut3D.deltas(g);
             assertNotNull(d, "3DLUT gamut " + g);
             assertEquals(405 * 3, d.length);
@@ -465,7 +465,7 @@ class IspProfilesTest {
     }
 
     @Test void fujiProfilesEncodeAsV2WithLut3d() {
-        for (int i = 0; i < IspProfiles.GAMUTS - IspProfiles.G_FUJI_PROVIA; i++) {
+        for (int i = 0; i < IspProfiles.G_LUT_01 - IspProfiles.G_FUJI_PROVIA; i++) {
             int curve = IspProfiles.FUJI_PROVIA + i;
             int gamut = IspProfiles.G_FUJI_PROVIA + i;
             IspProfiles.Look l = new IspProfiles.Look(curve, gamut);
@@ -476,6 +476,28 @@ class IspProfilesTest {
             int[] words = IspLut3D.packHardwareWords(IspLut3D.deltas(gamut));
             for (int k = 0; k < IspLut3D.NODES; k++) assertEquals(words[k], le(e, IspProfiles.FILE_SIZE + k * 4));
         }
+    }
+
+    @Test void lut3dChromaScalesWithSaturationAndZeroesAtMinus32() {
+        byte[] base = IspLut3D.deltas(IspProfiles.G_FUJI_CLASSIC_NEG);
+        assertNotNull(base);
+        IspProfiles.Look bw = new IspProfiles.Look(IspProfiles.FUJI_CLASSIC_NEG, IspProfiles.G_FUJI_CLASSIC_NEG,
+                0, 0, 1, IspProfiles.KNEE_OFF, 0, -32, 0, 0);
+        byte[] dBw = IspProfiles.lut3dDeltas(bw);
+        assertNotNull(dBw);
+        for (int i = 0; i < IspLut3D.NODES; i++) {
+            assertEquals(base[i * 3], dBw[i * 3], "dY must stay intact at sat=-32");
+            assertEquals(0, dBw[i * 3 + 1], "dCb must be zero at sat=-32");
+            assertEquals(0, dBw[i * 3 + 2], "dCr must be zero at sat=-32");
+        }
+        byte[] encBw = IspProfiles.encode(bw);
+        int[] bwWords = IspLut3D.packHardwareWords(dBw);
+        for (int k = 0; k < IspLut3D.NODES; k++) assertEquals(bwWords[k], le(encBw, IspProfiles.FILE_SIZE + k * 4));
+
+        IspProfiles.Look boost = new IspProfiles.Look(IspProfiles.FUJI_CLASSIC_NEG, IspProfiles.G_FUJI_CLASSIC_NEG,
+                0, 0, 1, IspProfiles.KNEE_OFF, 0, 32, 0, 0);
+        byte[] dBoost = IspProfiles.lut3dDeltas(boost);
+        for (byte v : dBoost) assertTrue(v >= -64 && v <= 63, "boosted 3D LUT delta out of 7-bit range: " + v);
     }
 
     private static int le(byte[] b, int o) { return (b[o] & 0xFF) | (b[o + 1] & 0xFF) << 8 | (b[o + 2] & 0xFF) << 16 | b[o + 3] << 24; }

@@ -657,6 +657,8 @@ final class IspLut3D {
 
     /** signed 7-bit natural-order (dY, dCb, dCr) table for a gamut, or null when the gamut uses no 3D LUT */
     static byte[] deltas(int gamut) {
+        ExternalLuts.Lut ext = ExternalLuts.forGamut(gamut);
+        if (ext != null) return ext.lut3d;
         int i = gamut - IspProfiles.G_FUJI_PROVIA;
         return i >= 0 && i < BY_FUJI_B64.length ? decodeB64(BY_FUJI_B64[i]) : null;
     }

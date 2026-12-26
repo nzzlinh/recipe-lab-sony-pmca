@@ -19,6 +19,8 @@ public final class FileIndex {
     private static final int MAX_DEPTH = 8;
     /** Recipe Lab's custom recipe folder at the card root (CustomRecipes.DIR); never listed as photos. */
     public static final String RECIPES = "RECIPES";
+    /** Recipe Lab's external 3-stage ISP LUT folder at the card root (ExternalLuts.DIR); never listed as photos. */
+    public static final String LUTS = "LUTS";
     /** The two kinds of photo and the two kinds of clip, as {@code type} says them. A phone's app that does not know a
      *  type passes the file over (Studio before AVCHD did so with {@code mts}), so a new one keeps the protocol. */
     public static final String TYPE_ARW = "arw", TYPE_JPG = "jpg", TYPE_MP4 = "mp4", TYPE_MTS = "mts";
@@ -80,6 +82,11 @@ public final class FileIndex {
         return hasExtension(name, ".yml");
     }
 
+    /** An external 3-stage ISP LUT file: {@code .RLT}, any case. */
+    public static boolean isLut(String name) {
+        return hasExtension(name, ".rlt");
+    }
+
     /** {@code name} ends in {@code ext} (lower case, with the dot), has a name before it, and is not a dot-file. */
     private static boolean hasExtension(String name, String ext) {
         return name.length() > ext.length() && name.toLowerCase(Locale.US).endsWith(ext) && !name.startsWith(".");
@@ -124,7 +131,7 @@ public final class FileIndex {
      */
     static boolean skipDir(String name) {
         String n = name.toUpperCase(Locale.US);
-        return n.equals("AVF_INFO") || n.equals(RECIPES) || name.startsWith(".");
+        return n.equals("AVF_INFO") || n.equals(RECIPES) || n.equals(LUTS) || name.startsWith(".");
     }
 
     /**
@@ -184,15 +191,24 @@ public final class FileIndex {
      * card is left out. No folder is an empty list.
      */
     public static List<Entry> recipes(StorageRoot root) {
+        return listFlat(root, RECIPES, false);
+    }
+
+    /** Every {@code *.RLT} (any case) directly inside the LUTS folder at the card root, by path. */
+    public static List<Entry> luts(StorageRoot root) {
+        return listFlat(root, LUTS, true);
+    }
+
+    private static List<Entry> listFlat(StorageRoot root, String dirName, boolean lut) {
         List<Entry> out = new ArrayList<Entry>();
         String[] top = root.dir().list();
         if (top == null) return out;
         for (int i = 0; i < top.length; i++) {
-            if (!top[i].equalsIgnoreCase(RECIPES)) continue;
+            if (!top[i].equalsIgnoreCase(dirName)) continue;
             String[] names = new File(root.dir(), top[i]).list();
             if (names == null) continue;
             for (int k = 0; k < names.length; k++) {
-                if (!isRecipe(names[k])) continue;
+                if (!(lut ? isLut(names[k]) : isRecipe(names[k]))) continue;
                 String rel = top[i] + "/" + names[k];
                 File f;
                 try {
