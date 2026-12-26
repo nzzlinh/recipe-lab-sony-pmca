@@ -6,19 +6,11 @@ This document tracks the remaining film/camera look upgrades and major features 
 
 ---
 
-## 1. Custom `.cube` 3D LUT Import (High Priority)
+## 1. Custom `.cube` 3D LUT Import — ✅ Implemented
 
-Bring **user-supplied 3D LUTs (`.cube` / HaldCLUT)** straight into the Sony A6000's native Live View, 24MP Still Capture JPEG, and Video pipeline — turning a 2014 APS-C body into a true real-time custom-LUT camera (similar to LUMIX Real Time LUT / Leica Looks).
-
-### Planned Architecture
-- **Offline / Companion Compiler (`tools/cube-to-rlpp.py`):**
-  - Accepts any standard `17³` / `33³` / `65³` sRGB-to-sRGB `.cube` file (with optional exposure/white-point normalization).
-  - Runs the exact 3-stage CXD90014 solver (neutral 96-knot PCHIP gamma extraction → CIEDE2000 Cholesky Levenberg-Marquardt 3×3 Q14 matrix → regularized companded `5×9×9` YCbCr residual 3D LUT).
-  - Outputs a self-contained `RLPP` v2 binary (`2,052` bytes) or a `.YML` custom recipe bundle ready to drop onto the SD card under `RECIPES/LUTS/`.
-- **In-Camera Loader (`CustomRecipes` + `IspProfiles`):**
-  - Discover user `*.RLPP` / LUT-backed custom recipes directly from `/sdcard/RECIPES/LUTS/` (8.3 FAT filenames).
-  - Preview and apply via `rlisp` using the exact same verified RAM-only `RLPP` v2 path (`F_GAMMA | F_MATRIX | F_LUT3D`), with automatic power-cycle persistence through `BootReceiver`.
-  - Report offline fit $\Delta E_{00}$ metadata inside the `.YML` comment header so users know how accurately their `.cube` maps onto the 5×9×9 hardware grid before shooting.
+User-supplied 3D LUTs (`.cube` / HaldCLUT `.png`) now load directly into the Sony A6000's native Live View, 24MP Still Capture JPEG, and Video pipeline via `/LUTS/*.RLT` (`1,528`-byte CRC32-checked `RLLT` v1 containers) and Wi-Fi `LinkServer` endpoints:
+- **CLI Converter &amp; Wi-Fi Pusher (`tools/import-lut.py`):** Supports `.cube` (including `LUT_3D_INPUT_RANGE`) &amp; HaldCLUT `.png`, `still`/`srgb-lin`/`srgb-lin-018`/`rec709` input spaces, dense `15³` Stage-3 fitting with target-aware neutral anchors and `[-64, 63]` box-constrained QP, and direct `--push 192.168.122.1:8080`.
+- **In-Camera Loader &amp; Wi-Fi API (`ExternalLuts.java`, `LinkServer.java`, `MenuView.java`):** Supports built-in overrides + 16 custom slots (`lut-01`..`lut-16`), internal mirror survival across card formats, `BootReceiver` cold-boot restore, `GET /api/luts`, `PUT/DELETE /files/LUTS/*.RLT`, and a scannable `WIFI:T:WPA;...` QR code on the Transfer/Sync screen.
 
 ---
 

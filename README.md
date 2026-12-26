@@ -10,7 +10,7 @@
   <sub>
     Based on <a href="https://github.com/voxivoid/recipe-lab-sony-pmca"><b>Recipe Lab</b></a> by André Domingues ·
     Licensed under <a href="LICENSE"><b>GPL-3.0</b></a> ·
-    Modified 2026-12-22 ·
+    Modified 2026-12-26 ·
     <a href="https://nzzlinh.github.io/recipe-lab-sony-pmca/"><b>Interactive Color Comparison Gallery</b></a> ·
     <a href="docs/BACKLOG.md">Roadmap &amp; Backlog</a>
   </sub>
@@ -48,6 +48,42 @@ Linear Sensor RGB ──▶ [1] 3×3 Q14 Color Matrix ──▶ [2] 96-Knot 1D G
    - Recipes such as **GR Retro** no longer rely on Sony's destructive `Picture Effect` (`Retro Photo`), which forced JPEG-only mode and disabled RAW. They now run entirely inside the hardware ISP with **full 24MP RAW + JPEG** capture.
 5. **ARMv7 Cortex-A9 Soft-Float Safety:**
    - `librlisp.so` is compiled freestanding with GNU `arm-linux-gnueabi-gcc` (`-msoft-float -mfloat-abi=soft`, verified `0` VFP/NEON instructions via `objdump` and `RESULT PONG` under `qemu-arm-static -cpu cortex-a9`), avoiding Cortex-A9 kernel/RTOS FPU traps.
+6. **Saturation-Consistent 3D LUT Scaling:**
+   - `IspProfiles.lut3dDeltas()` scales Stage-3 `dCb`/`dCr` deltas proportionally with `color-saturation` (`1 + sat/32`), zeroing chroma deltas cleanly at `sat = -32` so B&amp;W conversions stay pure neutral without residual neutral-column tint bleed.
+
+---
+
+## Fujifilm-Style Dual-Roll Translucent UI (Sony A6000 Dual-Dial)
+
+This fork introduces a **translucent Fujifilm-inspired dual vertical film-roll HUD** drawn directly over Live View (`PickerView.java` + `FujiRoll.java`), designed around the Sony A6000's 3.0" 16:9 LCD and its **two independent hardware rotary dials**:
+
+<p align="center">
+  <img src="docs/images/fuji-dual-roll-ui.jpg" width="840" alt="Fujifilm-style dual vertical film-roll translucent HUD on Sony A6000 Live View">
+</p>
+
+- **Outer Right Roll (`DIAL` — Top Control Dial `525/526` or `◄ / ►`):** Switches cleanly across **7 major category rolls** covering 100% of built-in recipes and custom LUTs with zero overlap: `FAV` (Favorites), `LUT` (Custom SD-card `.RLT`/`.YML` LUTs), `FUJI` (Fujifilm color sims), `FILM` (Fuji Film, Kodak, Cine, Agfa, Polaroid), `BRND` (Hasselblad, Leica, Ricoh GR, Canon/Nikon, Pana/Olympus), `B&W` (Acros, Tri-X, T-Max, Ilford, Leica/GR Monochrom), and `SONY` (Creative Looks &amp; Picture Profiles).
+- **Inner Right Roll (`WHEEL` — Rear Control Wheel `528/529` or `▲ / ▼`):** Scrolls film-canister badges (`STD`, `V`, `S`, `CC`, `NC`, `NN`, `RA`, `L01..L16`, `HNCS`, `P400`...) with live instant ISP color preview across ~75% unobstructed Live View and a floating callout card (`3D` tag, `★` favorite, summary, `ACTIVE` state).
+- **Direct Shooting &amp; Quick Controls:** `OK` applies immediately · hold `OK` toggles `★ FAV` · `Fn` jumps to the detailed chip editor (`WB / A-B / G-M / Exposure / DRO`) · `TRASH` hides/shows the HUD · `SHUTTER` autofocuses and captures directly · hold `MENU` opens the App Menu · short `MENU` exits.
+- **Instant Switch Back to Classic UI:** Hold `MENU` → **`Picker style`** → toggle between **`Fuji Roll`** and **`Classic`** at any time (persisted across restarts).
+
+---
+
+## Custom `.cube` / HaldCLUT External LUT Loader &amp; Wi-Fi QR Sync
+
+Drop any user-supplied `.cube` (3D LUT) or HaldCLUT `.png` onto your Sony A6000 as a validated `1,528`-byte CRC32-checked **`RLLT` v1** binary (`/LUTS/*.RLT`) — supporting both **built-in overrides** (e.g. overriding `fuji-classic-neg`) and **16 standalone custom slots (`lut-01`..`lut-16`)**:
+
+- **In-Camera Loader (`ExternalLuts.java`):** Loads `/LUTS/*.RLT` (DOS 8.3 filenames), mirrors validated LUTs to internal storage so they survive SD card formatting, reloads automatically on exiting Transfer/Sync, and restores on cold boot via `BootReceiver`.
+- **Wi-Fi Direct LUT API + Scannable Wi-Fi QR Code (`LinkServer.java` + `MenuView.java`):**
+  - Open **App Menu (hold `MENU`) → `Sync recipes`** (or `Transfer to phone`): once `Ready`, the camera displays a **standard scannable Wi-Fi QR code (`WIFI:T:WPA;S:...;P:...;;`)** beside the SSID &amp; password.
+  - Exposes `GET /api/luts`, `PUT /files/LUTS/<NAME>.RLT` (strict magic/version/monotone/row-sum/7-bit/CRC32 validation + atomic `SAVING.TMP` write), and `DELETE /files/LUTS/<NAME>.RLT` on `192.168.122.1:8080`.
+- **Offline CLI Converter &amp; Wi-Fi Uploader (`tools/import-lut.py`):**
+  ```bash
+  # Convert a creative .cube LUT to standalone slot lut-01 (supports still, srgb-lin, srgb-lin-018, rec709)
+  python3 tools/import-lut.py Kodak2383.cube --slot 1 --name "Kodak 2383" -o KODAK238.RLT
+
+  # Or push directly over Wi-Fi while Transfer / Sync is open on the A6000
+  python3 tools/import-lut.py Kodak2383.cube --slot 1 --name "Kodak 2383" --push 192.168.122.1:8080
+  ```
 
 ---
 
@@ -107,7 +143,7 @@ The app changes how the camera's own software runs. Sony's end user license agre
 ## Roadmap &amp; Backlog
 
 See **[docs/BACKLOG.md](docs/BACKLOG.md)** for the detailed backlog, including:
-- **Custom `.cube` 3D LUT Import:** Compile any user-provided `17³`/`33³`/`65³` `.cube` LUT directly into a `2,052`-byte `RLPP` v2 hardware profile (`96-knot Gamma + 3×3 Matrix + 5×9×9 3D LUT`) and load it from the SD card (`RECIPES/LUTS/`).
+- ~~**Custom `.cube` 3D LUT Import**~~ — **Implemented!** (`ExternalLuts.java`, `LinkServer.java` `/api/luts` + `/files/LUTS/*.RLT`, Transfer Wi-Fi QR code, and `tools/import-lut.py`).
 - **Remaining Built-In Color Recipes:** Cine (*Cinestill 50D, Cinestill 800T, Classic Cinema*), Nikon (*Flat, Vivid*), Panasonic/Olympus (*L.ClassicNeo, Pop Art, Pale &amp; Light*), Other Stocks (*Agfa Vista 200, Agfa Ultra 100, Polaroid / Instax* with RAW+JPEG unlocked), and spectral B&amp;W curves.
 - **Multi-Body 3D LUT Porting:** Extending the Still Capture pointer-redirect hook beyond ILCE-6000 FW 3.21 to A5100, A6300, A6500, and A7 II / A7R II.
 
