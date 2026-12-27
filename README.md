@@ -12,12 +12,16 @@
     Based on <a href="https://github.com/voxivoid/recipe-lab-sony-pmca"><b>Recipe Lab</b></a> by André Domingues ·
     Licensed under <a href="LICENSE"><b>GPL-3.0</b></a> ·
     Modified 2026-12-27 ·
+    <a href="https://github.com/nzzlinh/ChromaLUT"><b>ChromaLUT Android Companion</b></a> ·
     <a href="https://nzzlinh.github.io/recipe-lab-sony-pmca/"><b>Interactive Color Comparison Gallery</b></a> ·
     <a href="docs/BACKLOG.md">Roadmap &amp; Backlog</a>
   </sub>
 </p>
 
 <p align="center">
+  <a href="https://github.com/nzzlinh/ChromaLUT/releases">
+    <img src="https://img.shields.io/badge/ChromaLUT_Android_App-Sync_.cube_LUTs_via_Wi--Fi_%26_USB--OTG-2dd4bf?style=for-the-badge&logo=android&logoColor=0e1117" alt="Download ChromaLUT Android Companion App">
+  </a>
   <a href="https://nzzlinh.github.io/recipe-lab-sony-pmca/">
     <img src="https://img.shields.io/badge/Interactive_Before%2FAfter_Gallery-Compare_All_39_ISP_Looks-f0b44c?style=for-the-badge" alt="Interactive Color Comparison Gallery">
   </a>
@@ -31,7 +35,7 @@
     <td align="center"><b>Full 3-Stage Hardware ISP</b><br><sub>Matrix + 96-Knot Gamma + 5×9×9 3D LUT</sub></td>
     <td align="center"><b>0% Tonal Comb-Gaps</b><br><sub>14b → 10b HW SRAM → single 8b JPEG</sub></td>
     <td align="center"><b>~1.0 ΔE₀₀ Offline · 2.14 Real Silicon</b><br><sub>CIEDE2000 verified on ILCE-6000 FW 3.21</sub></td>
-    <td align="center"><b>Custom <code>.cube</code> + Fuji Dual-Roll HUD</b><br><sub>SD / Wi-Fi QR sync · 100% RAM-only</sub></td>
+    <td align="center"><b><a href="https://github.com/nzzlinh/ChromaLUT">ChromaLUT</a> + Fuji Dual-Roll</b><br><sub>Hold C1 QR Wi-Fi sync · Android USB-OTG</sub></td>
   </tr>
 </table>
 
@@ -136,16 +140,34 @@ This fork pairs the 3-stage ISP engine with a **translucent Fujifilm-inspired du
 
 ---
 
-## Custom `.cube` / HaldCLUT External LUT Loader &amp; Wi-Fi QR Sync
+## Wireless `.cube` LUT Sync &amp; Phone Workflow with [ChromaLUT](https://github.com/nzzlinh/ChromaLUT) (Android)
 
-Convert any user-supplied `.cube` (3D LUT) or HaldCLUT `.png` into a validated `1,528`-byte IEEE-CRC32 **`RLLT` v1** binary (`/LUTS/*.RLT`) — supporting both **built-in overrides** (e.g. overriding `fuji-classic-neg`) and **16 standalone custom slots (`lut-01`..`lut-16`)**:
+You do **not** need a PC, Python scripts, or card readers to load custom `.cube` or HaldCLUT looks onto your Sony α6000. **[ChromaLUT](https://github.com/nzzlinh/ChromaLUT)** is the dedicated Android companion app (Android 10+, no account, no ads, no tracking) built specifically for this fork:
 
-- **In-Camera Loader (`ExternalLuts.java`):** Loads `/LUTS/*.RLT` (DOS 8.3 filenames), mirrors validated LUTs to internal storage so they survive SD card formatting, reloads automatically on exiting Transfer/Sync, and restores on cold boot via `BootReceiver`.
-- **Wi-Fi Direct LUT API + Scannable Wi-Fi QR Code (`LinkServer.java` + `MenuView.java`):**
-  - **1-Button Shortcut:** Hold **`C1`** (`0.6s`, or dedicated `C2` on A7/A6300 bodies) directly from Live View / Fuji Dual-Roll to launch **Wi-Fi Sync QR** immediately — press `MENU` to stop, auto-reload new LUTs, and jump straight back to Live View. (Also accessible via **App Menu (hold `MENU`) → `Sync recipes`** or `Transfer to phone`.)
-  - Once `Ready`, the camera displays a **scannable Wi-Fi QR code (`WIFI:T:WPA;S:...;P:...;;`)** beside the SSID &amp; password.
-  - Exposes `GET /api/luts`, `PUT /files/LUTS/<NAME>.RLT` (strict magic/version/monotone/row-sum/7-bit/CRC32 validation + atomic `SAVING.TMP` write), and `DELETE /files/LUTS/<NAME>.RLT` on `192.168.122.1:8080`.
-- **Offline CLI Converter &amp; Wi-Fi Uploader (`tools/import-lut.py`):**
+<p align="center">
+  <img src="docs/images/guide-hold-c1-wifi-sync.png" width="840" alt="Hold C1 on Sony α6000 for 0.6s to open Wi-Fi Sync QR code for ChromaLUT">
+</p>
+
+### 3-Step Workflow (Camera ↔ Android Phone)
+1. **Install straight from Android (USB-OTG):** Download the latest signed APK from **[ChromaLUT Releases](https://github.com/nzzlinh/ChromaLUT/releases)**, plug your Sony α6000 into your phone via a USB-OTG cable, and tap **Check FW &amp; install Recipe Lab** — ChromaLUT verifies `ILCE-6000 FW 3.21` and SHA-256 checksums before installing.
+2. **Hold `C1` (`0.6s`) on the α6000:** Directly from Live View or the Fuji Dual-Roll HUD, holding **`C1`** (`K_C1 = 622`, or dedicated `C2 = 623` on A7/A6300 bodies) launches **Wi-Fi Sync** with a scannable QR code (`WIFI:T:WPA;...`). *(Also available via **App Menu (hold `MENU`) → `Sync recipes`**.)*
+3. **Scan QR &amp; Sync `.cube` / HaldCLUTs Over Wi-Fi:**
+   - Import `.cube` 3D LUTs or HaldCLUT `.png` images into your offline phone library.
+   - Preview each look through the **3-stage α6000 ISP simulator** with tone curve and estimated CIEDE2000 error — and optionally **self-calibrate** the preview to your own camera from a single RAW+JPEG pair.
+   - Push looks wirelessly into any of the **16 custom LUT slots (`lut-01`..`lut-16`)** or override built-in profiles. Press **`MENU`** on the α6000 to close Wi-Fi, auto-reload the new `.RLT` tables, and shoot immediately.
+
+<p align="center">
+  <a href="https://github.com/nzzlinh/ChromaLUT/releases">
+    <img src="https://img.shields.io/badge/Download_ChromaLUT_APK-GitHub_Releases_(Android_10%2B)-2dd4bf?style=for-the-badge&logo=github&logoColor=0e1117" alt="Download ChromaLUT APK">
+  </a>
+</p>
+
+### Under the Hood: External LUT Engine &amp; CLI (`ExternalLuts.java`, `LinkServer.java`, `tools/import-lut.py`)
+Every custom LUT is stored as a validated `1,528`-byte IEEE-CRC32 **`RLLT` v1** binary (`/LUTS/*.RLT`) — supporting both **16 standalone custom slots (`lut-01`..`lut-16`)** and **built-in profile overrides** (e.g. `fuji-classic-neg`):
+
+- **In-Camera Loader (`ExternalLuts.java`):** Loads `/LUTS/*.RLT` (DOS 8.3 filenames), mirrors validated LUTs to internal storage so they survive SD card formatting, reloads automatically when exiting Wi-Fi Sync, and restores on cold boot via `BootReceiver`.
+- **Wi-Fi Direct LUT API (`LinkServer.java`):** Exposes `GET /api/luts`, `PUT /files/LUTS/<NAME>.RLT` (strict magic/version/monotone/row-sum/7-bit/CRC32 validation + atomic `SAVING.TMP` write), and `DELETE /files/LUTS/<NAME>.RLT` on `192.168.122.1:8080`.
+- **Desktop CLI Alternative (`tools/import-lut.py`):** Prefer a computer? Convert and push `.cube` / HaldCLUT files from the command line:
   ```bash
   # Convert a creative .cube LUT to standalone slot lut-01 (supports still, srgb-lin, srgb-lin-018, rec709)
   python3 tools/import-lut.py Kodak2383.cube --slot 1 --name "Kodak 2383" -o KODAK238.RLT
@@ -207,7 +229,14 @@ See **[docs/BACKLOG.md](docs/BACKLOG.md)** for the detailed backlog, including:
 ## Installing &amp; Building
 
 ### Install onto Your Sony Camera
-1. Follow upstream's 10-minute USB install guide using [PMCA-RE RELOADED](https://github.com/masterflai/pmca-re-reloaded) or [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE):
+
+#### Option A — From Android Phone via [ChromaLUT](https://github.com/nzzlinh/ChromaLUT/releases) (No PC Needed)
+1. Install the latest APK from **[ChromaLUT Releases](https://github.com/nzzlinh/ChromaLUT/releases)** (Android 10+).
+2. Connect your Sony α6000 (`Setup → USB Connection → Auto` or `MTP`) to your phone with a USB-OTG cable and tap **Check FW &amp; install Recipe Lab** (verifies `ILCE-6000 FW 3.21` automatically before installing).
+3. Unplug, power cycle, launch `MENU → Application → Application List → Recipe Lab`, and hold **`C1`** anytime to sync `.cube` LUTs wirelessly from ChromaLUT.
+
+#### Option B — From Desktop via USB (`pmca-console.py`)
+1. Download `RecipeLab.apk` from [Releases](https://github.com/nzzlinh/recipe-lab-sony-pmca/releases) and install using [PMCA-RE RELOADED](https://github.com/masterflai/pmca-re-reloaded) or [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE):
    ```bash
    python3 pmca-console.py install -f RecipeLab.apk
    ```
@@ -216,7 +245,7 @@ See **[docs/BACKLOG.md](docs/BACKLOG.md)** for the detailed backlog, including:
 
 ### Run Unit Tests &amp; Build From Source
 ```bash
-# Run full camera-free unit test suite (729 tests, run on JDK 17)
+# Run full camera-free unit test suite (730 tests, run on JDK 17)
 ./tools/test.sh
 
 # Build v1-signed APK for Android 2.3.7 (SDK 10)
