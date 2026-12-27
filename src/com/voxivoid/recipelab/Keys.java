@@ -17,7 +17,7 @@ final class Keys {
 
     // ------------------------------------------------------------ scan codes (com.sony.scalar.sysutil.ScalarInput)
     static final int K_UP = 103, K_DOWN = 108, K_LEFT = 105, K_RIGHT = 106, K_ENTER = 232, K_MENU = 514, K_SK1 = 229,
-            K_DELETE = 595, K_SK2 = 513, K_PLAY = 207, K_DISP = 608, K_FN = 520, K_AEL = 532, K_C1 = 622, K_S1 = 516, K_S2 = 518,
+            K_DELETE = 595, K_SK2 = 513, K_PLAY = 207, K_DISP = 608, K_FN = 520, K_AEL = 532, K_C1 = 622, K_C2 = 623, K_S1 = 516, K_S2 = 518,
             K_WHEEL_CW = 522, K_WHEEL_CCW = 523, K_DIAL_CW = 525, K_DIAL_CCW = 526, K_MOVIE = 515, K_ZOOM_T = 610, K_ZOOM_W = 611;
     /** the other rotary codes in ScalarInput: DIAL_2, and DIAL_3, whose clockwise code is the higher one */
     static final int K_DIAL2_CW = 528, K_DIAL2_CCW = 529, K_DIAL3_CW = 635, K_DIAL3_CCW = 634;
@@ -38,7 +38,7 @@ final class Keys {
             case K_ZOOM_T: return "ZOOM_T"; case K_ZOOM_W: return "ZOOM_W"; case 533: return "AFMF";
             case K_WHEEL_STATUS: return "WHEEL"; case K_DIAL_STATUS: return "DIAL";
             case K_AEL_LEVER: return "AEL_LEVER"; case K_AEL_AFMF: return "AEL_AFMF"; case 588: return "CUSTOM";
-            case 623: return "C2"; case 659: return "C3"; case 572: return "MODE_DIAL"; case 519: return "FINDER";
+            case K_C2: return "C2"; case 659: return "C3"; case 572: return "MODE_DIAL"; case 519: return "FINDER";
             case 530: return "LENS"; case 591: return "UP_RIGHT"; case 592: return "DOWN_RIGHT"; case 593: return "UP_LEFT"; case 594: return "DOWN_LEFT";
             default: return "";
         }
@@ -50,7 +50,7 @@ final class Keys {
      */
     static boolean oneShot(int scan) {
         switch (scan) {
-            case K_ENTER: case K_MENU: case K_SK1: case K_DELETE: case K_SK2: case K_FN: return true;
+            case K_ENTER: case K_MENU: case K_SK1: case K_DELETE: case K_SK2: case K_FN: case K_C1: case K_C2: return true;
             default: return false;
         }
     }
@@ -104,6 +104,8 @@ final class Keys {
     /** trash on bodies that have one, or the second soft key that stands for it on the NEX bodies and possibly the A5000 */
     static boolean isTrash(int scan) { return scan == K_DELETE || scan == K_SK2; }
     static boolean isMenu(int scan) { return scan == K_MENU || scan == K_SK1; }
+    /** dedicated custom key(s) whose hold opens Wi-Fi Sync directly (never K_DELETE/595, which shares C2/Trash on A6000) */
+    static boolean isSyncShortcut(int scan) { return scan == K_C1 || scan == K_C2; }
 
     // ------------------------------------------------------------ press / hold
     /** how long a key is held before its hold action fires instead of its press */

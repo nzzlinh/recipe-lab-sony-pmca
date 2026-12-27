@@ -151,6 +151,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     private static final int PAGE_ROWS = 0, PAGE_ABOUT = 1, PAGE_TRANSFER = 2;
     private TransferMode transfer;                              // Transfer to phone, while its page is open (null otherwise)
     private boolean transferSync;                               // the page was opened as Sync recipes: same link, its own words
+    private boolean transferDirect;                             // opened directly via C1/C2 hold: MENU closes straight back to live view
     private Keys.Caps caps = Keys.Caps.UNKNOWN;                 // the shortcut keys this body reports (KeyProbe)
     private HintBar hints;
     private SponsorLine sponsor;
@@ -159,11 +160,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     private final View[] chip = new View[N], chipSep = new View[N];   // chipSep: the line before a chip that starts a group
     private final Handler handler = new Handler();
     private final Runnable hideToast = new Runnable() { public void run() { toast.setVisibility(View.GONE); } };
-    // press / hold of the three keys that have both: centre (pick / favorite), MENU (exit / app menu), trash (hide / factory)
-    private final Keys.Hold enter = new Keys.Hold(), menuKeyHold = new Keys.Hold(), trash = new Keys.Hold();
+    // press / hold of the keys that have hold gestures: centre (pick / favorite), MENU (exit / app menu), trash (hide / factory), C1/C2 (hold -> Wi-Fi Sync)
+    private final Keys.Hold enter = new Keys.Hold(), menuKeyHold = new Keys.Hold(), trash = new Keys.Hold(), syncKeyHold = new Keys.Hold();
     private final Runnable enterHold = new Runnable() { public void run() { if (enter.fire() == Keys.Hold.HOLD) toggleFavorite(); } };
     private final Runnable menuHold = new Runnable() { public void run() { menuHoldFired(); } };
     private final Runnable trashHold = new Runnable() { public void run() { trashHoldFired(); } };
+    private final Runnable syncHold = new Runnable() { public void run() { syncHoldFired(); } };
     private int trashScan = K_DELETE;                           // which of trash / SK2 the held press came from
     // the key logger (developer menu): every key event on screen and into keys.txt, until MENU is held
     private boolean logging = false;
@@ -583,8 +585,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         stopLogger();
         handler.removeCallbacks(restartPreview); handler.removeCallbacks(previewSoon); previewPending = false;
         handler.removeCallbacks(hideToast); toast.setVisibility(View.GONE);   // gone with its timer, or it stays on coming back
-        handler.removeCallbacks(enterHold); handler.removeCallbacks(menuHold); handler.removeCallbacks(trashHold);
-        enter.reset(); menuKeyHold.reset(); trash.reset();
+        handler.removeCallbacks(enterHold); handler.removeCallbacks(menuHold); handler.removeCallbacks(trashHold); handler.removeCallbacks(syncHold);
+        enter.reset(); menuKeyHold.reset(); trash.reset(); syncKeyHold.reset();
         holder.removeCallback(this);
         // leave the live parameters equal to what is STORED (not to the launch snapshot): the camera writes some live
         // values (exposure bias, WB fine-tune) straight back into the settings store, which would undo a fresh store
@@ -967,8 +969,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 case DevTools.APP_BROWSE: closeMenu(); browse(); break;
                 case DevTools.APP_NEW: closeMenu(); openName(NAME_NEW); break;   // the camera's current settings, kept as a recipe
                 case DevTools.APP_READ_QR: closeMenu(); openScan(); break;
-                case DevTools.APP_TRANSFER: openTransfer(false); break;
-                case DevTools.APP_SYNC: openTransfer(true); break;
+                case DevTools.APP_TRANSFER: transferDirect = false; openTransfer(false); break;
+                case DevTools.APP_SYNC: transferDirect = false; openTransfer(true); break;
                 case DevTools.APP_UI_STYLE: case DevTools.APP_PANEL: case DevTools.APP_LANG: stepMenuValue(+1); break;
                 case DevTools.APP_RESET: closeMenu(); askReset(); break;
                 case DevTools.APP_REPORT: closeMenu(); saveReport(); break;
@@ -1267,13 +1269,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         return m != null && !m.isEmpty() ? m : Build.MODEL;
     }
 
-    /** keys on the Transfer to phone page: MENU stops and goes back; nothing else does anything there */
+    /** keys on the Transfer to phone page: MENU stops and goes back (or closes straight to live view if opened by C1/C2 hold) */
     private boolean transferKey(int sc, int repeat) {
         if (repeat > 0 || (sc != K_MENU && sc != K_SK1)) return true;
         swallowMenuUp = true; stopTransfer(); menuPage = PAGE_ROWS;
         reloadLuts();                                            // the phone may have pushed new .RLT LUTs
         reloadCustoms();                                         // the phone may have sent recipes
-        renderMenu();
+        if (transferDirect) { transferDirect = false; closeMenu(); render(); }
+        else renderMenu();
         return true;
     }
 
@@ -2420,6 +2423,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         askReset();
     }
 
+    /** C1 (or dedicated C2 on A7/A6300) held past HOLD_MS: launch Wi-Fi Sync QR directly for ChromaLUT */
+    private void syncHoldFired() {
+        if (syncKeyHold.fire() != Keys.Hold.HOLD) return;
+        if (logging || running || promptOpen || menuOpen || nameOpen || qrOpen) { syncKeyHold.reset(); return; }
+        menuOpen = true; menuLevel = DevTools.LEVEL_APP; transferDirect = true;
+        openTransfer(true);
+    }
+
     /** trash pressed and released before the hold: hide/show Fuji roll, close classic browser, or cycle panels */
     private void trashPress() {
         if (running || promptOpen || menuOpen || nameOpen) return;
@@ -2519,6 +2530,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         if (e.getRepeatCount() > 0 && oneShot(sc)) return true;  // held Fn / trash / MENU / centre act once
         if (isMenu(sc) && menuKeyHold.isDown()) return true;     // still the press that opened the menu: not a second press
         if (isTrash(sc) && trash.isDown()) return true;          // still the press that hid the panel
+        if (isSyncShortcut(sc) && syncKeyHold.isDown()) return true;
         if (running) return runKey(sc);
         if (promptOpen) return promptKey(sc);
         if (nameOpen) return nameKey(sc);
@@ -2526,7 +2538,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         if (menuOpen && menuPage == PAGE_TRANSFER && transfer != null) return transferKey(sc, e.getRepeatCount());
         if (menuOpen) return menuKey(sc);
         if (sc == K_ENTER) { enterDown(e.getRepeatCount()); return true; }
-        if (sc == K_AEL || sc == K_C1 || sc == K_DISP) return true;   // not bound on any screen (issue #18)
+        if (isSyncShortcut(sc)) {
+            if (syncKeyHold.down(e.getRepeatCount()) == Keys.Hold.ARM) handler.postDelayed(syncHold, HOLD_MS);
+            return true;
+        }
+        if (sc == K_AEL || sc == K_DISP) return true;            // not bound on any screen (issue #18)
         if (overlay == OV_BROWSER && sc != K_PLAY) return browserKey(sc);
         int step = turn(sc);
         if (step != 0) {                                         // any wheel or dial: along the line the highlight is on
@@ -2565,6 +2581,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         // the hold bookkeeping runs on every release, whatever is on screen, or a lost release would block the next press
         if (isTrash(sc)) { handler.removeCallbacks(trashHold); if (trash.up() == Keys.Hold.SHORT) trashPress(); }
         if (isMenu(sc)) { handler.removeCallbacks(menuHold); menuKeyHold.up(); }
+        if (isSyncShortcut(sc)) { handler.removeCallbacks(syncHold); syncKeyHold.up(); }
         if (sc == K_ENTER && (promptOpen || nameOpen || running)) { handler.removeCallbacks(enterHold); enter.reset(); }
         if (promptOpen || nameOpen) { if (isMenu(sc)) swallowMenuUp = false; return true; }
         if (qrOpen) {                                            // the shutter and focus releases; nothing else leaves the screen
@@ -2587,7 +2604,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             case K_S1: try { camera.cancelAutoFocus(); } catch (Throwable t) {} return true;
             case K_S2: cancelCapture(); return true;
             case K_UP: case K_DOWN: case K_LEFT: case K_RIGHT: case K_PLAY: case K_DISP:
-            case K_DELETE: case K_SK2: case K_C1: case K_AEL: return true;
+            case K_DELETE: case K_SK2: case K_C1: case K_C2: case K_AEL: return true;
         }
         return super.onKeyUp(keyCode, e);
     }

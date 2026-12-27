@@ -142,7 +142,8 @@ Convert any user-supplied `.cube` (3D LUT) or HaldCLUT `.png` into a validated `
 
 - **In-Camera Loader (`ExternalLuts.java`):** Loads `/LUTS/*.RLT` (DOS 8.3 filenames), mirrors validated LUTs to internal storage so they survive SD card formatting, reloads automatically on exiting Transfer/Sync, and restores on cold boot via `BootReceiver`.
 - **Wi-Fi Direct LUT API + Scannable Wi-Fi QR Code (`LinkServer.java` + `MenuView.java`):**
-  - Open **App Menu (hold `MENU`) → `Sync recipes`** (or `Transfer to phone`): once `Ready`, the camera displays a **scannable Wi-Fi QR code (`WIFI:T:WPA;S:...;P:...;;`)** beside the SSID &amp; password.
+  - **1-Button Shortcut:** Hold **`C1`** (`0.6s`, or dedicated `C2` on A7/A6300 bodies) directly from Live View / Fuji Dual-Roll to launch **Wi-Fi Sync QR** immediately — press `MENU` to stop, auto-reload new LUTs, and jump straight back to Live View. (Also accessible via **App Menu (hold `MENU`) → `Sync recipes`** or `Transfer to phone`.)
+  - Once `Ready`, the camera displays a **scannable Wi-Fi QR code (`WIFI:T:WPA;S:...;P:...;;`)** beside the SSID &amp; password.
   - Exposes `GET /api/luts`, `PUT /files/LUTS/<NAME>.RLT` (strict magic/version/monotone/row-sum/7-bit/CRC32 validation + atomic `SAVING.TMP` write), and `DELETE /files/LUTS/<NAME>.RLT` on `192.168.122.1:8080`.
 - **Offline CLI Converter &amp; Wi-Fi Uploader (`tools/import-lut.py`):**
   ```bash

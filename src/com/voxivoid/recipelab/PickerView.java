@@ -259,7 +259,7 @@ public class PickerView extends View {
         c.drawRect(0, footTop, w, h, fill);
         c.drawLine(0, footTop, w, footTop, rule);
         small.setTextSize(8.5f * d); small.setColor(0xCCFFFFFF);
-        String hintLine = "WHEEL: LUT   ·   DIAL: Group   ·   OK: Apply   ·   Fn: Chips   ·   TRASH: Hide   ·   MENU: Exit";
+        String hintLine = "WHEEL: LUT  ·  DIAL: Group  ·  OK: Apply  ·  Fn: Chips  ·  C1(hold): Wi-Fi  ·  MENU: Exit";
         c.drawText(ellipsize(hintLine, small, w - 2 * pad), pad, footTop + 13 * d, small);
         // Restore paint defaults for classic mode
         item.setTextSize(13 * d); small.setTextSize(10 * d);

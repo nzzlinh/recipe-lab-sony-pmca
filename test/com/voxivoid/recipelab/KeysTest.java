@@ -208,8 +208,15 @@ class KeysTest {
 
     // ---- scan codes
     @Test void theGesturesKeysAreOneShotAndTheWalkingKeysAreNot() {
-        for (int k : new int[] { Keys.K_ENTER, Keys.K_MENU, Keys.K_SK1, Keys.K_DELETE, Keys.K_SK2, Keys.K_FN }) assertTrue(Keys.oneShot(k), "" + k);
+        for (int k : new int[] { Keys.K_ENTER, Keys.K_MENU, Keys.K_SK1, Keys.K_DELETE, Keys.K_SK2, Keys.K_FN, Keys.K_C1, Keys.K_C2 }) assertTrue(Keys.oneShot(k), "" + k);
         for (int k : new int[] { Keys.K_UP, Keys.K_DOWN, Keys.K_LEFT, Keys.K_RIGHT, Keys.K_WHEEL_CW, Keys.K_DIAL_CCW }) assertFalse(Keys.oneShot(k), "" + k);
+    }
+
+    @Test void syncShortcutUsesDedicatedCustomKeysWithoutConflictingWithTrash() {
+        assertTrue(Keys.isSyncShortcut(Keys.K_C1));
+        assertTrue(Keys.isSyncShortcut(Keys.K_C2));
+        assertFalse(Keys.isSyncShortcut(Keys.K_DELETE), "A6000 C2 shares Trash (595), which stays bound to hide/reset");
+        assertFalse(Keys.isSyncShortcut(Keys.K_MENU));
     }
 
     @Test void everyWheelAndDialIsATurn() {
