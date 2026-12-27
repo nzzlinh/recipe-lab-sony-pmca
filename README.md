@@ -21,6 +21,9 @@
   <a href="https://nzzlinh.github.io/recipe-lab-sony-pmca/">
     <img src="https://img.shields.io/badge/Interactive_Before%2FAfter_Gallery-Compare_All_39_ISP_Looks-f0b44c?style=for-the-badge" alt="Interactive Color Comparison Gallery">
   </a>
+  <a href="https://ko-fi.com/linhnguyenduy">
+    <img src="https://img.shields.io/badge/Support_Fork_on_Ko--fi-Buy_Me_a_Coffee-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support this fork on Ko-fi">
+  </a>
 </p>
 
 <table align="center">
@@ -224,6 +227,15 @@ To re-fit or inspect the color-science tables:
 - [tools/fit-fuji-isp.py](tools/fit-fuji-isp.py) — 11 Fujifilm Film Simulations
 - [tools/fit-extended-isp.py](tools/fit-extended-isp.py) — Fuji Film (5), Hasselblad HNCS (1), Leica Q3 (3), Ricoh GR (5)
 - [tools/fit-kodak-canon-isp.py](tools/fit-kodak-canon-isp.py) — Kodak (11), Canon Picture Styles (3)
+
+---
+
+## Support This Research
+
+If the **3-Stage Hardware 3D LUT pipeline**, **39 color-science-fitted film looks**, **custom `.cube` / Wi-Fi QR loader**, or **Fujifilm-style Dual-Roll HUD** brought new life to your Sony α6000, you can support ongoing hardware research and multi-body porting here:
+
+- **Support this fork (3D LUT research &amp; new features):** [![Ko-fi](https://img.shields.io/badge/Ko--fi-linhnguyenduy-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/linhnguyenduy) — [ko-fi.com/linhnguyenduy](https://ko-fi.com/linhnguyenduy)
+- **Support upstream Recipe Lab (original foundation):** Built on [Recipe Lab](https://github.com/voxivoid/recipe-lab-sony-pmca) by André Domingues — please also consider supporting the original creator at [ko-fi.com/voxivoid](https://ko-fi.com/voxivoid).
 
 ---
 
