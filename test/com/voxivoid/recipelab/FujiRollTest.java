@@ -64,6 +64,25 @@ class FujiRollTest {
         assertEquals(0, Keys.dialTurn(Keys.K_WHEEL_CCW));
     }
 
+    @Test void singleRotaryBodiesRouteSoleWheelToInnerFilmRoll() {
+        assertTrue(Keys.singleRotaryModel("ILCE-5000"));
+        assertTrue(Keys.singleRotaryModel("ILCE-5100"));
+        assertTrue(Keys.singleRotaryModel("DSC-HX60V"));
+        assertFalse(Keys.singleRotaryModel("ILCE-6000"));
+        assertFalse(Keys.singleRotaryModel("ILCE-6300"));
+        assertFalse(Keys.singleRotaryModel("DSC-RX100M3"));
+
+        // A5000 / A5100 sole rear wheel emits DIAL_1 (525/526): must scroll films, not categories
+        assertEquals(+1, Keys.fujiWheelTurn(Keys.K_DIAL_CW, true));
+        assertEquals(-1, Keys.fujiWheelTurn(Keys.K_DIAL_CCW, true));
+        assertEquals(0, Keys.fujiDialTurn(Keys.K_DIAL_CW, true));
+
+        // Dual-dial bodies (A6000 / A6300 / A7 / RX100) keep separate inner wheel vs outer dial
+        assertEquals(0, Keys.fujiWheelTurn(Keys.K_DIAL_CW, false));
+        assertEquals(+1, Keys.fujiDialTurn(Keys.K_DIAL_CW, false));
+        assertEquals(+1, Keys.fujiWheelTurn(Keys.K_DIAL2_CW, false));
+    }
+
     @Test void categoryAndItemNavigationWrapCleanly() {
         Library lib = new Library();
         List<Integer> favs = new ArrayList<Integer>(Arrays.asList(0, 10));

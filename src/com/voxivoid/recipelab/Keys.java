@@ -86,6 +86,27 @@ final class Keys {
         }
     }
 
+    /**
+     * Bodies with only ONE physical rotary wheel (no top/front dial and no lens control ring). On the A5000, A5100 and
+     * HX/WX compacts that sole rear wheel arrives as DIAL_1 (525/526), so Fuji Dual-Roll mode maps any rotary to the
+     * inner film roll and leaves category switching to Left/Right.
+     */
+    static boolean singleRotaryModel(String model) {
+        if (model == null) return false;
+        String m = model.trim();
+        return m.equals("ILCE-5000") || m.equals("ILCE-5100")
+                || m.startsWith("DSC-HX60") || m.startsWith("DSC-HX80")
+                || m.startsWith("DSC-HX90") || m.startsWith("DSC-WX500");
+    }
+
+    static int fujiWheelTurn(int scan, boolean singleRotary) {
+        return singleRotary ? turn(scan) : wheelTurn(scan);
+    }
+
+    static int fujiDialTurn(int scan, boolean singleRotary) {
+        return singleRotary ? 0 : dialTurn(scan);
+    }
+
     /** how far behind a turn may arrive and still move anything: past it, the wheel stopped (or reversed) long ago */
     static final long STALE_MS = 250;
     /** an age past this is a clock that is not the uptime one, never a backlog: such a turn is taken */
@@ -155,9 +176,11 @@ final class Keys {
     // ------------------------------------------------------------ what the body has
     /** the shortcut key the legend may name, as the probe reports it: TRUE present, FALSE absent, null unknown */
     static final class Caps {
-        static final Caps UNKNOWN = new Caps(null);
+        static final Caps UNKNOWN = new Caps(null, false);
         final Boolean fn;
-        Caps(Boolean fn) { this.fn = fn; }
+        final boolean singleRotary;
+        Caps(Boolean fn) { this(fn, false); }
+        Caps(Boolean fn, boolean singleRotary) { this.fn = fn; this.singleRotary = singleRotary; }
         boolean hasFn() { return Boolean.TRUE.equals(fn); }
     }
 

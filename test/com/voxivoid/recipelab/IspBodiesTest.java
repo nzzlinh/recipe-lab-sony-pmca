@@ -102,4 +102,43 @@ class IspBodiesTest {
         for (int i = 0; i < helper.size(); i++)
             assertArrayEquals(helper.get(i), IspBodies.ROWS[i], "row " + i + " of bodies.h and IspBodies.ROWS differ");
     }
+
+    @Test void everyLut3dBodyMatchesAKnownBodyAndRespectsSinglePageBounds() throws IOException {
+        String h = new String(Files.readAllBytes(Paths.get("jni/rlisp/lut3d_bodies.h")), "UTF-8");
+        Matcher m = Pattern.compile(
+                "\\{ \"([^\"]+)\", \"([^\"]+)\", \\{ 0x([0-9a-fA-F]+)UL, 0x([0-9a-fA-F]+)UL \\},.*?"
+                + "0x([0-9a-fA-F]+)UL, 0x([0-9a-fA-F]+)UL,.*?"
+                + "0x([0-9a-fA-F]+)UL, 0x([0-9a-fA-F]+)UL \\},",
+                Pattern.DOTALL).matcher(h);
+        int count = 0;
+        boolean sawA6000 = false, sawA6300 = false;
+        while (m.find()) {
+            count++;
+            String model = m.group(1), fw = m.group(2);
+            long capOff = Long.parseLong(m.group(5), 16);
+            long bufOff = Long.parseLong(m.group(6), 16);
+            long ctrlPa = Long.parseLong(m.group(7), 16);
+            long bankPa = Long.parseLong(m.group(8), 16);
+            assertEquals(IspBodies.SUPPORTED, IspBodies.status(model, fw), model + " " + fw + " must be in IspBodies.ROWS");
+            assertEquals(0, capOff & 3, model + " cap_off must be 4-byte aligned");
+            assertTrue((capOff & 0xFFF) + 32 <= 0x1000, model + " cap_off must fit in one 4K page");
+            assertEquals(0, bufOff & 0xFFF, model + " buf_off must be 4K-page aligned");
+            assertTrue((bufOff & 0xFFF) + 405 * 4 <= 0x1000, model + " buf_off must fit 405 words in one 4K page");
+            assertEquals(0xF3215D00L, ctrlPa, model + " ctrl_pa");
+            assertEquals(0xF3217000L, bankPa, model + " bank_pa");
+            if (model.equals("ILCE-6000") && fw.equals("3.21")) {
+                sawA6000 = true;
+                assertEquals(0x2dc2f8L, capOff);
+                assertEquals(0x6e4000L, bufOff);
+            }
+            if (model.equals("ILCE-6300") && fw.equals("2.01")) sawA6300 = true;
+        }
+        assertEquals(16, count, "expected all 16 CXD90014 3D LUT rows (covering every model in IspBodies.ROWS)");
+        assertTrue(sawA6000, "ILCE-6000 3.21 entry missing");
+        assertTrue(sawA6300, "ILCE-6300 2.01 entry missing");
+        for (Object[] r : IspBodies.ROWS) {
+            String rm = (String) r[0], rf = (String) r[1];
+            assertTrue(h.contains("\"" + rm + "\", \"" + rf + "\""), "lut3d_bodies.h missing " + rm + " " + rf);
+        }
+    }
 }

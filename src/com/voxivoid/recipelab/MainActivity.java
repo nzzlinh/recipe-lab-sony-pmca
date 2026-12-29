@@ -2445,9 +2445,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
 
     private boolean browserKey(int sc) {
         if (fujiRollActive()) {
-            int wDir = wheelTurn(sc);
+            boolean singleWheel = caps != null && caps.singleRotary;
+            int wDir = Keys.fujiWheelTurn(sc, singleWheel);
             if (wDir != 0) { nextFujiItem(wDir); return true; }
-            int dDir = dialTurn(sc);
+            int dDir = Keys.fujiDialTurn(sc, singleWheel);
             if (dDir != 0) { nextFujiCat(dDir); return true; }
             switch (sc) {
                 case K_UP: nextFujiItem(-1); return true;

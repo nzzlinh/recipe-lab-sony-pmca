@@ -103,9 +103,10 @@ public class PickerView extends View {
         c.drawRoundRect(r, 3 * d, 3 * d, fill);
         c.drawText(ellipsize(hdr, head, hdrW - 12 * d), pad + 7 * d, 15.5f * d, head);
 
-        // Tiny dark header pills right above the two vertical rolls ("WHEEL" / "DIAL")
+        // Tiny dark header pills right above the two vertical rolls ("WHEEL" + "DIAL" or "< / >" on single-wheel bodies)
+        boolean singleWheel = caps != null && caps.singleRotary;
         drawRoleTag(c, "WHEEL", blueLeft, blueRight, 5 * d, 19 * d, SKY);
-        drawRoleTag(c, "DIAL", redLeft, redRight, 5 * d, 19 * d, ACCENT);
+        drawRoleTag(c, singleWheel ? "< / >" : "DIAL", redLeft, redRight, 5 * d, 19 * d, ACCENT);
 
         // Roll tracks (translucent dark smoked glass so live view shines through)
         fill.setColor(0xC00C0E12);
@@ -259,7 +260,9 @@ public class PickerView extends View {
         c.drawRect(0, footTop, w, h, fill);
         c.drawLine(0, footTop, w, footTop, rule);
         small.setTextSize(8.5f * d); small.setColor(0xCCFFFFFF);
-        String hintLine = "WHEEL: LUT  ·  DIAL: Group  ·  OK: Apply  ·  Fn: Chips  ·  C1(hold): Wi-Fi  ·  MENU: Exit";
+        String hintLine = singleWheel
+                ? "WHEEL: LUT  ·  L/R: Group  ·  OK: Apply  ·  Fn: Chips  ·  MENU(hold): Sync/Menu  ·  MENU: Exit"
+                : "WHEEL: LUT  ·  DIAL: Group  ·  OK: Apply  ·  Fn: Chips  ·  C1(hold): Wi-Fi  ·  MENU: Exit";
         c.drawText(ellipsize(hintLine, small, w - 2 * pad), pad, footTop + 13 * d, small);
         // Restore paint defaults for classic mode
         item.setTextSize(13 * d); small.setTextSize(10 * d);
