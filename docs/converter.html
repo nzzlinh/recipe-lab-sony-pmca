@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online .cube to .RLT Converter — Recipe Lab (Mac, iPhone, Windows, Android)</title>
+<style>
+  :root {
+    --bg: #0e1014;
+    --panel: #161920;
+    --panel-2: #1d212b;
+    --border: #2a303e;
+    --text: #e8ecf3;
+    --muted: #939db0;
+    --accent: #f0b44c;
+    --accent-2: #58b8ff;
+    --teal: #2dd4bf;
+    --ok: #5cd68d;
+    --err: #ff6b6b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    line-height: 1.5;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 18px 64px; }
+
+  .topnav {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 14px; margin-bottom: 22px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .topnav .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-btn {
+    padding: 7px 13px; border-radius: 7px; font-size: 13px; font-weight: 600;
+    color: var(--text); background: var(--panel-2); border: 1px solid var(--border);
+    text-decoration: none !important;
+  }
+  .nav-btn:hover { border-color: var(--accent-2); }
+  .nav-btn.active {
+    background: rgba(45, 212, 191, 0.14); border-color: var(--teal); color: #fff;
+  }
+
+  header { border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--teal); font-weight: 700; margin-bottom: 6px;
+  }
+  h1 { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 31px); font-weight: 700; }
+  .sub { color: var(--muted); font-size: 15px; max-width: 840px; margin: 0; }
+
+  .layout {
+    display: grid; grid-template-columns: 390px 1fr; gap: 18px; align-items: start;
+  }
+  @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px;
+  }
+  .card h2 { font-size: 16px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .step-num {
+    display: inline-flex; width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(240, 180, 76, 0.18); color: var(--accent);
+    font-size: 12px; font-weight: 700; align-items: center; justify-content: center;
+  }
+
+  .dropzone {
+    border: 2px dashed var(--border); border-radius: 10px; padding: 22px 14px;
+    text-align: center; background: var(--bg); cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.drag {
+    border-color: var(--teal); background: rgba(45, 212, 191, 0.06);
+  }
+  .dropzone .dz-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .dropzone .dz-sub { font-size: 12px; color: var(--muted); }
+  .demo-row { display: flex; justify-content: center; margin-top: 10px; }
+  .btn-ghost {
+    cursor: pointer; background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 6px 11px; font-size: 12px; font-weight: 500;
+  }
+  .btn-ghost:hover { border-color: var(--accent); }
+
+  .field { margin-top: 13px; }
+  .field label {
+    display: block; font-size: 12px; font-weight: 600; color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .field input[type="text"], .field select {
+    width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; font-size: 13px;
+  }
+  .field small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  details.adv {
+    margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+  }
+  details.adv summary { cursor: pointer; font-weight: 600; color: var(--text); }
+
+  .btn-primary {
+    margin-top: 16px; width: 100%; cursor: pointer;
+    background: linear-gradient(135deg, #f0b44c, #e59928);
+    color: #111318; border: 0; border-radius: 9px;
+    padding: 12px 16px; font-size: 14px; font-weight: 700;
+    transition: opacity .15s, transform .1s;
+  }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary:not(:disabled):hover { transform: translateY(-1px); }
+
+  .status-box {
+    margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+    font-size: 12.5px; background: var(--bg); border: 1px solid var(--border);
+  }
+  .status-box.ok { border-color: rgba(92, 214, 141, 0.45); color: #d8f8e5; }
+  .status-box.err { border-color: rgba(255, 107, 107, 0.5); color: #ffd9d9; }
+
+  .sd-steps {
+    margin-top: 16px; padding: 13px 14px; border-radius: 10px;
+    background: rgba(45, 212, 191, 0.06); border: 1px solid rgba(45, 212, 191, 0.25);
+    font-size: 13px;
+  }
+  .sd-steps b { color: var(--teal); }
+  .sd-steps ol { margin: 8px 0 0 18px; padding: 0; }
+  .sd-steps li { margin-bottom: 5px; }
+  code {
+    background: rgba(255,255,255,0.08); padding: 1px 6px; border-radius: 4px;
+    font-size: 12px;
+  }
+
+  /* Preview panel */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 12px;
+  }
+  .seg {
+    display: inline-flex; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 3px; gap: 3px; flex-wrap: wrap;
+  }
+  .seg button {
+    cursor: pointer; border: 0; background: transparent; color: var(--muted);
+    padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  }
+  .seg button.active { background: var(--panel-2); color: var(--text); }
+
+  .compare-stage {
+    position: relative; width: 100%; aspect-ratio: 3 / 2;
+    overflow: hidden; border-radius: 10px; background: #000;
+    user-select: none; touch-action: pan-y; cursor: ew-resize;
+    border: 1px solid var(--border);
+  }
+  .compare-stage canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; display: block; pointer-events: none;
+  }
+  #cv-left { clip-path: inset(0 50% 0 0); }
+  .divider {
+    position: absolute; top: 0; bottom: 0; left: 50%;
+    width: 2px; background: rgba(255,255,255,0.92);
+    box-shadow: 0 0 12px rgba(0,0,0,0.8); pointer-events: none;
+  }
+  .handle {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(14,16,20,0.88); border: 2px solid #fff;
+    color: #fff; font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; pointer-events: none;
+  }
+  .tag-lbl {
+    position: absolute; bottom: 10px; padding: 4px 10px; border-radius: 6px;
+    background: rgba(14,16,20,0.82); border: 1px solid rgba(255,255,255,0.15);
+    font-size: 12px; font-weight: 600; pointer-events: none;
+  }
+  .tag-left { left: 10px; color: #dce7ff; }
+  .tag-right { right: 10px; color: var(--accent); }
+
+  .metrics {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px; margin-top: 12px;
+  }
+  .metric {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 11px;
+  }
+  .metric .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .metric .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .metric .v.ok { color: var(--ok); }
+
+  footer {
+    border-top: 1px solid var(--border); padding-top: 18px; margin-top: 36px;
+    color: var(--muted); font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav">
+    <div class="links">
+      <a class="nav-btn" href="./">Color Comparison Gallery</a>
+      <a class="nav-btn active" href="converter.html">Online .cube → .RLT Converter</a>
+    </div>
+    <div class="links">
+      <a class="nav-btn" href="https://github.com/nzzlinh/recipe-lab-sony-pmca/releases">Download Camera App</a>
+      <a class="nav-btn" href="https://github.com/nzzlinh/ChromaLUT/releases">ChromaLUT (Android)</a>
+    </div>
+  </nav>
+
+  <header>
+    <div class="eyebrow">Works on Mac · iPhone · iPad · Windows · Android · 100% In-Browser (No Upload)</div>
+    <h1>Online <code>.cube</code> to Camera <code>.RLT</code> LUT Converter</h1>
+    <p class="sub">
+      Convert any 3D <code>.cube</code> LUT (or HaldCLUT <code>.png</code>) into a hardware <code>.RLT</code> file
+      ready for your Sony camera's SD card — straight in Safari or Chrome. Nothing leaves your device.
+    </p>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: UPLOAD & SETTINGS -->
+    <div class="card">
+      <h2><span class="step-num">1</span> Pick Your <code>.cube</code> LUT</h2>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="lut-file" accept=".cube,.png,image/png" hidden>
+        <div class="dz-title" id="dz-title">Drop a <code>.cube</code> or HaldCLUT <code>.png</code> here</div>
+        <div class="dz-sub">or tap to browse (17³, 33³, 64³, 65³ supported)</div>
+      </div>
+      <div class="demo-row">
+        <button type="button" class="btn-ghost" id="btn-demo">Try Built-in Sample LUT ("Cinema Teal &amp; Warm")</button>
+      </div>
+
+      <h2 style="margin-top:20px"><span class="step-num">2</span> Camera Slot &amp; Name</h2>
+
+      <div class="field">
+        <label for="inp-label">Name Shown on Camera Screen (max 24 chars)</label>
+        <input type="text" id="inp-label" maxlength="24" placeholder="e.g. Kodak 2383">
+      </div>
+
+      <div class="field">
+        <label for="sel-target">Where to Load on Camera</label>
+        <select id="sel-target">
+          <optgroup label="Custom LUT Roll (Recommended)">
+            <option value="lut-01">Custom Slot 01 (LUT 01)</option>
+            <option value="lut-02">Custom Slot 02 (LUT 02)</option>
+            <option value="lut-03">Custom Slot 03 (LUT 03)</option>
+            <option value="lut-04">Custom Slot 04 (LUT 04)</option>
+            <option value="lut-05">Custom Slot 05 (LUT 05)</option>
+            <option value="lut-06">Custom Slot 06 (LUT 06)</option>
+            <option value="lut-07">Custom Slot 07 (LUT 07)</option>
+            <option value="lut-08">Custom Slot 08 (LUT 08)</option>
+            <option value="lut-09">Custom Slot 09 (LUT 09)</option>
+            <option value="lut-10">Custom Slot 10 (LUT 10)</option>
+            <option value="lut-11">Custom Slot 11 (LUT 11)</option>
+            <option value="lut-12">Custom Slot 12 (LUT 12)</option>
+            <option value="lut-13">Custom Slot 13 (LUT 13)</option>
+            <option value="lut-14">Custom Slot 14 (LUT 14)</option>
+            <option value="lut-15">Custom Slot 15 (LUT 15)</option>
+            <option value="lut-16">Custom Slot 16 (LUT 16)</option>
+            <option value="">Auto-assign next free slot</option>
+          </optgroup>
+          <optgroup label="Replace a Built-in Film Look (Optional)">
+            <option value="fuji-classic-neg">Override: Fuji Classic Neg</option>
+            <option value="fuji-classic-chrome">Override: Fuji Classic Chrome</option>
+            <option value="fuji-provia">Override: Fuji Provia</option>
+            <option value="fuji-velvia">Override: Fuji Velvia</option>
+            <option value="fuji-astia">Override: Fuji Astia</option>
+            <option value="fuji-nostalgic-neg">Override: Fuji Nostalgic Neg</option>
+            <option value="fuji-reala-ace">Override: Fuji Reala Ace</option>
+            <option value="fuji-eterna">Override: Fuji Eterna</option>
+            <option value="kodak-portra-400">Override: Kodak Portra 400</option>
+            <option value="kodak-gold-200">Override: Kodak Gold 200</option>
+            <option value="hasselblad-hncs">Override: Hasselblad HNCS</option>
+            <option value="leica-classic">Override: Leica Classic</option>
+            <option value="gr-positive-film">Override: GR Positive Film</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="inp-fname">SD Card Filename (8 letters/numbers + <code>.RLT</code>)</label>
+        <input type="text" id="inp-fname" maxlength="12" placeholder="KODAK238.RLT">
+      </div>
+
+      <div class="field">
+        <label for="sel-space">LUT Input Color Space</label>
+        <select id="sel-space">
+          <option value="still">Standard Creative LUT (sRGB / JPEG — Most .cube files)</option>
+          <option value="rec709">Rec.709 Video LUT</option>
+          <option value="srgb-lin-018">Linear sRGB Camera Profile (18% grey = 0.18)</option>
+          <option value="srgb-lin">ACR Linear Profile (18% grey = 0.0845)</option>
+        </select>
+      </div>
+
+      <details class="adv">
+        <summary>Advanced: Optional Sensor Calibration (<code>curves.json</code>)</summary>
+        <p style="margin:6px 0">
+          Have a <code>curves.json</code> measured from your own camera via ChromaLUT? Load it here for exact sensor-curve matching:
+        </p>
+        <input type="file" id="curves-file" accept=".json,application/json">
+        <div id="curves-status" style="margin-top:4px">Using built-in Sony tone curve.</div>
+      </details>
+
+      <button type="button" class="btn-primary" id="btn-download" disabled>
+        Download .RLT for SD Card
+      </button>
+
+      <div class="status-box" id="status-box">
+        Drop a <code>.cube</code> file (or click <b>Try Built-in Sample LUT</b>) to convert and preview.
+      </div>
+
+      <div class="sd-steps">
+        <b><span class="step-num" style="margin-right:4px">3</span> How to Load onto Your Camera (Mac / PC / iPhone):</b>
+        <ol>
+          <li>Insert your camera's SD card into your MacBook, PC, or iPhone card reader.</li>
+          <li>Create a folder named <code>LUTS</code> at the root of the SD card and copy your <code>.RLT</code> file inside (e.g. <code>SD Card/LUTS/KODAK238.RLT</code>).</li>
+          <li>Put the card back in your Sony camera, open <b>Recipe Lab</b>, turn the top dial to <b>LUT</b>, and shoot!</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- RIGHT: LIVE HARDWARE PREVIEW -->
+    <div class="card">
+      <div class="toolbar">
+        <div class="seg" id="sample-seg">
+          <button type="button" data-img="compare/img/cap_sony_stock.jpg" class="active">Outdoor Foliage &amp; Skin</button>
+          <button type="button" data-img="compare/img/all39_sony_still.jpg">Indoor Scene</button>
+          <button type="button" id="btn-custom-photo">Try Your Own Photo…</button>
+          <input type="file" id="photo-file" accept="image/*" hidden>
+        </div>
+
+        <div class="seg" id="mode-seg">
+          <button type="button" data-mode="orig" class="active">Original ↔ Camera .RLT</button>
+          <button type="button" data-mode="ref">Raw .cube ↔ Camera .RLT</button>
+        </div>
+      </div>
+
+      <div class="compare-stage" id="prev-stage">
+        <canvas id="cv-right"></canvas>
+        <canvas id="cv-left"></canvas>
+        <div class="divider" id="prev-div"></div>
+        <div class="handle" id="prev-handle">↔</div>
+        <div class="tag-lbl tag-left" id="lbl-left">Original Sony Photo</div>
+        <div class="tag-lbl tag-right" id="lbl-right">Camera Hardware .RLT Preview</div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><div class="k">Hardware Match</div><div class="v ok" id="m-quality">—</div></div>
+        <div class="metric"><div class="k">ColorChecker ΔE₀₀</div><div class="v ok" id="m-cc24">—</div></div>
+        <div class="metric"><div class="k">Skin Tone ΔE₀₀</div><div class="v ok" id="m-skin">—</div></div>
+        <div class="metric"><div class="k">3D Gamut ΔE₀₀</div><div class="v" id="m-3d">—</div></div>
+        <div class="metric"><div class="k">Solve Time</div><div class="v" id="m-time">—</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:10px 0 0">
+        <b>What is ΔE₀₀?</b> Lower means closer to your original <code>.cube</code> LUT. Anything under <b>2.0</b> is nearly indistinguishable to the human eye.
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    <b>Based on Recipe Lab by André Domingues</b>
+    (<a href="https://github.com/voxivoid/recipe-lab-sony-pmca">voxivoid/recipe-lab-sony-pmca</a>) ·
+    Licensed under <b>GNU GPL-3.0</b> ·
+    <a href="https://github.com/nzzlinh/recipe-lab-sony-pmca">Back to Fork Repository</a>.
+  </footer>
+</div>
+
+<script src="rlt-solver.js"></script>
+<script>
+(function () {
+  const dz = document.getElementById("dropzone");
+  const lutInput = document.getElementById("lut-file");
+  const inpLabel = document.getElementById("inp-label");
+  const selTarget = document.getElementById("sel-target");
+  const inpFname = document.getElementById("inp-fname");
+  const selSpace = document.getElementById("sel-space");
+  const btnDownload = document.getElementById("btn-download");
+  const statusBox = document.getElementById("status-box");
+  const cvLeft = document.getElementById("cv-left");
+  const cvRight = document.getElementById("cv-right");
+
+  let currentCube = null;
+  let currentFit = null;
+  let customCurves = null;
+  let previewMode = "orig";
+  let baseImgData = null;
+  let refImgData = null;
+  let hwImgData = null;
+
+  // Interactive split slider
+  (function attachSlider() {
+    const stage = document.getElementById("prev-stage");
+    const div = document.getElementById("prev-div");
+    const handle = document.getElementById("prev-handle");
+    let dragging = false;
+    function setPct(pct) {
+      const p = Math.max(0, Math.min(100, pct));
+      cvLeft.style.clipPath = "inset(0 " + (100 - p) + "% 0 0)";
+      div.style.left = p + "%";
+      handle.style.left = p + "%";
+    }
+    function fromX(x) {
+      const r = stage.getBoundingClientRect();
+      setPct(((x - r.left) / r.width) * 100);
+    }
+    stage.addEventListener("pointerdown", e => { dragging = true; stage.setPointerCapture(e.pointerId); fromX(e.clientX); });
+    stage.addEventListener("pointermove", e => { if (dragging) fromX(e.clientX); });
+    stage.addEventListener("pointerup", () => { dragging = false; });
+    stage.addEventListener("pointercancel", () => { dragging = false; });
+    setPct(50);
+  })();
+
+  function setStatus(msg, kind) {
+    statusBox.className = "status-box" + (kind ? " " + kind : "");
+    statusBox.innerHTML = msg;
+  }
+
+  function loadPreviewImage(srcUrl) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const maxW = 900;
+      const scale = Math.min(1, maxW / img.width);
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      cvLeft.width = cvRight.width = w;
+      cvLeft.height = cvRight.height = h;
+      const ctxL = cvLeft.getContext("2d");
+      ctxL.drawImage(img, 0, 0, w, h);
+      baseImgData = ctxL.getImageData(0, 0, w, h);
+      cvRight.getContext("2d").putImageData(baseImgData, 0, 0);
+      updatePreviewCanvases();
+    };
+    img.src = srcUrl;
+  }
+
+  function updatePreviewCanvases() {
+    if (!baseImgData) return;
+    if (!currentFit) {
+      cvLeft.getContext("2d").putImageData(baseImgData, 0, 0);
+      cvRight.getContext("2d").putImageData(baseImgData, 0, 0);
+      return;
+    }
+    const rendered = RltSolver.renderPreviewRgba(baseImgData.data, currentFit);
+    hwImgData = new ImageData(rendered.hwRgba, baseImgData.width, baseImgData.height);
+    refImgData = new ImageData(rendered.refRgba, baseImgData.width, baseImgData.height);
+    paintMode();
+  }
+
+  function paintMode() {
+    if (!baseImgData) return;
+    const leftData = (previewMode === "ref" && refImgData) ? refImgData : baseImgData;
+    const rightData = hwImgData || baseImgData;
+    cvLeft.getContext("2d").putImageData(leftData, 0, 0);
+    cvRight.getContext("2d").putImageData(rightData, 0, 0);
+    document.getElementById("lbl-left").textContent =
+      previewMode === "ref" ? "Raw .cube LUT (Reference)" : "Original Sony Photo";
+    document.getElementById("lbl-right").textContent =
+      currentFit ? ("Camera .RLT (" + (inpLabel.value || currentCube.title) + ")") : "Camera Hardware .RLT Preview";
+  }
+
+  function runSolve() {
+    if (!currentCube) return;
+    setStatus("Fitting 3-stage Sony hardware tables (96-knot Gamma + 3×3 Matrix + 5×9×9 3D LUT)…");
+    setTimeout(() => {
+      try {
+        const t0 = performance.now();
+        const opts = { inputSpace: selSpace.value };
+        if (customCurves) {
+          if (Array.isArray(customCurves.still) && customCurves.still.length === 96) opts.stillTable = customCurves.still;
+          if (Array.isArray(customCurves.chroma_t2) && customCurves.chroma_t2.length === 129) opts.chromaT2 = customCurves.chroma_t2;
+        }
+        currentFit = RltSolver.fit3Stage(currentCube, opts);
+        const ms = Math.round(performance.now() - t0);
+        const m = currentFit.metrics;
+        const qual = m.cc24 <= 1.5 ? "Excellent" : m.cc24 <= 2.5 ? "Very Good" : "Good";
+        document.getElementById("m-quality").textContent = qual;
+        document.getElementById("m-cc24").textContent = m.cc24.toFixed(2);
+        document.getElementById("m-skin").textContent = m.skin.toFixed(2);
+        document.getElementById("m-3d").textContent = m.gamut3d.toFixed(2);
+        document.getElementById("m-time").textContent = ms + " ms";
+
+        updatePreviewCanvases();
+        btnDownload.disabled = false;
+        const fn = sanitize83Input();
+        btnDownload.textContent = "Download " + fn + " (1,528 bytes)";
+        setStatus("Ready! Click <b>Download " + fn + "</b> and copy it to <code>SD Card/LUTS/" + fn + "</code>.", "ok");
+      } catch (err) {
+        setStatus("Conversion failed: " + err.message, "err");
+      }
+    }, 15);
+  }
+
+  function sanitize83Input() {
+    let raw = inpFname.value.trim();
+    if (raw.toUpperCase().endsWith(".RLT")) raw = raw.slice(0, -4);
+    const fn = RltSolver.make83Name(raw || inpLabel.value || "CUSTOM");
+    inpFname.value = fn;
+    return fn;
+  }
+
+  function handleLutLoaded(cube, stem) {
+    currentCube = cube;
+    document.getElementById("dz-title").innerHTML = "Loaded: <b>" + cube.title + "</b> (" + cube.size + "³)";
+    inpLabel.value = (cube.title || stem || "Custom LUT").slice(0, 24);
+    inpFname.value = RltSolver.make83Name(stem || cube.title);
+    runSolve();
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    const stem = file.name.replace(/\.[^.]+$/, "");
+    if (file.name.toLowerCase().endsWith(".png")) {
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => {
+        URL.revokeObjectURL(url);
+        const c = document.createElement("canvas");
+        c.width = im.width; c.height = im.height;
+        const cx = c.getContext("2d");
+        cx.drawImage(im, 0, 0);
+        try {
+          const cube = RltSolver.parseHaldRgba(cx.getImageData(0, 0, im.width, im.height).data, im.width, im.height, stem);
+          handleLutLoaded(cube, stem);
+        } catch (err) {
+          setStatus(err.message, "err");
+        }
+      };
+      im.onerror = () => setStatus("Could not decode PNG image.", "err");
+      im.src = url;
+    } else {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const cube = RltSolver.parseCube(String(reader.result), stem);
+          handleLutLoaded(cube, stem);
+        } catch (err) {
+          setStatus(err.message, "err");
+        }
+      };
+      reader.readAsText(file);
+    }
+  }
+
+  dz.addEventListener("click", () => lutInput.click());
+  lutInput.addEventListener("change", () => handleFile(lutInput.files[0]));
+  dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+  dz.addEventListener("drop", e => {
+    e.preventDefault(); dz.classList.remove("drag");
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+
+  document.getElementById("btn-demo").addEventListener("click", () => {
+    const cube = RltSolver.parseCube(RltSolver.generateDemoCube(), "CINETEAL");
+    handleLutLoaded(cube, "CINETEAL");
+  });
+
+  selSpace.addEventListener("change", runSolve);
+  inpLabel.addEventListener("input", () => { paintMode(); });
+  inpFname.addEventListener("change", () => {
+    const fn = sanitize83Input();
+    if (!btnDownload.disabled) btnDownload.textContent = "Download " + fn + " (1,528 bytes)";
+  });
+
+  document.getElementById("curves-file").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const j = JSON.parse(String(r.result));
+        if (!Array.isArray(j.still) || j.still.length !== 96) throw new Error("Expected still[96] array");
+        customCurves = j;
+        document.getElementById("curves-status").textContent = "Loaded custom camera curves (" + f.name + ").";
+        runSolve();
+      } catch (err) {
+        document.getElementById("curves-status").textContent = "Invalid curves.json: " + err.message;
+      }
+    };
+    r.readAsText(f);
+  });
+
+  btnDownload.addEventListener("click", () => {
+    if (!currentFit) return;
+    const fn = sanitize83Input();
+    const bytes = RltSolver.encodeRlt(
+      selTarget.value,
+      inpLabel.value || currentCube.title,
+      currentFit.gamma96,
+      currentFit.matrixQ14,
+      currentFit.deltaI8
+    );
+    const blob = new Blob([bytes], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fn;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  // Sample photo buttons & user photo upload
+  document.querySelectorAll("#sample-seg button[data-img]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#sample-seg button").forEach(b => b.classList.toggle("active", b === btn));
+      loadPreviewImage(btn.dataset.img);
+    });
+  });
+  const photoFile = document.getElementById("photo-file");
+  document.getElementById("btn-custom-photo").addEventListener("click", () => photoFile.click());
+  photoFile.addEventListener("change", () => {
+    const f = photoFile.files[0];
+    if (!f) return;
+    document.querySelectorAll("#sample-seg button").forEach(b => b.classList.toggle("active", b.id === "btn-custom-photo"));
+    loadPreviewImage(URL.createObjectURL(f));
+  });
+
+  document.querySelectorAll("#mode-seg button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      previewMode = btn.dataset.mode;
+      document.querySelectorAll("#mode-seg button").forEach(b => b.classList.toggle("active", b === btn));
+      paintMode();
+    });
+  });
+
+  loadPreviewImage("compare/img/cap_sony_stock.jpg");
+})();
+</script>
+</body>
+</html>

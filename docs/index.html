@@ -165,21 +165,58 @@
 </head>
 <body>
 <div class="wrap">
+  <nav style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:22px;background:var(--panel);border:1px solid var(--border);border-radius:10px;">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <a href="./" style="padding:7px 13px;border-radius:7px;font-size:13px;font-weight:600;color:#fff;background:rgba(240,180,76,0.16);border:1px solid var(--accent);text-decoration:none;">Color Comparison Gallery</a>
+      <a href="converter.html" style="padding:7px 13px;border-radius:7px;font-size:13px;font-weight:600;color:#2dd4bf;background:var(--panel-2);border:1px solid rgba(45,212,191,0.45);text-decoration:none;">Online .cube → .RLT Converter (Mac / iPhone / PC)</a>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <a href="https://github.com/nzzlinh/recipe-lab-sony-pmca/releases" style="padding:7px 13px;border-radius:7px;font-size:13px;font-weight:600;color:var(--text);background:var(--panel-2);border:1px solid var(--border);text-decoration:none;">Download Camera App</a>
+      <a href="https://github.com/nzzlinh/ChromaLUT/releases" style="padding:7px 13px;border-radius:7px;font-size:13px;font-weight:600;color:var(--text);background:var(--panel-2);border:1px solid var(--border);text-decoration:none;">ChromaLUT (Android)</a>
+    </div>
+  </nav>
+
   <header>
-    <div class="eyebrow">Sony ILCE-6000 FW 3.21 · CXD90014 3-Stage Hardware ISP</div>
-    <h1>Recipe Lab — Interactive Color Comparison Gallery</h1>
+    <div class="eyebrow">Sony PlayMemories Cameras · In-Camera Hardware 3D LUT</div>
+    <h1>Recipe Lab Fork — Interactive Color Gallery</h1>
     <p class="sub">
-      Real handheld indoor photos shot directly on a 2014 <b>Sony A6000</b> running our RAM-only
-      <b>96-knot 1D Gamma + 3×3 Q14 Matrix + Hardware 5×9×9 Companded YCbCr 3D LUT</b> pipeline
-      (both Live View and 24MP Still Capture JPEG, RAW untouched). Drag the divider to inspect.
+      Drag the sliders below to compare <b>Original Sony</b>, <b>Upstream Recipe Lab (basic menu sliders)</b>, and
+      <b>This Fork (in-camera hardware 3D LUT)</b> — plus convert your own <code>.cube</code> LUTs right in the browser on
+      <a href="converter.html"><b>the Online .cube → .RLT Converter</b></a>.
     </p>
     <div class="badges">
-      <span class="badge"><b>39</b> Hardware ISP Looks</span>
-      <span class="badge">Real A6000 Silicon: <b>Med ΔE₀₀ 1.73–2.83</b></span>
-      <span class="badge"><b>100% RAM-Only</b> (Zero Flash Writes)</span>
+      <span class="badge"><b>39</b> Built-in Film Looks</span>
+      <span class="badge">Works in <b>Photos + Video + Live View</b></span>
+      <span class="badge"><b>Mac · Windows · iPhone (SD) · Android</b></span>
       <span class="badge">Full <b>24MP RAW + JPEG</b></span>
     </div>
   </header>
+
+  <!-- SECTION 0: UPSTREAM VS THIS FORK (CLASSIC NEGATIVE) -->
+  <section id="upstream-vs-fork">
+    <h2>Why This Fork Looks Different: Upstream Sliders vs. Hardware 3D LUT (Classic Negative)</h2>
+    <p class="sec-desc">
+      Upstream Recipe Lab can only adjust Sony's basic Creative Style sliders and White Balance shift — which washes out all colors equally and tints skin greenish-blue.
+      <b>This Fork unlocks the camera's internal 3D LUT chip</b>, shifting green leaves into deep Fuji emerald-teal while keeping skin warm and natural.
+    </p>
+    <div class="card">
+      <div class="toolbar">
+        <div class="seg" id="cneg-mode">
+          <button type="button" data-left="compare/img/cap_upstream_cneg.jpg" data-lbl="Upstream Recipe Lab (Menu Sliders)" class="active">Upstream Recipe Lab ↔ This Fork (3D LUT)</button>
+          <button type="button" data-left="compare/img/cap_sony_stock.jpg" data-lbl="Original Sony Standard">Original Sony Standard ↔ This Fork (3D LUT)</button>
+        </div>
+        <span style="font-size:12px;color:var(--muted)">Drag slider across the leaves &amp; hand to compare</span>
+      </div>
+      <div class="compare-stage" id="cneg-stage">
+        <img id="cneg-img-right" src="compare/img/cap_fork_cneg.jpg" alt="This Fork Hardware 3D LUT Classic Negative">
+        <img id="cneg-img-left" class="img-top" src="compare/img/cap_upstream_cneg.jpg" alt="Upstream Recipe Lab Classic Negative">
+        <div class="divider" id="cneg-div"></div>
+        <div class="handle" id="cneg-handle">↔</div>
+        <div class="tag-lbl tag-left" id="cneg-lbl-left">Upstream Recipe Lab (Menu Sliders)</div>
+        <div class="tag-lbl tag-right">This Fork — Hardware 3D LUT (Classic Negative)</div>
+      </div>
+    </div>
+  </section>
 
   <!-- SECTION 1: REAL A6000 SILICON SHOTS -->
   <section id="real-silicon">
@@ -288,8 +325,17 @@
     setPct(50);
   }
 
+  attachSlider('cneg-stage', 'cneg-img-left', 'cneg-div', 'cneg-handle');
   attachSlider('real-stage', 'real-img-left', 'real-div', 'real-handle');
   attachSlider('all-stage', 'all-img-left', 'all-div', 'all-handle');
+
+  document.querySelectorAll('#cneg-mode button').forEach(btn => {
+    btn.onclick = () => {
+      document.getElementById('cneg-img-left').src = btn.dataset.left;
+      document.getElementById('cneg-lbl-left').textContent = btn.dataset.lbl;
+      document.querySelectorAll('#cneg-mode button').forEach(x => x.classList.toggle('active', x === btn));
+    };
+  });
 
   fetch('compare/data.json')
     .then(r => r.json())
