@@ -56,8 +56,8 @@
 
 | Your Setup | Install Camera App | Use All 39 Built-In Film Looks | Add Custom `.cube` LUTs |
 |---|---|---|---|
-| **MacBook + iPhone / iPad** | Plug camera into Mac via USB | Runs inside camera (no phone needed) | Convert in Safari/Chrome via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-sony-pmca/converter.html)** → copy `.RLT` to SD card |
-| **Windows / Linux PC** | Plug camera into PC via USB | Runs inside camera (no phone needed) | Convert in browser via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-sony-pmca/converter.html)** → copy `.RLT` to SD card |
+| **MacBook + iPhone / iPad** | Plug camera into Mac via USB | Runs inside camera (no phone needed) | Convert in Safari/Chrome via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-sony-pmca/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
+| **Windows / Linux PC** | Plug camera into PC via USB | Runs inside camera (no phone needed) | Convert in browser via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-sony-pmca/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
 | **Android Phone (No PC)** | Plug camera into phone via USB-OTG ([ChromaLUT](https://github.com/nzzlinh/ChromaLUT)) | Runs inside camera (no phone needed) | Beam `.cube` wirelessly over Wi-Fi QR via **[ChromaLUT](https://github.com/nzzlinh/ChromaLUT)** (or SD card) |
 
 ---
@@ -99,15 +99,19 @@ Want to load your own `.cube` LUTs (from Fujifilm/Kodak packs, DaVinci Resolve, 
 ### Way A — Browser + SD Card (MacBook, Windows, iPhone, iPad — No App Needed!)
 
 1. Open the **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-sony-pmca/converter.html)** in Safari, Chrome, or Firefox *(runs 100% offline in your browser — nothing is uploaded)*.
-2. Drop your **`.cube`** (or HaldCLUT `.png`) file, preview how it looks on real Sony photos, pick a slot (`LUT 01`–`LUT 16`), and click **Download `.RLT`**.
-3. Copy that `.RLT` file into a folder named **`LUTS`** at the root of your camera's SD card:
+2. Drop your **`.cube`** (or HaldCLUT `.png`) file, preview how it looks on real Sony photos, pick a unique slot (`lut-01`–`lut-16`; the converter auto-advances after each download so slots never collide), and click **Download ZIP**.
+3. Unzip the download and copy **both** folders (`LUTS/` and `RECIPES/`) to the root of your camera's SD card *(merge if those folders already exist)*:
    ```text
    SD Card/
-   └── LUTS/
-       ├── KODAK238.RLT
-       └── CINETEAL.RLT
+   ├── LUTS/
+   │   ├── KODAK238.RLT
+   │   └── CINETEAL.RLT
+   └── RECIPES/
+       ├── KODAK238.YML
+       └── CINETEAL.YML
    ```
-4. Put the SD card back in your camera, open **Recipe Lab**, turn the top dial to **`LUT`**, and pick your look! *(Recipe Lab automatically backs up your LUTs inside the camera so they stay even if you swap cards.)*
+4. Put the SD card back in your camera, **reopen Recipe Lab**, and turn the top dial to **`LUT`** — your custom look appears right in the roll! *(Recipe Lab automatically backs up your LUTs and custom recipes inside the camera so they stay even if you swap cards.)*
+   - *Only copied an `.RLT` file without a `.YML` recipe?* Open any recipe, press **`Fn`** to open the chips panel, and pick your custom LUT in the **`GAMMA`** row (or if you created an override `.RLT`, simply select the built-in look it overrides).
 
 ### Way B — Wireless QR Sync From Android ([ChromaLUT](https://github.com/nzzlinh/ChromaLUT))
 

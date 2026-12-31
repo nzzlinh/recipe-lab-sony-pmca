@@ -16,6 +16,7 @@
     --accent-2: #58b8ff;
     --teal: #2dd4bf;
     --ok: #5cd68d;
+    --warn: #f5b942;
     --err: #ff6b6b;
     --radius: 12px;
   }
@@ -55,9 +56,9 @@
   .sub { color: var(--muted); font-size: 15px; max-width: 840px; margin: 0; }
 
   .layout {
-    display: grid; grid-template-columns: 390px 1fr; gap: 18px; align-items: start;
+    display: grid; grid-template-columns: 405px 1fr; gap: 18px; align-items: start;
   }
-  @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
 
   .card {
     background: var(--panel); border: 1px solid var(--border);
@@ -78,7 +79,7 @@
   .dropzone:hover, .dropzone.drag {
     border-color: var(--teal); background: rgba(45, 212, 191, 0.06);
   }
-  .dropzone .dz-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .dropzone .dz-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; word-break: break-word; }
   .dropzone .dz-sub { font-size: 12px; color: var(--muted); }
   .demo-row { display: flex; justify-content: center; margin-top: 10px; }
   .btn-ghost {
@@ -86,7 +87,8 @@
     border: 1px solid var(--border); border-radius: 7px;
     padding: 6px 11px; font-size: 12px; font-weight: 500;
   }
-  .btn-ghost:hover { border-color: var(--accent); }
+  .btn-ghost:hover:not(:disabled) { border-color: var(--accent); }
+  .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
 
   .field { margin-top: 13px; }
   .field label {
@@ -100,6 +102,22 @@
   }
   .field small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
 
+  .slot-banner {
+    margin-top: 10px; padding: 9px 11px; border-radius: 8px; font-size: 12px;
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+  }
+  .slot-banner.warn {
+    border-color: rgba(245, 185, 66, 0.55); background: rgba(245, 185, 66, 0.08); color: #ffe4a8;
+  }
+  .slot-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 5px; font-size: 11px; color: var(--muted);
+  }
+  .link-btn {
+    background: none; border: 0; padding: 0; color: var(--accent-2);
+    font-size: 11px; cursor: pointer; text-decoration: underline;
+  }
+
   details.adv {
     margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
     font-size: 12px; color: var(--muted);
@@ -107,7 +125,7 @@
   details.adv summary { cursor: pointer; font-weight: 600; color: var(--text); }
 
   .btn-primary {
-    margin-top: 16px; width: 100%; cursor: pointer;
+    margin-top: 14px; width: 100%; cursor: pointer;
     background: linear-gradient(135deg, #f0b44c, #e59928);
     color: #111318; border: 0; border-radius: 9px;
     padding: 12px 16px; font-size: 14px; font-weight: 700;
@@ -116,11 +134,18 @@
   .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn-primary:not(:disabled):hover { transform: translateY(-1px); }
 
+  .sub-dl-row {
+    display: flex; gap: 8px; margin-top: 8px;
+  }
+  .sub-dl-row button { flex: 1; }
+
   .status-box {
     margin-top: 12px; padding: 10px 12px; border-radius: 8px;
     font-size: 12.5px; background: var(--bg); border: 1px solid var(--border);
+    white-space: pre-line; word-break: break-word;
   }
   .status-box.ok { border-color: rgba(92, 214, 141, 0.45); color: #d8f8e5; }
+  .status-box.warn { border-color: rgba(245, 185, 66, 0.55); color: #ffe4a8; }
   .status-box.err { border-color: rgba(255, 107, 107, 0.5); color: #ffd9d9; }
 
   .sd-steps {
@@ -191,8 +216,10 @@
     border-radius: 8px; padding: 9px 11px;
   }
   .metric .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-  .metric .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .metric .v { font-size: 15px; font-weight: 700; margin-top: 2px; }
   .metric .v.ok { color: var(--ok); }
+  .metric .v.warn { color: var(--warn); }
+  .metric .v.err { color: var(--err); }
 
   footer {
     border-top: 1px solid var(--border); padding-top: 18px; margin-top: 36px;
@@ -217,8 +244,9 @@
     <div class="eyebrow">Works on Mac · iPhone · iPad · Windows · Android · 100% In-Browser (No Upload)</div>
     <h1>Online <code>.cube</code> to Camera <code>.RLT</code> LUT Converter</h1>
     <p class="sub">
-      Convert any 3D <code>.cube</code> LUT (or HaldCLUT <code>.png</code>) into a hardware <code>.RLT</code> file
-      ready for your Sony camera's SD card — straight in Safari or Chrome. Nothing leaves your device.
+      Convert any 3D <code>.cube</code> LUT (or HaldCLUT <code>.png</code>) into a ready-to-copy SD card package
+      (<code>LUTS/*.RLT</code> + <code>RECIPES/*.YML</code>) so your custom look appears right inside the <b>LUT</b> roll
+      in Recipe Lab. Runs 100% locally in Safari or Chrome — nothing leaves your device.
     </p>
   </header>
 
@@ -229,7 +257,7 @@
 
       <div class="dropzone" id="dropzone">
         <input type="file" id="lut-file" accept=".cube,.png,image/png" hidden>
-        <div class="dz-title" id="dz-title">Drop a <code>.cube</code> or HaldCLUT <code>.png</code> here</div>
+        <div class="dz-title" id="dz-title">Drop a .cube or HaldCLUT .png here</div>
         <div class="dz-sub">or tap to browse (17³, 33³, 64³, 65³ supported)</div>
       </div>
       <div class="demo-row">
@@ -241,31 +269,31 @@
       <div class="field">
         <label for="inp-label">Name Shown on Camera Screen (max 24 chars)</label>
         <input type="text" id="inp-label" maxlength="24" placeholder="e.g. Kodak 2383">
+        <small>Allowed characters: A–Z, 0–9, spaces, and <code>- . ' ( ) &amp; +</code></small>
       </div>
 
       <div class="field">
-        <label for="sel-target">Where to Load on Camera</label>
+        <label for="sel-target">Camera Slot (Must Be Unique Per LUT on SD Card)</label>
         <select id="sel-target">
-          <optgroup label="Custom LUT Roll (Recommended)">
-            <option value="lut-01">Custom Slot 01 (LUT 01)</option>
-            <option value="lut-02">Custom Slot 02 (LUT 02)</option>
-            <option value="lut-03">Custom Slot 03 (LUT 03)</option>
-            <option value="lut-04">Custom Slot 04 (LUT 04)</option>
-            <option value="lut-05">Custom Slot 05 (LUT 05)</option>
-            <option value="lut-06">Custom Slot 06 (LUT 06)</option>
-            <option value="lut-07">Custom Slot 07 (LUT 07)</option>
-            <option value="lut-08">Custom Slot 08 (LUT 08)</option>
-            <option value="lut-09">Custom Slot 09 (LUT 09)</option>
-            <option value="lut-10">Custom Slot 10 (LUT 10)</option>
-            <option value="lut-11">Custom Slot 11 (LUT 11)</option>
-            <option value="lut-12">Custom Slot 12 (LUT 12)</option>
-            <option value="lut-13">Custom Slot 13 (LUT 13)</option>
-            <option value="lut-14">Custom Slot 14 (LUT 14)</option>
-            <option value="lut-15">Custom Slot 15 (LUT 15)</option>
-            <option value="lut-16">Custom Slot 16 (LUT 16)</option>
-            <option value="">Auto-assign next free slot</option>
+          <optgroup label="Custom LUT Roll (Includes LUTS/*.RLT + RECIPES/*.YML)">
+            <option value="lut-01">Custom Slot 01 (lut-01)</option>
+            <option value="lut-02">Custom Slot 02 (lut-02)</option>
+            <option value="lut-03">Custom Slot 03 (lut-03)</option>
+            <option value="lut-04">Custom Slot 04 (lut-04)</option>
+            <option value="lut-05">Custom Slot 05 (lut-05)</option>
+            <option value="lut-06">Custom Slot 06 (lut-06)</option>
+            <option value="lut-07">Custom Slot 07 (lut-07)</option>
+            <option value="lut-08">Custom Slot 08 (lut-08)</option>
+            <option value="lut-09">Custom Slot 09 (lut-09)</option>
+            <option value="lut-10">Custom Slot 10 (lut-10)</option>
+            <option value="lut-11">Custom Slot 11 (lut-11)</option>
+            <option value="lut-12">Custom Slot 12 (lut-12)</option>
+            <option value="lut-13">Custom Slot 13 (lut-13)</option>
+            <option value="lut-14">Custom Slot 14 (lut-14)</option>
+            <option value="lut-15">Custom Slot 15 (lut-15)</option>
+            <option value="lut-16">Custom Slot 16 (lut-16)</option>
           </optgroup>
-          <optgroup label="Replace a Built-in Film Look (Optional)">
+          <optgroup label="Replace a Built-in Film Look (.RLT Only)">
             <option value="fuji-classic-neg">Override: Fuji Classic Neg</option>
             <option value="fuji-classic-chrome">Override: Fuji Classic Chrome</option>
             <option value="fuji-provia">Override: Fuji Provia</option>
@@ -281,11 +309,19 @@
             <option value="gr-positive-film">Override: GR Positive Film</option>
           </optgroup>
         </select>
+        <div class="slot-banner" id="slot-banner">
+          Selected slot: lut-01. Each custom LUT on your SD card must use a different slot — duplicates are skipped by the camera.
+        </div>
+        <div class="slot-meta">
+          <span id="slot-used-summary">No slots exported yet in this session.</span>
+          <button type="button" class="link-btn" id="btn-reset-slots" hidden>Reset tracker</button>
+        </div>
       </div>
 
       <div class="field">
-        <label for="inp-fname">SD Card Filename (8 letters/numbers + <code>.RLT</code>)</label>
-        <input type="text" id="inp-fname" maxlength="12" placeholder="KODAK238.RLT">
+        <label for="inp-fname">SD Card Base Filename (A–Z and 0–9 only, max 8 chars)</label>
+        <input type="text" id="inp-fname" maxlength="8" placeholder="KODAK238">
+        <small id="fname-preview">Output files: LUTS/CUSTOM.RLT + RECIPES/CUSTOM.YML</small>
       </div>
 
       <div class="field">
@@ -308,19 +344,23 @@
       </details>
 
       <button type="button" class="btn-primary" id="btn-download" disabled>
-        Download .RLT for SD Card
+        Download ZIP (LUTS/ + RECIPES/)
       </button>
+      <div class="sub-dl-row" id="sub-dl-row">
+        <button type="button" class="btn-ghost" id="btn-dl-rlt" disabled>Download .RLT only</button>
+        <button type="button" class="btn-ghost" id="btn-dl-yml" disabled>Download .YML only</button>
+      </div>
 
       <div class="status-box" id="status-box">
-        Drop a <code>.cube</code> file (or click <b>Try Built-in Sample LUT</b>) to convert and preview.
+        Drop a .cube file (or click "Try Built-in Sample LUT") to convert and preview.
       </div>
 
       <div class="sd-steps">
         <b><span class="step-num" style="margin-right:4px">3</span> How to Load onto Your Camera (Mac / PC / iPhone):</b>
         <ol>
-          <li>Insert your camera's SD card into your MacBook, PC, or iPhone card reader.</li>
-          <li>Create a folder named <code>LUTS</code> at the root of the SD card and copy your <code>.RLT</code> file inside (e.g. <code>SD Card/LUTS/KODAK238.RLT</code>).</li>
-          <li>Put the card back in your Sony camera, open <b>Recipe Lab</b>, turn the top dial to <b>LUT</b>, and shoot!</li>
+          <li>Unzip the downloaded file — it contains two folders: <code>LUTS/</code> and <code>RECIPES/</code>.</li>
+          <li>Copy <b>both</b> folders (<code>LUTS/</code> and <code>RECIPES/</code>) to the root of your camera's SD card (merge if those folders already exist).</li>
+          <li>Put the card back in your camera, reopen <b>Recipe Lab</b>, and turn the top dial to <b>LUT</b> — your custom look appears ready to shoot!</li>
         </ol>
       </div>
     </div>
@@ -351,14 +391,14 @@
       </div>
 
       <div class="metrics">
-        <div class="metric"><div class="k">Hardware Match</div><div class="v ok" id="m-quality">—</div></div>
-        <div class="metric"><div class="k">ColorChecker ΔE₀₀</div><div class="v ok" id="m-cc24">—</div></div>
-        <div class="metric"><div class="k">Skin Tone ΔE₀₀</div><div class="v ok" id="m-skin">—</div></div>
+        <div class="metric"><div class="k">Hardware Match</div><div class="v" id="m-quality">—</div></div>
+        <div class="metric"><div class="k">ColorChecker ΔE₀₀</div><div class="v" id="m-cc24">—</div></div>
+        <div class="metric"><div class="k">Skin Tone ΔE₀₀</div><div class="v" id="m-skin">—</div></div>
         <div class="metric"><div class="k">3D Gamut ΔE₀₀</div><div class="v" id="m-3d">—</div></div>
         <div class="metric"><div class="k">Solve Time</div><div class="v" id="m-time">—</div></div>
       </div>
       <p style="font-size:12px;color:var(--muted);margin:10px 0 0">
-        <b>What is ΔE₀₀?</b> Lower means closer to your original <code>.cube</code> LUT. Anything under <b>2.0</b> is nearly indistinguishable to the human eye.
+        <b>Fit Guide (ΔE₀₀):</b> ≤ 1.5 Excellent · 1.5–2.5 Very Good · 2.5–3.5 Fair · 3.5–5.0 Approximate · &gt; 5.0 Poor fit (try switching <i>LUT Input Color Space</i>, or avoid Log-to-Rec709 technical LUTs).
       </p>
     </div>
   </div>
@@ -374,13 +414,27 @@
 <script src="rlt-solver.js"></script>
 <script>
 (function () {
+  "use strict";
+
+  const CUSTOM_SLOTS = Array.from({ length: 16 }, (_, i) => "lut-" + String(i + 1).padStart(2, "0"));
+  const STORAGE_KEY = "recipelab_exported_slots_v1";
+  const ALLOWED_NAME_PUNCT = " -.'()&+";
+
   const dz = document.getElementById("dropzone");
+  const dzTitle = document.getElementById("dz-title");
   const lutInput = document.getElementById("lut-file");
   const inpLabel = document.getElementById("inp-label");
   const selTarget = document.getElementById("sel-target");
   const inpFname = document.getElementById("inp-fname");
+  const fnamePreview = document.getElementById("fname-preview");
   const selSpace = document.getElementById("sel-space");
+  const slotBanner = document.getElementById("slot-banner");
+  const slotUsedSummary = document.getElementById("slot-used-summary");
+  const btnResetSlots = document.getElementById("btn-reset-slots");
   const btnDownload = document.getElementById("btn-download");
+  const btnDlRlt = document.getElementById("btn-dl-rlt");
+  const btnDlYml = document.getElementById("btn-dl-yml");
+  const subDlRow = document.getElementById("sub-dl-row");
   const statusBox = document.getElementById("status-box");
   const cvLeft = document.getElementById("cv-left");
   const cvRight = document.getElementById("cv-right");
@@ -392,6 +446,187 @@
   let baseImgData = null;
   let refImgData = null;
   let hwImgData = null;
+
+  // Persist exported slots across reloads in this browser tab session
+  let exportedSlots = {};
+  try {
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved) exportedSlots = JSON.parse(saved) || {};
+  } catch (_) {
+    exportedSlots = {};
+  }
+  function saveExportedSlots() {
+    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(exportedSlots)); } catch (_) {}
+  }
+
+  // Strictly A-Z and 0-9, max 8 chars, NO underscore (satisfies both ExternalLuts & CustomRecipes)
+  function sanitizeStem8(raw) {
+    let s = String(raw || "").trim();
+    s = s.replace(/\.(rlt|yml|zip)$/i, "");
+    s = s.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 8);
+    return s || "CUSTOM";
+  }
+
+  // Sanitize recipe display name for CustomRecipes.nameChar() (A-Z a-z 0-9 and " -.'()&+", max 24 chars)
+  function sanitizeRecipeName(raw) {
+    const s = String(raw || "").replace(/_/g, " ");
+    let out = "";
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      const c = s.charCodeAt(i);
+      const ok = (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || ALLOWED_NAME_PUNCT.indexOf(ch) >= 0;
+      if (ok) out += ch;
+    }
+    out = out.replace(/\s+/g, " ").trim().slice(0, 24);
+    return out || "Custom LUT";
+  }
+
+  function isCustomSlot(target) {
+    return /^lut-(0[1-9]|1[0-6])$/.test(target);
+  }
+
+  // Build exact Recipe Lab format 3 YAML matching RecipeFormatV3 + RecipeFormatV2 + RecipeFormatV1
+  function buildRecipeYaml(name, slot) {
+    const cleanName = sanitizeRecipeName(name);
+    const quoted = '"' + cleanName.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+    return [
+      "# Recipe Lab custom recipe. Keep in RECIPES/ alongside LUTS/*.RLT on your SD card.",
+      "format: 3",
+      "family: sony-creative-style",
+      "name: " + quoted,
+      "style: standard",
+      "saturation: 0",
+      "contrast: 0",
+      "sharpness: 0",
+      "effect: off",
+      "white-balance: auto",
+      "amber-blue: 0",
+      "green-magenta: 0",
+      "exposure: 0",
+      "dro: off",
+      "gamma: " + slot,
+      "color-mode: " + slot,
+      "black-level: 0",
+      "black-gamma: 0",
+      "black-gamma-range: middle",
+      "knee: off",
+      "knee-slope: 0",
+      "color-saturation: 0",
+      "color-phase: 0",
+      "s-curve: 0",
+      "",
+    ].join("\n");
+  }
+
+  // IEEE CRC32 for zero-dependency Store ZIP builder
+  const ZIP_CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function zipCrc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = ZIP_CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  // Build standard uncompressed (STORE) ZIP archive from [{ name: "LUTS/FOO.RLT", data: Uint8Array }, ...]
+  function buildZip(entries) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    const now = new Date();
+    const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+    const dosDate = ((Math.max(1980, now.getFullYear()) - 1980) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+
+    for (let i = 0; i < entries.length; i++) {
+      const nameBytes = enc.encode(entries[i].name);
+      const data = entries[i].data;
+      const crc = zipCrc32(data);
+      const size = data.length;
+
+      const local = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034B50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0, true);
+      lv.setUint16(8, 0, true); // method 0 = STORE
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+
+      parts.push(local, data);
+
+      const cd = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      central.push(cd);
+
+      offset += local.length + size;
+    }
+
+    let cdSize = 0;
+    for (let i = 0; i < central.length; i++) cdSize += central[i].length;
+
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    const total = offset + cdSize + eocd.length;
+    const out = new Uint8Array(total);
+    let pos = 0;
+    for (let i = 0; i < parts.length; i++) { out.set(parts[i], pos); pos += parts[i].length; }
+    for (let i = 0; i < central.length; i++) { out.set(central[i], pos); pos += central[i].length; }
+    out.set(eocd, pos);
+    return out;
+  }
+
+  function triggerDownload(bytes, filename, mime) {
+    const blob = new Blob([bytes], { type: mime || "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   // Interactive split slider
   (function attachSlider() {
@@ -416,9 +651,110 @@
     setPct(50);
   })();
 
+  // Safe textContent-only status updates (never innerHTML with external strings)
   function setStatus(msg, kind) {
     statusBox.className = "status-box" + (kind ? " " + kind : "");
-    statusBox.innerHTML = msg;
+    statusBox.textContent = msg;
+  }
+
+  function classifyQuality(cc24, skin) {
+    const worst = Math.max(cc24, skin);
+    if (cc24 <= 1.5 && skin <= 1.8) return { label: "Excellent", cls: "ok", warn: null };
+    if (cc24 <= 2.5 && skin <= 2.8) return { label: "Very Good", cls: "ok", warn: null };
+    if (cc24 <= 3.5 && worst <= 4.0) {
+      return {
+        label: "Fair (Minor Shift)",
+        cls: "warn",
+        warn: "Moderate hardware fit error (CC24 ΔE₀₀ " + cc24.toFixed(2) + "). Compare Raw .cube vs Camera .RLT in the preview before shooting.",
+      };
+    }
+    if (cc24 <= 5.0) {
+      return {
+        label: "Approximate (Check)",
+        cls: "warn",
+        warn: "Noticeable color shift (CC24 ΔE₀₀ " + cc24.toFixed(2) + "). Try switching LUT Input Color Space or inspect the Raw .cube vs Camera .RLT preview.",
+      };
+    }
+    return {
+      label: "Poor Fit — Warning",
+      cls: "err",
+      warn: "High hardware error (CC24 ΔE₀₀ " + cc24.toFixed(2) + "). This .cube likely expects a different input space (e.g. S-Log) or exceeds the camera's 5×9×9 3D LUT range. Try another LUT Input Color Space.",
+    };
+  }
+
+  function nextFreeCustomSlot(afterSlot) {
+    const startIdx = Math.max(0, CUSTOM_SLOTS.indexOf(afterSlot));
+    for (let k = 1; k <= CUSTOM_SLOTS.length; k++) {
+      const candidate = CUSTOM_SLOTS[(startIdx + k) % CUSTOM_SLOTS.length];
+      if (!exportedSlots[candidate]) return candidate;
+    }
+    return null;
+  }
+
+  function refreshSlotDropdownLabels() {
+    const opts = selTarget.options;
+    for (let i = 0; i < opts.length; i++) {
+      const opt = opts[i];
+      if (!opt.dataset.baseLabel) opt.dataset.baseLabel = opt.textContent;
+      const prev = exportedSlots[opt.value];
+      opt.textContent = prev ? (opt.dataset.baseLabel + " — used: " + prev.stem) : opt.dataset.baseLabel;
+    }
+    const keys = Object.keys(exportedSlots);
+    if (keys.length === 0) {
+      slotUsedSummary.textContent = "No slots exported yet in this session.";
+      btnResetSlots.hidden = true;
+    } else {
+      slotUsedSummary.textContent = "Exported in this session (" + keys.length + "): " + keys.join(", ");
+      btnResetSlots.hidden = false;
+    }
+  }
+
+  function updateOutputUi() {
+    const target = selTarget.value;
+    const stem = sanitizeStem8(inpFname.value || inpLabel.value || (currentCube ? currentCube.title : "CUSTOM"));
+    const custom = isCustomSlot(target);
+
+    if (custom) {
+      fnamePreview.textContent = "Output files: LUTS/" + stem + ".RLT + RECIPES/" + stem + ".YML (slot " + target + ")";
+    } else {
+      fnamePreview.textContent = "Output file: LUTS/" + stem + ".RLT (overrides built-in " + target + ")";
+    }
+
+    const prev = exportedSlots[target];
+    if (prev) {
+      const free = nextFreeCustomSlot(target);
+      slotBanner.className = "slot-banner warn";
+      slotBanner.textContent =
+        "Warning: slot " + target + " was already exported for " + prev.stem + ".RLT (" + prev.label + "). " +
+        "Two .RLT files with the same slot cannot coexist on the SD card (the camera skips duplicates as 'duplicate target')." +
+        (free ? " Suggested next free slot: " + free + "." : " All 16 custom slots were used in this session.");
+    } else if (custom) {
+      slotBanner.className = "slot-banner";
+      slotBanner.textContent =
+        "Active slot: " + target + " — ZIP includes both LUTS/" + stem + ".RLT and RECIPES/" + stem + ".YML so it appears in the LUT roll.";
+    } else {
+      slotBanner.className = "slot-banner";
+      slotBanner.textContent =
+        "Override mode: replaces built-in " + target + " (.RLT only, no .YML needed). Delete LUTS/" + stem + ".RLT to restore default.";
+    }
+
+    const ready = !!currentFit;
+    btnDownload.disabled = !ready;
+    btnDlRlt.disabled = !ready;
+    btnDlYml.disabled = !ready || !custom;
+    subDlRow.style.display = custom ? "flex" : "none";
+
+    if (custom) {
+      btnDownload.textContent = ready
+        ? ("Download " + stem + ".ZIP (LUTS/ + RECIPES/ · " + target + ")")
+        : "Download ZIP (LUTS/ + RECIPES/)";
+      btnDlRlt.textContent = "Download " + stem + ".RLT only";
+      btnDlYml.textContent = "Download " + stem + ".YML only";
+    } else {
+      btnDownload.textContent = ready
+        ? ("Download " + stem + ".RLT (1,528 bytes · " + target + ")")
+        : "Download .RLT for SD Card";
+    }
   }
 
   function loadPreviewImage(srcUrl) {
@@ -462,7 +798,7 @@
     document.getElementById("lbl-left").textContent =
       previewMode === "ref" ? "Raw .cube LUT (Reference)" : "Original Sony Photo";
     document.getElementById("lbl-right").textContent =
-      currentFit ? ("Camera .RLT (" + (inpLabel.value || currentCube.title) + ")") : "Camera Hardware .RLT Preview";
+      currentFit ? ("Camera .RLT (" + sanitizeRecipeName(inpLabel.value || currentCube.title) + ")") : "Camera Hardware .RLT Preview";
   }
 
   function runSolve() {
@@ -479,37 +815,72 @@
         currentFit = RltSolver.fit3Stage(currentCube, opts);
         const ms = Math.round(performance.now() - t0);
         const m = currentFit.metrics;
-        const qual = m.cc24 <= 1.5 ? "Excellent" : m.cc24 <= 2.5 ? "Very Good" : "Good";
-        document.getElementById("m-quality").textContent = qual;
-        document.getElementById("m-cc24").textContent = m.cc24.toFixed(2);
-        document.getElementById("m-skin").textContent = m.skin.toFixed(2);
+        const q = classifyQuality(m.cc24, m.skin);
+
+        const elQ = document.getElementById("m-quality");
+        const elCc = document.getElementById("m-cc24");
+        const elSk = document.getElementById("m-skin");
+        elQ.textContent = q.label;
+        elQ.className = "v " + q.cls;
+        elCc.textContent = m.cc24.toFixed(2);
+        elCc.className = "v " + (m.cc24 <= 2.5 ? "ok" : m.cc24 <= 5.0 ? "warn" : "err");
+        elSk.textContent = m.skin.toFixed(2);
+        elSk.className = "v " + (m.skin <= 2.8 ? "ok" : m.skin <= 5.0 ? "warn" : "err");
         document.getElementById("m-3d").textContent = m.gamut3d.toFixed(2);
         document.getElementById("m-time").textContent = ms + " ms";
 
         updatePreviewCanvases();
-        btnDownload.disabled = false;
-        const fn = sanitize83Input();
-        btnDownload.textContent = "Download " + fn + " (1,528 bytes)";
-        setStatus("Ready! Click <b>Download " + fn + "</b> and copy it to <code>SD Card/LUTS/" + fn + "</code>.", "ok");
+        updateOutputUi();
+
+        const target = selTarget.value;
+        const stem = sanitizeStem8(inpFname.value || inpLabel.value || currentCube.title);
+        const slotSummary = isCustomSlot(target)
+          ? ("Converted for slot " + target + " (" + stem + ".RLT + " + stem + ".YML).")
+          : ("Converted to override " + target + " (" + stem + ".RLT).");
+        if (q.warn) {
+          setStatus(slotSummary + "\n" + q.warn, q.cls);
+        } else {
+          setStatus(slotSummary + " Click Download to save for your SD card.", "ok");
+        }
       } catch (err) {
-        setStatus("Conversion failed: " + err.message, "err");
+        setStatus("Conversion failed: " + (err && err.message ? err.message : String(err)), "err");
       }
     }, 15);
   }
 
-  function sanitize83Input() {
-    let raw = inpFname.value.trim();
-    if (raw.toUpperCase().endsWith(".RLT")) raw = raw.slice(0, -4);
-    const fn = RltSolver.make83Name(raw || inpLabel.value || "CUSTOM");
-    inpFname.value = fn;
-    return fn;
+  function recordExportAndAdvance(target, stem, label) {
+    exportedSlots[target] = { stem, label };
+    saveExportedSlots();
+    refreshSlotDropdownLabels();
+
+    if (isCustomSlot(target)) {
+      const next = nextFreeCustomSlot(target);
+      if (next) {
+        selTarget.value = next;
+        updateOutputUi();
+        setStatus(
+          "Saved " + stem + " on slot " + target + ". Automatically moved selector to next free slot (" + next + ") for your next LUT.",
+          "ok"
+        );
+      } else {
+        updateOutputUi();
+        setStatus(
+          "Saved " + stem + " on slot " + target + ". All 16 custom slots (lut-01..lut-16) have been exported in this session.",
+          "warn"
+        );
+      }
+    } else {
+      updateOutputUi();
+      setStatus("Saved override LUTS/" + stem + ".RLT for " + target + ".", "ok");
+    }
   }
 
   function handleLutLoaded(cube, stem) {
     currentCube = cube;
-    document.getElementById("dz-title").innerHTML = "Loaded: <b>" + cube.title + "</b> (" + cube.size + "³)";
-    inpLabel.value = (cube.title || stem || "Custom LUT").slice(0, 24);
-    inpFname.value = RltSolver.make83Name(stem || cube.title);
+    dzTitle.textContent = "Loaded: " + cube.title + " (" + cube.size + "³)";
+    inpLabel.value = sanitizeRecipeName(cube.title || stem || "Custom LUT");
+    inpFname.value = sanitizeStem8(stem || cube.title);
+    updateOutputUi();
     runSolve();
   }
 
@@ -529,7 +900,7 @@
           const cube = RltSolver.parseHaldRgba(cx.getImageData(0, 0, im.width, im.height).data, im.width, im.height, stem);
           handleLutLoaded(cube, stem);
         } catch (err) {
-          setStatus(err.message, "err");
+          setStatus(err && err.message ? err.message : String(err), "err");
         }
       };
       im.onerror = () => setStatus("Could not decode PNG image.", "err");
@@ -541,7 +912,7 @@
           const cube = RltSolver.parseCube(String(reader.result), stem);
           handleLutLoaded(cube, stem);
         } catch (err) {
-          setStatus(err.message, "err");
+          setStatus(err && err.message ? err.message : String(err), "err");
         }
       };
       reader.readAsText(file);
@@ -563,10 +934,23 @@
   });
 
   selSpace.addEventListener("change", runSolve);
-  inpLabel.addEventListener("input", () => { paintMode(); });
+  selTarget.addEventListener("change", updateOutputUi);
+  inpLabel.addEventListener("input", () => {
+    paintMode();
+    updateOutputUi();
+  });
+  inpFname.addEventListener("input", updateOutputUi);
   inpFname.addEventListener("change", () => {
-    const fn = sanitize83Input();
-    if (!btnDownload.disabled) btnDownload.textContent = "Download " + fn + " (1,528 bytes)";
+    inpFname.value = sanitizeStem8(inpFname.value || inpLabel.value);
+    updateOutputUi();
+  });
+
+  btnResetSlots.addEventListener("click", () => {
+    exportedSlots = {};
+    saveExportedSlots();
+    selTarget.value = "lut-01";
+    refreshSlotDropdownLabels();
+    updateOutputUi();
   });
 
   document.getElementById("curves-file").addEventListener("change", e => {
@@ -581,31 +965,50 @@
         document.getElementById("curves-status").textContent = "Loaded custom camera curves (" + f.name + ").";
         runSolve();
       } catch (err) {
-        document.getElementById("curves-status").textContent = "Invalid curves.json: " + err.message;
+        document.getElementById("curves-status").textContent = "Invalid curves.json: " + (err && err.message ? err.message : String(err));
       }
     };
     r.readAsText(f);
   });
 
+  function buildCurrentRltAndYml() {
+    const target = selTarget.value;
+    const label = sanitizeRecipeName(inpLabel.value || currentCube.title);
+    const stem = sanitizeStem8(inpFname.value || label);
+    inpLabel.value = label;
+    inpFname.value = stem;
+    const rltBytes = RltSolver.encodeRlt(target, label, currentFit.gamma96, currentFit.matrixQ14, currentFit.deltaI8);
+    const ymlBytes = isCustomSlot(target) ? new TextEncoder().encode(buildRecipeYaml(label, target)) : null;
+    return { target, label, stem, rltBytes, ymlBytes };
+  }
+
   btnDownload.addEventListener("click", () => {
     if (!currentFit) return;
-    const fn = sanitize83Input();
-    const bytes = RltSolver.encodeRlt(
-      selTarget.value,
-      inpLabel.value || currentCube.title,
-      currentFit.gamma96,
-      currentFit.matrixQ14,
-      currentFit.deltaI8
-    );
-    const blob = new Blob([bytes], { type: "application/octet-stream" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fn;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const { target, label, stem, rltBytes, ymlBytes } = buildCurrentRltAndYml();
+    if (ymlBytes) {
+      const zipBytes = buildZip([
+        { name: "LUTS/" + stem + ".RLT", data: rltBytes },
+        { name: "RECIPES/" + stem + ".YML", data: ymlBytes },
+      ]);
+      triggerDownload(zipBytes, stem + ".ZIP", "application/zip");
+    } else {
+      triggerDownload(rltBytes, stem + ".RLT", "application/octet-stream");
+    }
+    recordExportAndAdvance(target, stem, label);
+  });
+
+  btnDlRlt.addEventListener("click", () => {
+    if (!currentFit) return;
+    const { target, label, stem, rltBytes } = buildCurrentRltAndYml();
+    triggerDownload(rltBytes, stem + ".RLT", "application/octet-stream");
+    recordExportAndAdvance(target, stem, label);
+  });
+
+  btnDlYml.addEventListener("click", () => {
+    if (!currentFit) return;
+    const { stem, ymlBytes } = buildCurrentRltAndYml();
+    if (!ymlBytes) return;
+    triggerDownload(ymlBytes, stem + ".YML", "text/yaml;charset=utf-8");
   });
 
   // Sample photo buttons & user photo upload
@@ -632,6 +1035,11 @@
     });
   });
 
+  // Initialize slot state cleanly
+  refreshSlotDropdownLabels();
+  const initialFree = nextFreeCustomSlot("lut-16");
+  if (initialFree) selTarget.value = initialFree;
+  updateOutputUi();
   loadPreviewImage("compare/img/cap_sony_stock.jpg");
 })();
 </script>
