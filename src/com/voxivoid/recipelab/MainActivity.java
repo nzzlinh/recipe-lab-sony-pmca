@@ -134,6 +134,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     private boolean ispKnown, ispRunning, ispQueued;            // ispLive is known · the helper is running · the rows changed meanwhile
     private IspProfiles.Look ispRunningLook;                    // the look the running helper applies
     private int ispPolls, ispResends;
+    private boolean ispScanToast;
     private String ispCmd;                                      // the running helper's command line, sent again when the shell dropped it
     private final Runnable ispApplySoon = new Runnable() { public void run() { ispSync(true); } };
     /** the live look a moment after the wheel stops: a spin sends the camera only the recipe it stopped on */
@@ -614,7 +615,16 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     public void surfaceCreated(SurfaceHolder h) {
-        try { camera.setPreviewDisplay(h); camera.startPreview(); }
+        if (camera == null) return;
+        try {
+            camera.setPreviewDisplay(h);
+            camera.startPreview();
+            // Newer bodies (e.g. A6500) can ignore or reset preview parameters set before startPreview():
+            // clear the cache and re-apply once the live stream is running so ISP/style looks update immediately.
+            previewSent = null;
+            if (Params.look(edit) != null) ispKnown = false;
+            applyPreview();
+        }
         catch (Throwable t) { previewOk = false; previewErr = String.valueOf(t); logPreview("preview did not start: " + previewErr); render(); }
     }
     public void surfaceChanged(SurfaceHolder h, int f, int w, int hh) {}
@@ -1036,7 +1046,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     // ------------------------------------------------------------ Picture profile: the root helper writes the ISP
-    private static final int ISP_SETTLE_MS = 1000, ISP_POLL_MS = 250;
+    private static final int ISP_SETTLE_MS = 350, ISP_POLL_MS = 250;
 
     /** the folder the helper reads its profile from and writes its log and state into */
     private File ispDir() { return new File(getFilesDir(), "isp"); }
@@ -1124,7 +1134,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             showToast(Lang.t("isp_error", String.valueOf(t.getMessage())), 0);
             return;
         }
-        ispRunning = true; ispRunningLook = l; ispPolls = 0; ispResends = 0; ispCmd = cmd;
+        ispRunning = true; ispRunningLook = l; ispPolls = 0; ispResends = 0; ispScanToast = false; ispCmd = cmd;
         handler.postDelayed(ispPoll, ISP_POLL_MS);
     }
 
@@ -1139,13 +1149,21 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             try { NativeShell.exec(ispCmd); } catch (Throwable t) {}
             handler.postDelayed(ispPoll, ISP_POLL_MS); return;
         }
-        if (IspProfiles.keepWaiting(text, ispPolls)) { handler.postDelayed(ispPoll, ISP_POLL_MS); return; }
+        if (IspProfiles.keepWaiting(text, ispPolls)) {
+            if (!ispScanToast && text != null && ispPolls == 6) {
+                ispScanToast = true;
+                showToast("Scanning camera RAM (first run)...", 6000);
+            }
+            handler.postDelayed(ispPoll, ISP_POLL_MS); return;
+        }
         ispRunning = false;
+        boolean showedScan = ispScanToast;
+        ispScanToast = false;
         log(r == IspProfiles.R_OK || r == IspProfiles.R_OFF ? CardLog.INFO : CardLog.FAIL,
                 "isp " + (ispRunningLook == null ? "off" : ispRunningLook.toString()) + ": " + (text == null ? "no log" : text.trim().replace('\n', ' ')));
         String msg = null;
         switch (r) {
-            case IspProfiles.R_OK: syncState(); break;
+            case IspProfiles.R_OK: syncState(); if (showedScan) showToast("ISP ready", 2000); break;
             case IspProfiles.R_OFF: break;
             case IspProfiles.R_REFUSED: { String[] no = IspBodies.refusal(IspProfiles.resultLine(text)); msg = Lang.t(no[0], no[1]); break; }
             case IspProfiles.R_MISMATCH: msg = Lang.t("isp_mismatch"); break;
