@@ -1,10 +1,12 @@
 ---
+kind: app
 package: com.voxivoid.recipelab
-name: Recipe Lab
-author: André Domingues (voxivoid)
-desc: Film simulations and camera looks, stored in the camera
-homepage: https://recipelab.io
+name: Recipe Lab (3D LUT Fork)
+author: Linh D Nguyen (based on Recipe Lab by André Domingues)
+desc: In-camera 3-stage hardware 3D LUT film simulations and custom .cube LUTs for Sony PlayMemories cameras
+homepage: https://nzzlinh.github.io/recipe-lab-sony-pmca/
+cert_sha256: 3b36610943e76bdcd90f0b32160de3110221af52d525635b3e2845dfd39009bc
 release:
   type: github
-  user: voxivoid
+  user: nzzlinh
   repo: recipe-lab-sony-pmca

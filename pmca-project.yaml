@@ -1,0 +1,8 @@
+format: 1
+name: Recipe Lab (3D LUT Fork) + Online .cube Converter
+summary: In-camera 3-stage hardware 3D LUT film simulations, Fujifilm-style dual-dial UI, and browser .cube to .RLT converter for Sony PlayMemories cameras
+category: app
+cameras: ILCE-6000, ILCE-6300, ILCE-6500, ILCE-5100, ILCE-5000, ILCE-7, ILCE-7R, ILCE-7S, ILCE-7M2, ILCE-7RM2, ILCE-7SM2, DSC-RX100M3, DSC-RX100M4, DSC-RX100M5, DSC-HX60V
+platforms: camera, web, android
+author: Linh D Nguyen (based on Recipe Lab by André Domingues)
+homepage: https://nzzlinh.github.io/recipe-lab-sony-pmca/
