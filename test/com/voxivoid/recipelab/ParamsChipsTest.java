@@ -223,8 +223,8 @@ class ParamsChipsTest {
         step(e, R_GAMMA, +1, Q_FINE);
         assertEquals(IspProfiles.SLOG2, e[R_GAMMA]);
         step(e, R_GAMMA, -1, Q_FINE); step(e, R_GAMMA, -1, Q_FINE);
-        assertEquals(IspProfiles.CANON_FAITHFUL, e[R_GAMMA], "a choice: wraps through Off");
-        assertEquals("Canon Faithful", fmt(R_GAMMA, e[R_GAMMA], e));
+        assertEquals(IspProfiles.BW_ILFORD_PANF50, e[R_GAMMA], "a choice: wraps through Off");
+        assertEquals("Ilford Pan F 50", fmt(R_GAMMA, e[R_GAMMA], e));
         assertEquals("ITU709", fmt(R_GAMMA, IspProfiles.ITU709_800, e), "a withdrawn curve says what it applies");
         assertEquals("HLG", fmt(R_GAMMA, IspProfiles.HLG, e));
         int[] c = factoryRows();

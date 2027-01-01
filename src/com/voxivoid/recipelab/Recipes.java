@@ -137,10 +137,10 @@ public class Recipes {
         fujiSim("Pro Neg Hi",           IspProfiles.FUJI_PRO_NEG_HI,     IspProfiles.G_FUJI_PRO_NEG_HI,     0, 0),
         fujiSim("Eterna",               IspProfiles.FUJI_ETERNA,         IspProfiles.G_FUJI_ETERNA,         0, 0),
         fujiSim("Eterna Bleach Bypass", IspProfiles.FUJI_BLEACH_BYPASS,  IspProfiles.G_FUJI_BLEACH_BYPASS,  0, 0),
-        new Recipe(FSIM,  "Acros",                               MONO,     0,  1,  1, AUTO, 0,     0,  0),
-        new Recipe(FSIM,  "Acros +Ye (yellow filter)",           MONO,     0,  1,  1, K,    4000,  0,  0),
-        new Recipe(FSIM,  "Acros +R (red filter)",               MONO,     0,  0,  0, K,    2500,  0,  0,  7,  0, 6),   // HC Mono: deep blacks, dramatic sky
-        new Recipe(FSIM,  "Acros +G (green filter)",             MONO,     0,  1,  1, K,    5600,  0,  4),
+        ispLook(FSIM,  "Acros",                     IspProfiles.BW_ACROS,        IspProfiles.G_BW_ACROS),
+        ispLook(FSIM,  "Acros +Ye (yellow filter)", IspProfiles.BW_ACROS_YE,     IspProfiles.G_BW_ACROS_YE),
+        ispLook(FSIM,  "Acros +R (red filter)",     IspProfiles.BW_ACROS_R,      IspProfiles.G_BW_ACROS_R),
+        ispLook(FSIM,  "Acros +G (green filter)",   IspProfiles.BW_ACROS_G,      IspProfiles.G_BW_ACROS_G),
         new Recipe(FSIM,  "Sepia",                               SEPIA,    0,  0,  0, AUTO, 0,     0,  0),
         // ---- Fujifilm film stocks (hardware ISP 96-knot gamma + 3x3 matrix + 5x9x9 3D LUT; DRO off)
         ispLook(FFILM, "Fuji Pro 400H",     IspProfiles.FFILM_PRO_400H,     IspProfiles.G_FFILM_PRO_400H),
@@ -160,9 +160,9 @@ public class Recipes {
         ispLook(KODAK, "Kodachrome 64",                     IspProfiles.KODAK_KODACHROME_64, IspProfiles.G_KODAK_KODACHROME_64),
         ispLook(KODAK, "Kodak Vision3 500T (daylight)",     IspProfiles.KODAK_VISION3_500T,  IspProfiles.G_KODAK_VISION3_500T, K, 3200),
         ispLook(KODAK, "Kodak Vision 200T (Asteroid City)", IspProfiles.KODAK_VISION_200T,   IspProfiles.G_KODAK_VISION_200T),
-        new Recipe(KODAK, "Kodak Tri-X 400",                     MONO,     0,  2,  2, AUTO, 0,     0,  0,  0,  1, 6),
-        new Recipe(KODAK, "Kodak T-Max",                         MONO,     0,  2,  3, AUTO, 0,     0,  0,  0,  0, 6),
-        new Recipe(KODAK, "Kodak Tri-X 1600 (pushed)",           MONO,     0,  0,  0, AUTO, 0,     0,  0,  7,  1, 6),   // HC Mono
+        ispLook(KODAK, "Kodak Tri-X 400",           IspProfiles.BW_TRIX_400,     IspProfiles.G_BW_TRIX_400),
+        ispLook(KODAK, "Kodak T-Max",               IspProfiles.BW_TMAX,         IspProfiles.G_BW_TMAX),
+        ispLook(KODAK, "Kodak Tri-X 1600 (pushed)", IspProfiles.BW_TRIX_1600,    IspProfiles.G_BW_TRIX_1600),
         // ---- Cine
         new Recipe(CINE,  "Cinestill 50D (Blue Velvet)",         STD,     -2, -1,  0, K,    5500, -1, -1),   // faded, near-neutral, a touch cool and magenta
         new Recipe(CINE,  "Cinestill 800T",                      NEUTRAL,  0,  0,  0, K,    3200,  0, -1,  0,  1, 6),
@@ -174,14 +174,14 @@ public class Recipes {
         ispLook(RICOH, "GR Bleach Bypass",  IspProfiles.GR_BLEACH_BYPASS,   IspProfiles.G_GR_BLEACH_BYPASS),
         ispLook(RICOH, "GR Retro",          IspProfiles.GR_RETRO,           IspProfiles.G_GR_RETRO),
         ispLook(RICOH, "GR Cross Process",  IspProfiles.GR_CROSS_PROCESS,   IspProfiles.G_GR_CROSS_PROCESS),
-        new Recipe(RICOH, "GR Hi-Contrast B&W",                  MONO,     0,  3,  1, AUTO, 0,     0,  0,  7,  0, 6),
-        new Recipe(RICOH, "GR Hard Monotone",                    MONO,     0,  2,  2, AUTO, 0,     0,  0),
-        new Recipe(RICOH, "GR Soft Monotone",                    MONO,     0, -2, -1, AUTO, 0,     0,  0),
+        ispLook(RICOH, "GR Hi-Contrast B&W",        IspProfiles.BW_GR_HICON,     IspProfiles.G_BW_GR_HICON),
+        ispLook(RICOH, "GR Hard Monotone",          IspProfiles.BW_GR_HARD,      IspProfiles.G_BW_GR_HARD),
+        ispLook(RICOH, "GR Soft Monotone",          IspProfiles.BW_GR_SOFT,      IspProfiles.G_BW_GR_SOFT),
         // ---- Leica (Q3 43 Leica Looks telemetry + 244-pair Leica RAW color science on hardware ISP)
         ispLook(LEICA, "Leica Contemporary",IspProfiles.LEICA_CONTEMPORARY, IspProfiles.G_LEICA_CONTEMPORARY),
         ispLook(LEICA, "Leica Classic",     IspProfiles.LEICA_CLASSIC,      IspProfiles.G_LEICA_CLASSIC),
         ispLook(LEICA, "Leica Eternal",     IspProfiles.LEICA_ETERNAL,      IspProfiles.G_LEICA_ETERNAL),
-        new Recipe(LEICA, "Leica Monochrom",                     MONO,     0,  2,  1, AUTO, 0,     0,  0),
+        ispLook(LEICA, "Leica Monochrom",           IspProfiles.BW_LEICA_MONO,   IspProfiles.G_BW_LEICA_MONO),
         // ---- Hasselblad (Phocus-measured HNCS X2D II DCP on hardware ISP)
         ispLook(HASSEL,"Hasselblad HNCS Natural", IspProfiles.HASSEL_HNCS,  IspProfiles.G_HASSEL_HNCS),
         // ---- Canon / Nikon (Canon Standard/Portrait/Faithful fitted to hardware ISP 96-knot gamma + 3x3 matrix + 5x9x9 3D LUT)
@@ -191,7 +191,7 @@ public class Recipes {
         new Recipe(CANIK, "Nikon Flat",                          NEUTRAL, -3, -3, -1, AUTO, 0,     0,  0,  0,  0, 5),
         new Recipe(CANIK, "Nikon Vivid",                         VIVID,    1,  1,  1, AUTO, 0,     0,  0),
         // ---- Panasonic / Olympus
-        new Recipe(PANOLY,"Pana L.Monochrome D",                 MONO,     0,  3,  1, AUTO, 0,     0,  0),
+        ispLook(PANOLY,"Pana L.Monochrome D",       IspProfiles.BW_PANA_LMONO_D, IspProfiles.G_BW_PANA_LMONO_D),
         new Recipe(PANOLY,"Pana L.ClassicNeo",                   NEUTRAL, -3, -1,  0, AUTO, 0,     2,  0,  0,  1, 6),
         new Recipe(PANOLY,"Olympus Pop Art",                     VIVID,    3,  3,  0, AUTO, 0,     0,  0),
         new Recipe(PANOLY,"Olympus Pale & Light",                LIGHT,   -3, -2,  0, AUTO, 0,     0,  0,  0,  2, 6),
@@ -199,12 +199,12 @@ public class Recipes {
         new Recipe(OTHER, "Agfa Vista 200",                      STD,      2,  1,  0, AUTO, 0,     2, -1,  0,  1, 6),
         new Recipe(OTHER, "Agfa Ultra 100",                      VIVID,    3,  1,  0, AUTO, 0,     0,  0),
         new Recipe(OTHER, "Polaroid / Instax",                   STD,     -3, -2,  0, AUTO, 0,     1, -2,  4,  1, 6),
-        // ---- Ilford
-        new Recipe(ILFORD,"Ilford HP5",                          MONO,     0,  1,  0, AUTO, 0,     0,  0,  0,  1, 6),
-        new Recipe(ILFORD,"Ilford FP4",                          MONO,     0,  1,  1, AUTO, 0,     0,  0),
-        new Recipe(ILFORD,"Ilford Delta 100",                    MONO,     0,  1,  1, AUTO, 0,     0,  0),
-        new Recipe(ILFORD,"Ilford Delta 3200",                   MONO,     0,  3, -2, AUTO, 0,     0,  0,  0,  2, 6),
-        new Recipe(ILFORD,"Ilford Pan F 50",                     MONO,     0,  2,  2, AUTO, 0,     0,  0),
+        // ---- Ilford (hardware ISP 96-knot B&W film H&D curves + optical channel-mixer matrices; DRO off)
+        ispLook(ILFORD,"Ilford HP5",                IspProfiles.BW_ILFORD_HP5,        IspProfiles.G_BW_ILFORD_HP5),
+        ispLook(ILFORD,"Ilford FP4",                IspProfiles.BW_ILFORD_FP4,        IspProfiles.G_BW_ILFORD_FP4),
+        ispLook(ILFORD,"Ilford Delta 100",          IspProfiles.BW_ILFORD_DELTA_100,  IspProfiles.G_BW_ILFORD_DELTA_100),
+        ispLook(ILFORD,"Ilford Delta 3200",         IspProfiles.BW_ILFORD_DELTA_3200, IspProfiles.G_BW_ILFORD_DELTA_3200),
+        ispLook(ILFORD,"Ilford Pan F 50",           IspProfiles.BW_ILFORD_PANF50,     IspProfiles.G_BW_ILFORD_PANF50),
         // ---- Pic Profiles: picture profiles (A6000 firmware 3.21): the published curves and gamuts, DRO off so nothing reshapes the curve
         profile("S-Log2",       IspProfiles.SLOG2,  IspProfiles.SGAMUT3),
         profile("S-Log3 Cine",  IspProfiles.SLOG3,  IspProfiles.SGAMUT3_CINE),

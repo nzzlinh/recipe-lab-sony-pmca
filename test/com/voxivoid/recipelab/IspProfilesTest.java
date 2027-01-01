@@ -500,5 +500,46 @@ class IspProfilesTest {
         for (byte v : dBoost) assertTrue(v >= -64 && v <= 63, "boosted 3D LUT delta out of 7-bit range: " + v);
     }
 
+    @Test void bwHardwareCurvesAndChannelMixersAreValid() {
+        int count = IspProfiles.CURVES - IspProfiles.BW_ACROS;
+        assertEquals(17, count);
+        assertEquals(count, IspProfiles.GAMUTS - IspProfiles.G_BW_ACROS);
+        for (int i = 0; i < count; i++) {
+            int c = IspProfiles.BW_ACROS + i;
+            int g = IspProfiles.G_BW_ACROS + i;
+            assertTrue(IspProfiles.isBwCurve(c), IspProfiles.CURVE_CODES[c]);
+            assertTrue(IspProfiles.isBwGamut(g), IspProfiles.GAMUT_CODES[g]);
+            assertTrue(IspProfiles.isTable(c));
+            assertTrue(IspProfiles.isMatrixTable(g));
+            assertEquals(g, IspProfiles.defaultGamut(c));
+            assertEquals(c, IspProfiles.curveFromStored(IspProfiles.storedCurve(c)));
+            assertEquals(g, IspProfiles.gamutFromStored(IspProfiles.storedGamut(g)));
+            assertNull(IspLut3D.deltas(g), "B&W hardware stock uses Stage 1+2 only unless overridden");
+
+            IspProfiles.Look l = new IspProfiles.Look(c, g);
+            assertNull(l.problem());
+            int[] curve = IspProfiles.gamma(l);
+            int[] q = IspProfiles.matrixQ14(l);
+            for (int k = 0; k < 96; k++) {
+                assertTrue(curve[k] >= 0 && curve[k] <= 1023);
+                if (k > 0) assertTrue(curve[k] >= curve[k - 1]);
+            }
+            for (int r = 0; r < 3; r++) {
+                assertEquals(16384, q[r * 3] + q[r * 3 + 1] + q[r * 3 + 2], IspProfiles.GAMUT_CODES[g]);
+                for (int col = 0; col < 3; col++)
+                    assertEquals(q[col], q[r * 3 + col], "achromatic channel mixer rows must match: " + IspProfiles.GAMUT_CODES[g]);
+            }
+            byte[] enc = IspProfiles.encode(l);
+            assertEquals(IspProfiles.FILE_SIZE, enc.length, "v1 (Stage 1+2) encode for " + l);
+            assertEquals(IspProfiles.F_GAMMA | IspProfiles.F_MATRIX, le(enc, 8));
+        }
+        // Optical filter ordering: Acros +R boosts red weight above neutral Acros, Acros +G boosts green weight
+        int[] mNeutral = IspProfiles.matrixQ14(new IspProfiles.Look(IspProfiles.BW_ACROS, IspProfiles.G_BW_ACROS));
+        int[] mRed = IspProfiles.matrixQ14(new IspProfiles.Look(IspProfiles.BW_ACROS_R, IspProfiles.G_BW_ACROS_R));
+        int[] mGreen = IspProfiles.matrixQ14(new IspProfiles.Look(IspProfiles.BW_ACROS_G, IspProfiles.G_BW_ACROS_G));
+        assertTrue(mRed[0] > mNeutral[0] && mRed[2] < mNeutral[2], "red filter boosts R and darkens B");
+        assertTrue(mGreen[1] > mNeutral[1], "green filter boosts G");
+    }
+
     private static int le(byte[] b, int o) { return (b[o] & 0xFF) | (b[o + 1] & 0xFF) << 8 | (b[o + 2] & 0xFF) << 16 | b[o + 3] << 24; }
 }

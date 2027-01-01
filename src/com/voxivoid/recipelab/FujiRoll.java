@@ -38,7 +38,8 @@ final class FujiRoll {
 
     /** Exact disjoint partition of built-in recipes into the 5 built-in rolls (FUJI, FILM, BRND, B&W, SONY). */
     static int builtInCategory(Recipes.Recipe r) {
-        if (r.style == Recipes.MONO || r.pe == Recipes.PE_HCMONO || r.group == 11) return CAT_BW;
+        if (r.style == Recipes.MONO || r.pe == Recipes.PE_HCMONO || r.group == 11
+                || (r.look != null && IspProfiles.isBwCurve(r.look.curve))) return CAT_BW;
         switch (r.group) {
             case 1: return CAT_FUJI;
             case 2: case 3: case 4: case 10: return CAT_FILM;
@@ -146,6 +147,23 @@ final class FujiRoll {
                 case IspProfiles.SLOG3: return "SL3";
                 case IspProfiles.ITU709: return "709";
                 case IspProfiles.HLG: return "HLG";
+                case IspProfiles.BW_ACROS: return "A";
+                case IspProfiles.BW_ACROS_YE: return "AYe";
+                case IspProfiles.BW_ACROS_R: return "AR";
+                case IspProfiles.BW_ACROS_G: return "AG";
+                case IspProfiles.BW_TRIX_400: return "TX4";
+                case IspProfiles.BW_TMAX: return "TMX";
+                case IspProfiles.BW_TRIX_1600: return "TX16";
+                case IspProfiles.BW_GR_HICON: return "GRHC";
+                case IspProfiles.BW_GR_HARD: return "GRHM";
+                case IspProfiles.BW_GR_SOFT: return "GRSM";
+                case IspProfiles.BW_LEICA_MONO: return "MONO";
+                case IspProfiles.BW_PANA_LMONO_D: return "LMD";
+                case IspProfiles.BW_ILFORD_HP5: return "HP5";
+                case IspProfiles.BW_ILFORD_FP4: return "FP4";
+                case IspProfiles.BW_ILFORD_DELTA_100: return "D100";
+                case IspProfiles.BW_ILFORD_DELTA_3200: return "D32";
+                case IspProfiles.BW_ILFORD_PANF50: return "PF50";
             }
         }
         String n = r.name == null ? "" : r.name;
@@ -189,7 +207,8 @@ final class FujiRoll {
     static int stripeColor(Recipes.Recipe r) {
         if (r == null) return 0xFFF2B85C;
         if (r.isCustom()) return 0xFFF25C2A;                         // studio coral-orange for user LUTs
-        if (r.style == Recipes.MONO || r.pe == Recipes.PE_HCMONO || r.group == 11) return 0xFFB8C0CC;
+        if (r.style == Recipes.MONO || r.pe == Recipes.PE_HCMONO || r.group == 11
+                || (r.look != null && IspProfiles.isBwCurve(r.look.curve))) return 0xFFB8C0CC;
         if (r.look != null) {
             switch (r.look.curve) {
                 case IspProfiles.FUJI_PROVIA: return 0xFF73AFE6;

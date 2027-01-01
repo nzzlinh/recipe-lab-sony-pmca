@@ -62,23 +62,22 @@ class ParamsWritesTest {
     }
 
     @Test void switchingToKelvinWritesTheColourTemperaturePairEvenWhenFineTuneIsUnchanged() {
-        // Acros +R: mono, HC Mono effect, 2500K, no fine tune -- the K pair must still be written or the camera applies stale AWB values
+        // Vision3 500T (daylight): 3200K, no fine tune, DRO off -- the K pair must still be written or the camera applies stale AWB values
         assertEquals(Arrays.asList(
-                w(ID_STYLE, Recipes.MONO),
-                w(ID_PE, Recipes.PE_HCMONO),
-                w(ID_WB_MODE, WB_KELVIN), w(ID_WB_TEMP, 25),
+                w(ID_WB_MODE, WB_KELVIN), w(ID_WB_TEMP, 32),
                 w(ID_WB_AB, 0), w(ID_WB_AB_K, 0),
-                w(ID_WB_GM, 0), w(ID_WB_GM_K, 0)),
-                writesFromFactory("Acros +R (red filter)", Q_FINE));
+                w(ID_WB_GM, 0), w(ID_WB_GM_K, 0),
+                w(ID_DRO, 0), w(ID_DRO_LVL, 1)),
+                writesFromFactory("Kodak Vision3 500T (daylight)", Q_FINE));
     }
 
     @Test void anEffectOverARawBaseAlsoSwitchesTheCameraToJpegFine() {
-        List<Write> ws = writesFromFactory("Acros +R (red filter)", Q_RAW);
+        List<Write> ws = writesFromFactory("Sony SH (soft high-key)", Q_RAW);
         // cur says JPEG Fine (factoryRows), the staged quality is JPEG Fine too -- no quality write
         assertFalse(ws.contains(w(ID_QFMT, 0)));
 
         int[] cur = factoryRows(); cur[R_QUAL] = Q_RAW;
-        int[] edit = staged(Fixtures.recipe("Acros +R (red filter)"), cur, Q_RAW);
+        int[] edit = staged(Fixtures.recipe("Sony SH (soft high-key)"), cur, Q_RAW);
         assertEquals(Q_FINE, edit[R_QUAL]);
         ws = writes(cur, edit, 0);
         assertEquals(Arrays.asList(w(ID_QFMT, 0), w(ID_QFMT2, 0), w(ID_QJPG, 1), w(ID_QJPG2, 1)), ws.subList(ws.size() - 4, ws.size()),
@@ -136,9 +135,9 @@ class ParamsWritesTest {
 
     @Test void stagingAKelvinRecipeConvertsToHundreds() {
         int[] edit = factoryRows();
-        Params.stage(Fixtures.recipe("Acros +Ye (yellow filter)"), edit);
+        Params.stage(Fixtures.recipe("Classic Cinema"), edit);
         assertEquals(WB_KELVIN, edit[R_WBMODE]);
-        assertEquals(40, edit[R_KELVIN]);
+        assertEquals(60, edit[R_KELVIN]);
     }
 
     /** Store every recipe over a factory camera, read the store back: it must say what was staged. */

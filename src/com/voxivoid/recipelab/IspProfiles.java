@@ -38,7 +38,12 @@ final class IspProfiles {
             CANON_STANDARD = 48, CANON_PORTRAIT = 49, CANON_FAITHFUL = 50,
             LUT_01 = 51, LUT_02 = 52, LUT_03 = 53, LUT_04 = 54, LUT_05 = 55, LUT_06 = 56, LUT_07 = 57, LUT_08 = 58,
             LUT_09 = 59, LUT_10 = 60, LUT_11 = 61, LUT_12 = 62, LUT_13 = 63, LUT_14 = 64, LUT_15 = 65, LUT_16 = 66,
-            CURVES = 67;
+            BW_ACROS = 67, BW_ACROS_YE = 68, BW_ACROS_R = 69, BW_ACROS_G = 70,
+            BW_TRIX_400 = 71, BW_TMAX = 72, BW_TRIX_1600 = 73, BW_GR_HICON = 74,
+            BW_GR_HARD = 75, BW_GR_SOFT = 76, BW_LEICA_MONO = 77, BW_PANA_LMONO_D = 78,
+            BW_ILFORD_HP5 = 79, BW_ILFORD_FP4 = 80, BW_ILFORD_DELTA_100 = 81, BW_ILFORD_DELTA_3200 = 82,
+            BW_ILFORD_PANF50 = 83,
+            CURVES = 84;
     /** number of curves in share-link version 2 (frozen); newer curves encode as version 3 */
     static final int V2_CURVES = 12;
     /** the file's spelling of each curve (frozen) and what the chip shows (canonical names, no language translates them) */
@@ -56,7 +61,12 @@ final class IspProfiles {
             "kodak-kodachrome-64", "kodak-vision3-500t", "kodak-vision-200t",
             "canon-standard", "canon-portrait", "canon-faithful",
             "lut-01", "lut-02", "lut-03", "lut-04", "lut-05", "lut-06", "lut-07", "lut-08",
-            "lut-09", "lut-10", "lut-11", "lut-12", "lut-13", "lut-14", "lut-15", "lut-16" };
+            "lut-09", "lut-10", "lut-11", "lut-12", "lut-13", "lut-14", "lut-15", "lut-16",
+            "bw-acros", "bw-acros-ye", "bw-acros-r", "bw-acros-g",
+            "bw-trix-400", "bw-tmax", "bw-trix-1600", "bw-gr-hicon",
+            "bw-gr-hard", "bw-gr-soft", "bw-leica-mono", "bw-pana-lmono-d",
+            "bw-ilford-hp5", "bw-ilford-fp4", "bw-ilford-delta-100", "bw-ilford-delta-3200",
+            "bw-ilford-panf50" };
     private static final String[] CURVE_LABEL = { null, "S-Log2", "S-Log3", "ITU709", "HLG",
             "Movie", "Still", "Cine1", "Cine2", "Cine3", "Cine4", "ITU709(800%)",
             "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
@@ -71,7 +81,12 @@ final class IspProfiles {
             "Kodachrome 64", "Kodak Vision3 500T", "Kodak Vision 200T",
             "Canon Standard", "Canon Portrait", "Canon Faithful",
             "LUT 01", "LUT 02", "LUT 03", "LUT 04", "LUT 05", "LUT 06", "LUT 07", "LUT 08",
-            "LUT 09", "LUT 10", "LUT 11", "LUT 12", "LUT 13", "LUT 14", "LUT 15", "LUT 16" };
+            "LUT 09", "LUT 10", "LUT 11", "LUT 12", "LUT 13", "LUT 14", "LUT 15", "LUT 16",
+            "Acros", "Acros +Ye", "Acros +R", "Acros +G",
+            "Kodak Tri-X 400", "Kodak T-Max", "Kodak Tri-X 1600", "GR Hi-Contrast B&W",
+            "GR Hard Monotone", "GR Soft Monotone", "Leica Monochrom", "Pana L.Monochrome D",
+            "Ilford HP5", "Ilford FP4", "Ilford Delta 100", "Ilford Delta 3200",
+            "Ilford Pan F 50" };
 
     /** colour modes (gamuts): CAMERA keeps the camera's colour (BT.709); from G_FUJI_PROVIA on, fitted 3x3 colour-science matrices */
     static final int CAMERA = 0, SGAMUT3 = 1, SGAMUT3_CINE = 2, BT2020 = 3,
@@ -88,7 +103,12 @@ final class IspProfiles {
             G_CANON_STANDARD = 40, G_CANON_PORTRAIT = 41, G_CANON_FAITHFUL = 42,
             G_LUT_01 = 43, G_LUT_02 = 44, G_LUT_03 = 45, G_LUT_04 = 46, G_LUT_05 = 47, G_LUT_06 = 48, G_LUT_07 = 49, G_LUT_08 = 50,
             G_LUT_09 = 51, G_LUT_10 = 52, G_LUT_11 = 53, G_LUT_12 = 54, G_LUT_13 = 55, G_LUT_14 = 56, G_LUT_15 = 57, G_LUT_16 = 58,
-            GAMUTS = 59;
+            G_BW_ACROS = 59, G_BW_ACROS_YE = 60, G_BW_ACROS_R = 61, G_BW_ACROS_G = 62,
+            G_BW_TRIX_400 = 63, G_BW_TMAX = 64, G_BW_TRIX_1600 = 65, G_BW_GR_HICON = 66,
+            G_BW_GR_HARD = 67, G_BW_GR_SOFT = 68, G_BW_LEICA_MONO = 69, G_BW_PANA_LMONO_D = 70,
+            G_BW_ILFORD_HP5 = 71, G_BW_ILFORD_FP4 = 72, G_BW_ILFORD_DELTA_100 = 73, G_BW_ILFORD_DELTA_3200 = 74,
+            G_BW_ILFORD_PANF50 = 75,
+            GAMUTS = 76;
     /** number of colour modes in share-link version 2 (frozen); newer modes encode as version 3 */
     static final int V2_GAMUTS = 4;
 
@@ -133,7 +153,12 @@ final class IspProfiles {
             "kodak-kodachrome-64", "kodak-vision3-500t", "kodak-vision-200t",
             "canon-standard", "canon-portrait", "canon-faithful",
             "lut-01", "lut-02", "lut-03", "lut-04", "lut-05", "lut-06", "lut-07", "lut-08",
-            "lut-09", "lut-10", "lut-11", "lut-12", "lut-13", "lut-14", "lut-15", "lut-16" };
+            "lut-09", "lut-10", "lut-11", "lut-12", "lut-13", "lut-14", "lut-15", "lut-16",
+            "bw-acros", "bw-acros-ye", "bw-acros-r", "bw-acros-g",
+            "bw-trix-400", "bw-tmax", "bw-trix-1600", "bw-gr-hicon",
+            "bw-gr-hard", "bw-gr-soft", "bw-leica-mono", "bw-pana-lmono-d",
+            "bw-ilford-hp5", "bw-ilford-fp4", "bw-ilford-delta-100", "bw-ilford-delta-3200",
+            "bw-ilford-panf50" };
     private static final String[] GAMUT_LABEL = { "ITU709 Matrix", "S-Gamut3", "S-Gamut3.Cine", "BT.2020",
             "Fuji Provia", "Fuji Velvia", "Fuji Astia", "Fuji Classic Chrome", "Fuji Classic Neg",
             "Fuji Nostalgic Neg", "Fuji Reala Ace", "Fuji Pro Neg Std", "Fuji Pro Neg Hi",
@@ -147,7 +172,12 @@ final class IspProfiles {
             "Kodachrome 64", "Kodak Vision3 500T", "Kodak Vision 200T",
             "Canon Standard", "Canon Portrait", "Canon Faithful",
             "LUT 01", "LUT 02", "LUT 03", "LUT 04", "LUT 05", "LUT 06", "LUT 07", "LUT 08",
-            "LUT 09", "LUT 10", "LUT 11", "LUT 12", "LUT 13", "LUT 14", "LUT 15", "LUT 16" };
+            "LUT 09", "LUT 10", "LUT 11", "LUT 12", "LUT 13", "LUT 14", "LUT 15", "LUT 16",
+            "Acros", "Acros +Ye", "Acros +R", "Acros +G",
+            "Kodak Tri-X 400", "Kodak T-Max", "Kodak Tri-X 1600", "GR Hi-Contrast B&W",
+            "GR Hard Monotone", "GR Soft Monotone", "Leica Monochrom", "Pana L.Monochrome D",
+            "Ilford HP5", "Ilford FP4", "Ilford Delta 100", "Ilford Delta 3200",
+            "Ilford Pan F 50" };
 
     /** black gamma ranges: the share of the output it reshapes, as Sony's Narrow / Middle / Wide */
     static final int NARROW = 0, MIDDLE = 1, WIDE = 2;
@@ -495,14 +525,114 @@ final class IspProfiles {
         CANON_STANDARD_TABLE, CANON_PORTRAIT_TABLE, CANON_FAITHFUL_TABLE
     };
 
+    /** Hardware 96-knot B&W film H&D tone curves (generated by tools/gen-bw-isp.py). */
+    private static final int[] BW_ACROS_TABLE = {
+        26, 40, 55, 72, 89, 105, 119, 134, 147, 161, 173, 186, 198, 210, 221, 232, 243, 254, 264, 274, 284, 294, 303, 313,
+        322, 331, 340, 348, 357, 365, 373, 381, 397, 411, 426, 440, 454, 467, 480, 492, 505, 517, 528, 540, 551, 561, 572, 582,
+        603, 622, 641, 659, 676, 693, 709, 724, 739, 753, 766, 780, 793, 805, 818, 830, 853, 874, 892, 908, 921, 933, 944, 953,
+        962, 969, 976, 982, 987, 992, 997, 1001, 1014, 1022, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_ACROS_YE_TABLE = {
+        26, 40, 55, 72, 89, 105, 119, 134, 147, 161, 173, 186, 198, 210, 221, 232, 243, 254, 264, 274, 284, 294, 303, 313,
+        322, 331, 340, 348, 357, 365, 373, 381, 397, 411, 426, 440, 454, 467, 480, 492, 505, 517, 528, 540, 551, 561, 572, 582,
+        603, 622, 641, 659, 676, 693, 709, 724, 739, 753, 766, 780, 793, 805, 818, 830, 853, 874, 892, 908, 921, 933, 944, 953,
+        962, 969, 976, 982, 987, 992, 997, 1001, 1014, 1022, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_ACROS_R_TABLE = {
+        17, 27, 39, 53, 68, 82, 96, 110, 123, 136, 149, 162, 174, 187, 199, 211, 222, 234, 245, 256, 267, 278, 289, 299,
+        309, 320, 329, 339, 349, 358, 367, 376, 394, 411, 427, 443, 459, 474, 488, 502, 516, 529, 542, 555, 567, 579, 591, 602,
+        624, 645, 665, 684, 702, 720, 737, 752, 768, 783, 797, 811, 824, 837, 849, 861, 884, 904, 921, 935, 947, 957, 966, 974,
+        981, 987, 992, 997, 1001, 1004, 1008, 1011, 1019, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_ACROS_G_TABLE = {
+        26, 40, 55, 72, 89, 105, 119, 134, 147, 161, 173, 186, 198, 210, 221, 232, 243, 254, 264, 274, 284, 294, 303, 313,
+        322, 331, 340, 348, 357, 365, 373, 381, 397, 411, 426, 440, 454, 467, 480, 492, 505, 517, 528, 540, 551, 561, 572, 582,
+        603, 622, 641, 659, 676, 693, 709, 724, 739, 753, 766, 780, 793, 805, 818, 830, 853, 874, 892, 908, 921, 933, 944, 953,
+        962, 969, 976, 982, 987, 992, 997, 1001, 1014, 1022, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_TRIX_400_TABLE = {
+        22, 34, 49, 65, 81, 97, 112, 127, 141, 155, 168, 182, 195, 207, 220, 232, 244, 256, 267, 278, 290, 300, 311, 321,
+        332, 342, 352, 361, 371, 380, 389, 398, 415, 432, 449, 464, 480, 494, 509, 523, 536, 549, 562, 575, 587, 599, 610, 621,
+        643, 664, 684, 703, 721, 738, 754, 770, 785, 800, 814, 828, 841, 854, 866, 878, 899, 917, 932, 944, 955, 965, 973, 980,
+        986, 992, 997, 1001, 1005, 1009, 1012, 1014, 1022, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_TMAX_TABLE = {
+        32, 49, 67, 87, 105, 121, 137, 152, 166, 179, 192, 204, 216, 227, 238, 249, 260, 270, 280, 289, 299, 308, 317, 326,
+        334, 343, 351, 359, 367, 375, 383, 390, 405, 419, 433, 447, 460, 472, 485, 497, 509, 520, 531, 542, 553, 563, 574, 584,
+        603, 622, 640, 658, 675, 691, 707, 722, 737, 752, 766, 779, 792, 805, 818, 830, 854, 875, 893, 909, 922, 934, 944, 953,
+        962, 969, 976, 982, 988, 993, 997, 1001, 1015, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_TRIX_1600_TABLE = {
+        16, 24, 35, 48, 61, 75, 89, 103, 118, 132, 146, 161, 175, 189, 203, 217, 231, 245, 259, 272, 286, 299, 312, 325,
+        337, 350, 362, 373, 385, 396, 407, 418, 439, 460, 479, 498, 516, 534, 550, 567, 582, 597, 612, 626, 640, 653, 666, 679,
+        702, 725, 746, 766, 784, 802, 819, 835, 851, 865, 879, 892, 905, 917, 927, 936, 952, 964, 975, 983, 990, 996, 1001, 1005,
+        1009, 1012, 1014, 1017, 1018, 1020, 1021, 1022, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_GR_HICON_TABLE = {
+        3, 6, 11, 18, 26, 35, 45, 55, 65, 76, 87, 99, 111, 123, 136, 148, 161, 175, 188, 201, 214, 228, 241, 255,
+        268, 281, 295, 308, 321, 334, 346, 359, 383, 406, 428, 450, 471, 491, 510, 529, 546, 564, 580, 596, 611, 626, 640, 654,
+        680, 705, 728, 750, 770, 790, 808, 825, 841, 856, 870, 884, 896, 908, 920, 930, 949, 963, 975, 984, 991, 997, 1002, 1006,
+        1009, 1012, 1014, 1016, 1017, 1019, 1020, 1021, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_GR_HARD_TABLE = {
+        15, 24, 35, 48, 61, 75, 88, 100, 113, 126, 138, 150, 162, 174, 186, 198, 209, 220, 232, 243, 253, 264, 275, 285,
+        295, 305, 315, 325, 335, 344, 353, 362, 380, 397, 414, 430, 446, 461, 476, 490, 504, 517, 530, 543, 556, 568, 579, 591,
+        613, 634, 655, 674, 692, 710, 727, 743, 759, 774, 788, 802, 815, 828, 840, 853, 875, 897, 915, 930, 942, 953, 963, 971,
+        978, 984, 990, 994, 999, 1002, 1006, 1009, 1017, 1022, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_GR_SOFT_TABLE = {
+        81, 110, 137, 161, 182, 199, 215, 230, 243, 255, 266, 277, 287, 296, 306, 314, 323, 331, 338, 346, 353, 360, 367, 373,
+        380, 386, 392, 398, 404, 409, 415, 420, 431, 441, 450, 460, 469, 478, 487, 496, 504, 513, 521, 529, 537, 545, 552, 560,
+        575, 590, 604, 618, 632, 645, 659, 672, 685, 697, 709, 721, 733, 744, 756, 767, 788, 806, 823, 838, 852, 864, 876, 887,
+        897, 907, 916, 925, 934, 942, 950, 958, 989, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008, 1008 };
+    private static final int[] BW_LEICA_MONO_TABLE = {
+        29, 44, 61, 79, 96, 112, 127, 142, 155, 168, 180, 192, 203, 214, 225, 236, 246, 256, 265, 275, 284, 293, 301, 310,
+        318, 327, 335, 343, 351, 358, 366, 373, 388, 402, 416, 429, 442, 455, 467, 479, 490, 502, 513, 524, 534, 545, 555, 565,
+        584, 603, 621, 638, 655, 672, 687, 702, 716, 730, 743, 756, 769, 781, 793, 804, 827, 848, 868, 884, 899, 912, 924, 935,
+        944, 953, 961, 968, 974, 980, 986, 991, 1007, 1019, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_PANA_LMONO_D_TABLE = {
+        13, 22, 33, 46, 59, 72, 85, 98, 111, 124, 136, 149, 161, 173, 185, 196, 208, 219, 231, 242, 253, 263, 274, 284,
+        295, 305, 315, 324, 334, 344, 353, 362, 380, 397, 413, 429, 444, 459, 474, 488, 502, 515, 528, 541, 553, 565, 577, 588,
+        610, 631, 651, 671, 689, 707, 723, 739, 755, 770, 784, 798, 811, 824, 836, 848, 871, 892, 911, 926, 939, 950, 960, 968,
+        975, 982, 987, 993, 997, 1001, 1004, 1008, 1017, 1022, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_ILFORD_HP5_TABLE = {
+        56, 80, 104, 127, 147, 165, 181, 197, 210, 224, 236, 248, 259, 270, 280, 290, 299, 308, 317, 326, 334, 343, 351, 358,
+        366, 373, 381, 388, 395, 402, 408, 415, 428, 440, 452, 464, 475, 486, 497, 508, 518, 528, 538, 548, 557, 567, 576, 585,
+        602, 620, 636, 653, 668, 684, 698, 713, 726, 740, 753, 765, 778, 790, 802, 814, 835, 854, 870, 885, 898, 910, 921, 931,
+        940, 948, 956, 964, 971, 977, 984, 989, 1010, 1016, 1016, 1016, 1016, 1016, 1016, 1016, 1016, 1016, 1016, 1016, 1016, 1016, 1016, 1016 };
+    private static final int[] BW_ILFORD_FP4_TABLE = {
+        30, 45, 62, 80, 97, 114, 129, 143, 157, 170, 183, 195, 207, 219, 230, 241, 251, 261, 272, 281, 291, 300, 310, 319,
+        327, 336, 344, 353, 361, 369, 377, 384, 399, 414, 428, 441, 454, 467, 480, 492, 504, 515, 526, 537, 548, 559, 569, 579,
+        599, 618, 636, 653, 671, 687, 703, 718, 732, 746, 760, 773, 786, 799, 811, 823, 846, 868, 886, 902, 915, 928, 938, 948,
+        957, 965, 972, 978, 984, 989, 994, 999, 1013, 1022, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_ILFORD_DELTA_100_TABLE = {
+        28, 45, 63, 83, 101, 117, 133, 148, 161, 175, 187, 200, 211, 223, 234, 244, 255, 265, 275, 284, 293, 303, 311, 320,
+        329, 337, 345, 353, 361, 369, 376, 384, 398, 412, 426, 439, 452, 464, 476, 488, 499, 511, 522, 532, 543, 553, 563, 573,
+        592, 611, 629, 646, 663, 679, 695, 710, 725, 739, 753, 766, 779, 792, 805, 817, 841, 863, 881, 898, 912, 924, 935, 945,
+        954, 962, 969, 976, 982, 987, 992, 997, 1012, 1022, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[] BW_ILFORD_DELTA_3200_TABLE = {
+        55, 71, 89, 108, 126, 143, 159, 175, 189, 204, 217, 231, 244, 256, 269, 281, 293, 304, 315, 326, 337, 347, 358, 368,
+        378, 387, 397, 406, 415, 424, 433, 442, 459, 475, 491, 506, 521, 535, 549, 562, 575, 588, 600, 612, 624, 635, 647, 658,
+        679, 699, 717, 735, 752, 768, 784, 798, 813, 827, 840, 854, 866, 878, 888, 898, 914, 929, 941, 951, 960, 968, 975, 981,
+        987, 991, 996, 999, 1003, 1005, 1008, 1010, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012, 1012 };
+    private static final int[] BW_ILFORD_PANF50_TABLE = {
+        15, 26, 38, 53, 67, 82, 95, 109, 122, 134, 147, 159, 171, 183, 194, 206, 217, 227, 238, 249, 259, 269, 279, 289,
+        298, 308, 317, 326, 335, 344, 352, 361, 377, 393, 408, 423, 438, 452, 465, 479, 491, 504, 516, 528, 540, 551, 562, 573,
+        594, 614, 633, 652, 670, 687, 703, 719, 734, 748, 762, 775, 788, 801, 813, 825, 848, 870, 889, 906, 920, 932, 943, 953,
+        961, 969, 976, 982, 987, 992, 996, 1000, 1013, 1021, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023 };
+    private static final int[][] BW_TABLES = {
+        BW_ACROS_TABLE, BW_ACROS_YE_TABLE, BW_ACROS_R_TABLE, BW_ACROS_G_TABLE,
+        BW_TRIX_400_TABLE, BW_TMAX_TABLE, BW_TRIX_1600_TABLE, BW_GR_HICON_TABLE,
+        BW_GR_HARD_TABLE, BW_GR_SOFT_TABLE, BW_LEICA_MONO_TABLE, BW_PANA_LMONO_D_TABLE,
+        BW_ILFORD_HP5_TABLE, BW_ILFORD_FP4_TABLE, BW_ILFORD_DELTA_100_TABLE, BW_ILFORD_DELTA_3200_TABLE,
+        BW_ILFORD_PANF50_TABLE
+    };
+
+    /** whether a curve is a built-in hardware B&W film tone curve */
+    static boolean isBwCurve(int curve) { return curve >= BW_ACROS && curve < CURVES; }
+
+    /** whether a gamut is a built-in hardware B&W optical channel-mixer matrix */
+    static boolean isBwGamut(int gamut) { return gamut >= G_BW_ACROS && gamut < GAMUTS; }
+
     /** whether a curve is a built-in fitted table rather than a published formula or dynamic external LUT slot */
-    static boolean isTable(int curve) { return curve >= FUJI_PROVIA && curve < LUT_01; }
+    static boolean isTable(int curve) { return (curve >= FUJI_PROVIA && curve < LUT_01) || isBwCurve(curve); }
 
     /** whether a curve index is one of the 16 dynamic SD-card LUT slots (lut-01 .. lut-16) */
-    static boolean isCustomLut(int curve) { return curve >= LUT_01 && curve < CURVES; }
+    static boolean isCustomLut(int curve) { return curve >= LUT_01 && curve <= LUT_16; }
 
     /** whether a gamut index is one of the 16 dynamic SD-card LUT colour slots (lut-01 .. lut-16) */
-    static boolean isCustomGamut(int gamut) { return gamut >= G_LUT_01 && gamut < GAMUTS; }
+    static boolean isCustomGamut(int gamut) { return gamut >= G_LUT_01 && gamut <= G_LUT_16; }
 
     /** whether a curve should be skipped by the GAMMA chip picker (withdrawn Sony firmware curves, or empty LUT slots) */
     static boolean isHiddenCurve(int curve) { return isWithdrawn(curve) || (isCustomLut(curve) && !ExternalLuts.hasCustomCurve(curve)); }
@@ -536,6 +666,7 @@ final class IspProfiles {
                 return rec709(r) * 1023;
             case HLG: return hlg(r * HLG_WHITE) * 1023;
             default:
+                if (isBwCurve(curve)) return tableCode(BW_TABLES[curve - BW_ACROS], r);
                 if (isTable(curve)) return tableCode(TABLES[curve - FUJI_PROVIA], r);
                 if (isCustomLut(curve)) return rec709(r) * 1023;
                 throw new IllegalArgumentException("curve " + curve);
@@ -670,8 +801,29 @@ final class IspProfiles {
         { 16119, 254, 11, 130, 16100, 154, 355, 814, 15215 },   // G_CANON_FAITHFUL
     };
 
+    /** Hardware 3x3 Q14 optical B&W channel-mixer matrices (identical rows [wR,wG,wB], sum=16384; tools/gen-bw-isp.py). */
+    private static final int[][] BW_MATRICES_Q14 = {
+        { 3932, 10814, 1638, 3932, 10814, 1638, 3932, 10814, 1638 },   // G_BW_ACROS
+        { 7373, 8519, 492, 7373, 8519, 492, 7373, 8519, 492 },   // G_BW_ACROS_YE
+        { 13435, 2949, 0, 13435, 2949, 0, 13435, 2949, 0 },   // G_BW_ACROS_R
+        { 1966, 12780, 1638, 1966, 12780, 1638, 1966, 12780, 1638 },   // G_BW_ACROS_G
+        { 5407, 9175, 1802, 5407, 9175, 1802, 5407, 9175, 1802 },   // G_BW_TRIX_400
+        { 4424, 9830, 2130, 4424, 9830, 2130, 4424, 9830, 2130 },   // G_BW_TMAX
+        { 6226, 8520, 1638, 6226, 8520, 1638, 6226, 8520, 1638 },   // G_BW_TRIX_1600
+        { 5734, 9012, 1638, 5734, 9012, 1638, 5734, 9012, 1638 },   // G_BW_GR_HICON
+        { 4915, 9667, 1802, 4915, 9667, 1802, 4915, 9667, 1802 },   // G_BW_GR_HARD
+        { 4588, 9666, 2130, 4588, 9666, 2130, 4588, 9666, 2130 },   // G_BW_GR_SOFT
+        { 4260, 10158, 1966, 4260, 10158, 1966, 4260, 10158, 1966 },   // G_BW_LEICA_MONO
+        { 5243, 9503, 1638, 5243, 9503, 1638, 5243, 9503, 1638 },   // G_BW_PANA_LMONO_D
+        { 5079, 9339, 1966, 5079, 9339, 1966, 5079, 9339, 1966 },   // G_BW_ILFORD_HP5
+        { 4260, 10158, 1966, 4260, 10158, 1966, 4260, 10158, 1966 },   // G_BW_ILFORD_FP4
+        { 3932, 10322, 2130, 3932, 10322, 2130, 3932, 10322, 2130 },   // G_BW_ILFORD_DELTA_100
+        { 5898, 8848, 1638, 5898, 8848, 1638, 5898, 8848, 1638 },   // G_BW_ILFORD_DELTA_3200
+        { 3604, 10814, 1966, 3604, 10814, 1966, 3604, 10814, 1966 },   // G_BW_ILFORD_PANF50
+    };
+
     /** whether a colour mode is a built-in fitted 3x3 matrix table rather than a published primaries gamut */
-    static boolean isMatrixTable(int gamut) { return gamut >= G_FUJI_PROVIA && gamut < G_LUT_01; }
+    static boolean isMatrixTable(int gamut) { return (gamut >= G_FUJI_PROVIA && gamut < G_LUT_01) || isBwGamut(gamut); }
 
     /** the matrix from BT.709 RGB to a colour mode: external LUT override, fitted 3x3 table, or inv(M_target) · M_709 */
     static double[][] gamut(int g) {
@@ -685,7 +837,7 @@ final class IspProfiles {
             };
         }
         if (isMatrixTable(g)) {
-            int[] q = FUJI_MATRICES_Q14[g - G_FUJI_PROVIA];
+            int[] q = isBwGamut(g) ? BW_MATRICES_Q14[g - G_BW_ACROS] : FUJI_MATRICES_Q14[g - G_FUJI_PROVIA];
             return new double[][] {
                 { q[0] / 16384.0, q[1] / 16384.0, q[2] / 16384.0 },
                 { q[3] / 16384.0, q[4] / 16384.0, q[5] / 16384.0 },

@@ -68,17 +68,18 @@ class ParamsPreviewTest {
     }
 
     @Test void colourTemperatureWhiteBalance() {
-        Map<String, String> p = previewOf("Acros +Ye (yellow filter)", Q_FINE);
+        Map<String, String> p = previewOf("Classic Cinema", Q_FINE);
         assertEquals("color-temp", p.get("whitebalance"));
-        assertEquals("4000", p.get("color-temperture-white-balance"));
-        assertEquals("mono", p.get("color-mode"));
+        assertEquals("6000", p.get("color-temperture-white-balance"));
+        assertEquals("standard", p.get("color-mode"));
     }
 
     @Test void greenMagentaIsSentMagentaPositive() {
-        Map<String, String> p = previewOf("Acros +G (green filter)", Q_FINE);
-        assertEquals("-4", p.get("color-compensation-for-white-balance"));
-        p = previewOf("Cinestill 50D (Blue Velvet)", Q_FINE);
+        int[] e = factoryRows(); e[R_GM] = 4;
+        assertEquals("-4", preview(e).get("color-compensation-for-white-balance"));
+        Map<String, String> p = previewOf("Cinestill 50D (Blue Velvet)", Q_FINE);
         assertEquals("-1", p.get("light-balance-for-white-balance"), "B1 is amber -1");
+        assertEquals("1", p.get("color-compensation-for-white-balance"), "M1 is magenta +1");
     }
 
     @Test void anUnknownWhiteBalanceModeLeavesTheCamerasOwn() {

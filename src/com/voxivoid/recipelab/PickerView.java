@@ -232,11 +232,12 @@ public class PickerView extends View {
                 tr -= 13 * d;
             }
             if (cur.hasProfile()) {
-                String lutTag = "3D";
+                String lutTag = IspProfiles.isBwCurve(cur.look.curve) ? "B&W"
+                        : IspLut3D.deltas(cur.look.gamut) != null ? "3D" : "PP";
                 float tw = tiny.measureText(lutTag) + 8 * d;
                 r.set(tr - tw, cy0 + 5 * d, tr, cy0 + 18 * d);
                 fill.setColor(0xE0181C24); c.drawRoundRect(r, 2 * d, 2 * d, fill);
-                tiny.setColor(ACCENT);
+                tiny.setColor(IspProfiles.isBwCurve(cur.look.curve) ? 0xFFD8E0EC : ACCENT);
                 c.drawText(lutTag, tr - tw + 4 * d, cy0 + 14 * d, tiny);
                 tr -= tw + 5 * d;
             }

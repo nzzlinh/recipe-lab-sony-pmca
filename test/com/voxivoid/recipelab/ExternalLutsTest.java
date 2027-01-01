@@ -124,11 +124,11 @@ class ExternalLutsTest {
         assertTrue(IspProfiles.isHiddenCurve(IspProfiles.LUT_01));
         assertTrue(IspProfiles.isHiddenGamut(IspProfiles.G_LUT_01));
 
-        // Stepping gamma with no LUTs loaded skips LUT_01..LUT_16
+        // Stepping gamma with no LUTs loaded skips LUT_01..LUT_16 and lands on BW_ACROS
         int[] edit = new int[Params.N];
         edit[Params.R_GAMMA] = IspProfiles.CANON_FAITHFUL;
         Params.step(edit, Params.R_GAMMA, +1, Params.Q_RAWJPG);
-        assertEquals(IspProfiles.OFF, edit[Params.R_GAMMA]);
+        assertEquals(IspProfiles.BW_ACROS, edit[Params.R_GAMMA]);
 
         // Load two custom LUTs (one explicit slot lut-02, one auto-assigned -> lut-01)
         File card = tmp.resolve("LUTS").toFile();
@@ -148,7 +148,7 @@ class ExternalLutsTest {
         assertEquals("CineStill 800T", IspProfiles.curveLabel(IspProfiles.LUT_02));
         assertEquals("Kodak 2383", IspProfiles.gamutLabel(IspProfiles.G_LUT_01));
 
-        // Stepping from CANON_FAITHFUL now lands on LUT_01 -> LUT_02 -> OFF
+        // Stepping from CANON_FAITHFUL now lands on LUT_01 -> LUT_02 -> BW_ACROS
         edit[Params.R_GAMMA] = IspProfiles.CANON_FAITHFUL;
         Params.step(edit, Params.R_GAMMA, +1, Params.Q_RAWJPG);
         assertEquals(IspProfiles.LUT_01, edit[Params.R_GAMMA]);
@@ -156,7 +156,7 @@ class ExternalLutsTest {
         Params.step(edit, Params.R_GAMMA, +1, Params.Q_RAWJPG);
         assertEquals(IspProfiles.LUT_02, edit[Params.R_GAMMA]);
         Params.step(edit, Params.R_GAMMA, +1, Params.Q_RAWJPG);
-        assertEquals(IspProfiles.OFF, edit[Params.R_GAMMA]);
+        assertEquals(IspProfiles.BW_ACROS, edit[Params.R_GAMMA]);
 
         // Custom recipe round-trip with lut-01
         IspProfiles.Look look = new IspProfiles.Look(IspProfiles.LUT_01, IspProfiles.G_LUT_01);

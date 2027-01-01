@@ -197,8 +197,8 @@ class RecipesTest {
         assertEquals("Standard  0/0", Recipes.ALL[0].summary());
         assertEquals("Neutral  -3/-1  A1", recipe("Sony FL (film-like)").summary());
         assertEquals("Fuji Velvia  Standard  0/0  DRO off", recipe("Velvia").summary());
-        assertEquals("B&W  0/+1  4000K", recipe("Acros +Ye (yellow filter)").summary());
-        assertEquals("B&W  0/+1  5600K  G4", recipe("Acros +G (green filter)").summary());
+        assertEquals("Acros +Ye  Standard  0/0  DRO off", recipe("Acros +Ye (yellow filter)").summary());
+        assertEquals("Acros +G  Standard  0/0  DRO off", recipe("Acros +G (green filter)").summary());
         assertEquals("Standard  -2/-1  5500K  B1  M1", recipe("Cinestill 50D (Blue Velvet)").summary());
         assertEquals("Fuji Eterna  Standard  0/0  DRO off", recipe("Eterna").summary());
         assertEquals("Neutral  -2/-2  DRO Lv5", recipe("Rec709 Video (flat-ish)").summary());
@@ -209,7 +209,7 @@ class RecipesTest {
     @Test void summaryOfAnEffectNamesTheEffectAndItsSubParameter() {
         assertEquals("High-key blue  +1.0  A1", recipe("Sony SH (soft high-key)").summary());
         assertEquals("Retro  +0.3  A1  M2", recipe("Polaroid / Instax").summary());
-        assertEquals("HC mono  2500K", recipe("Acros +R (red filter)").summary());
+        assertEquals("Acros +R  Standard  0/0  DRO off", recipe("Acros +R (red filter)").summary());
     }
 
     @Test void nextWrapsOverTheWholeListFactoryLookIncluded() {

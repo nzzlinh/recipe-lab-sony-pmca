@@ -147,8 +147,8 @@ class RecipeShareTest {
         assertEquals(2, Recipes.subValues(3).length, "posterization options");
         assertEquals(12, IspProfiles.V2_CURVES, "v2 gammas, frozen");
         assertEquals(4, IspProfiles.V2_GAMUTS, "v2 colour modes, frozen");
-        assertEquals(67, IspProfiles.CURVES, "v3 gammas, with 0 for none and 16 external LUT slots");
-        assertEquals(59, IspProfiles.GAMUTS, "v3 colour modes, with 16 external LUT slots");
+        assertEquals(84, IspProfiles.CURVES, "v3 gammas, with 0 for none, 16 external LUT slots, and 17 B&W curves");
+        assertEquals(76, IspProfiles.GAMUTS, "v3 colour modes, with 16 external LUT slots and 17 B&W channel mixers");
         assertEquals(3, IspProfiles.RANGE_CODES.length, "black gamma ranges");
     }
 
