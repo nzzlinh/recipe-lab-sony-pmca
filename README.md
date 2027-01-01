@@ -44,10 +44,9 @@
 
 | Sony Camera Model | Required Firmware | What Works Today | Status |
 |---|---|---|---|
-| **Sony α6000** (`ILCE-6000`) | **`3.21`** | **Full 3D LUT Engine:** 39 built-in film looks + custom `.cube` LUTs (`.RLT`) + Fuji Dual-Dial UI + Hold `C1` Wi-Fi sync + Photos &amp; Video | **Fully Verified** |
-| **α6300** (`2.01`), **α6500** (`1.06`), **α5100** (`3.10`), **α5000** (`1.10`) | Latest Sony FW listed | **Stable (`v1.18.1`):** Custom Tone Curve + Color Matrix + Fuji Dual-Dial UI.<br>**Experimental Full 3D LUT:** [**Download Beta APK (`exp-cxd90014-3dlut`)**](https://github.com/nzzlinh/recipe-lab-sony-pmca/releases/tag/exp-cxd90014-3dlut) ([Testing Guide](https://github.com/nzzlinh/recipe-lab-sony-pmca/blob/exp/cxd90014-3dlut/docs/EXPERIMENTAL-CXD90014.md)) | **2-Stage Stable / 3D LUT Beta** |
-| **α7 / α7R / α7S** (`3.20`), **α7 II / α7R II** (`4.01`), **α7S II** (`3.01`) | Latest Sony FW listed | Same as above — [**Download 3D LUT Beta APK**](https://github.com/nzzlinh/recipe-lab-sony-pmca/releases/tag/exp-cxd90014-3dlut) | **2-Stage Stable / 3D LUT Beta** |
-| **RX100 III / IV / V** (`2.00`), **HX60 / HX60V** (`2.10`) | **`2.00` / `2.10`** | Same as above — [**Download 3D LUT Beta APK**](https://github.com/nzzlinh/recipe-lab-sony-pmca/releases/tag/exp-cxd90014-3dlut) | **2-Stage Stable / 3D LUT Beta** |
+| **Sony α6000** (`ILCE-6000`) | **`3.21`** | **Full 3D LUT Engine:** Built-in color & B&W hardware film looks + custom `.cube` LUTs (`.RLT`) + Fuji Dual-Dial UI + Hold `C1` Wi-Fi sync + Photos & Video | **Fully Verified** |
+| **Sony α6300** (`2.01`), **α6500** (`1.06`), **α7** (`3.20`), **α5000** (`1.10`) | Latest Sony FW listed | **Full 3D LUT Engine (built into main release):** Tone Curve + Color Matrix + 3D LUT + Fuji Dual-Dial UI *(single-wheel support on α5000)* — [Testing & Report Guide](docs/EXPERIMENTAL-CXD90014.md) | **Community-Tested Working** |
+| **Sony α5100** (`3.10`), **α7R / α7S** (`3.20`), **α7 II / α7R II** (`4.01`), **α7S II** (`3.01`), **RX100 III / IV / V** (`2.00`), **HX60 / HX60V** (`2.10`) | Latest Sony FW listed | **Full 3D LUT Engine (built into main release):** Static firmware offsets included — try it and share `RECIPLAB/REPORT.TXT` to confirm your body! ([Guide](docs/EXPERIMENTAL-CXD90014.md)) | **Experimental (Ready to Test)** |
 | **NEX-5R, NEX-5T, NEX-6** &amp; other PlayMemories cameras | Any | Standard Sony Creative Style &amp; White Balance recipes (no hardware 3D LUT) | **Basic Recipes Only** |
 
 *(Note: Newer Sony cameras from **α6100 / α6400 / α6600 / α7 III** onward removed Sony's PlayMemories app system and cannot install `.apk` camera apps.)*

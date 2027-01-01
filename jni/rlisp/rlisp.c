@@ -57,36 +57,7 @@ void *memcpy(void *d, const void *s, ul n) { u8 *a = d; const u8 *b = s; while (
 void *memset(void *d, int c, ul n) { u8 *a = d; while (n--) *a++ = (u8)c; return d; }
 
 #include "bodies.h"
-
-/* Optional hardware 5x9x9 YCbCr 3D LUT metadata per body/firmware (verified from av-cam.bin).
- * - lut_ctrl_wr (0x626988) and lut_3d_wr (0x626a68) stay ORIGINAL so Sony's own lut_3d_wr writes ALL 8 SRAM banks
- *   in BOTH Live View AND 24MP Still Capture (including across ISP channel resets on shutter press).
- * - Redirects the 3D LUT source pointer at 0x4381d2fa (8 bytes inside 0x4381d2f8..0x4381d303: movw/movt r3, #buf_va)
- *   to a verified-static 1620-byte .rodata debug-string slot (0x43c25000 = base + 0x6e4000, "[ACCY][WARN][UART]"),
- *   and also writes 0xF3217000 immediately for instant Live View update.
- * Kept separate from BODIES[] so IspBodiesTest's parser of bodies.h is unaffected. */
-struct lut3d_body {
-    const char *model, *fw;
-    ul off[2];                 /* lut_ctrl_wr (0x626988), lut_3d_wr (0x626a68) — kept original */
-    u8 sig[2][SIG];            /* their first 32 bytes in av-cam.bin */
-    ul cap_off, buf_off;       /* 4-byte aligned 0x2dc2f8 (0x4381d2f8) & .rodata debug-log slot 0x6e4000 */
-    u8 cap_sig[SIG];           /* original 32 bytes at cap_off */
-    u8 buf_sig[16];            /* original 16 bytes at buf_off ("%02X\0[ACCY][WARN") */
-    ul ctrl_pa, bank_pa;       /* 0xF3215D00 (on gamma page), 0xF3217000 (8 banks in one 4K page) */
-};
-static const struct lut3d_body LUT3D_BODIES[] = {
-    { "ILCE-6000", "3.21", { 0x626988UL, 0x626a68UL },
-      { { 0x70, 0xb5, 0x0c, 0x46, 0x05, 0x46, 0x67, 0xf7, 0x68, 0xfa, 0x21, 0x78, 0xff, 0xf7, 0xcc, 0xfe,
-          0x28, 0x46, 0x67, 0xf7, 0x62, 0xfa, 0x21, 0x7a, 0xff, 0xf7, 0x36, 0xff, 0x28, 0x46, 0x67, 0xf7 },
-        { 0x70, 0xb5, 0x04, 0x46, 0x0d, 0x46, 0x67, 0xf7, 0xf8, 0xf9, 0x01, 0x21, 0xff, 0xf7, 0x3c, 0xff,
-          0x20, 0x46, 0x67, 0xf7, 0xf2, 0xf9, 0x00, 0x21, 0x6a, 0x68, 0xff, 0xf7, 0x49, 0xff, 0x20, 0x46 } },
-      0x2dc2f8UL, 0x6e4000UL,
-      { 0x0f, 0xfa, 0x00, 0x23, 0x02, 0x93, 0xd5, 0xf8, 0xc4, 0x30, 0x20, 0x46, 0x02, 0xa9, 0x03, 0x93,
-        0x4a, 0xf3, 0xae, 0xfb, 0x33, 0x68, 0xdb, 0x78, 0x00, 0x2b, 0x37, 0xd0, 0x1e, 0x4b, 0x03, 0x20 },
-      { 0x25, 0x30, 0x32, 0x58, 0x00, 0x5b, 0x41, 0x43, 0x43, 0x59, 0x5d, 0x5b, 0x57, 0x41, 0x52, 0x4e },
-      0xF3215D00UL, 0xF3217000UL },
-};
-#define NLUT3D_BODIES (sizeof LUT3D_BODIES / sizeof LUT3D_BODIES[0])
+#include "lut3d_bodies.h"
 
 #define NG 96
 #define NM 9
@@ -445,6 +416,8 @@ static void init_lut3d_setters(ul base)
     }
     g_cap_pa = base + g_lrow->cap_off;
     g_buf_pa = base + g_lrow->buf_off;
+    /* Single-page O_SYNC mmap guard: refuse cap/buf hook if base shift pushes either window across a 4K boundary */
+    if (((g_buf_pa & (PAGE - 1)) + NLUT * 4) > PAGE || ((g_cap_pa & (PAGE - 1)) + SIG) > PAGE) return;
     ul buf_va = (base - 0x40000000UL) + g_lrow->buf_off;
     g_cap_patch[0] = g_lrow->cap_sig[0];
     g_cap_patch[1] = g_lrow->cap_sig[1];
@@ -820,8 +793,34 @@ static void cmd_probe(void)
             out(isp_sane() ? "ISP sane\n" : "ISP gamma over 10 bits (normal before ISP init)\n");
             init_lut3d_setters(base);
             if (g_lrow) {
-                out("LUT3D SETTER write "); out(state_name(g_lst[1])); out(" "); outx(g_lset[1], 8); out("\n");
-                out("LUT3D CAP "); out(state_name(g_cap_st)); out(" "); outx(g_cap_pa, 8); out(" buf_ok="); outd(g_buf_ok); out("\n");
+                u8 lb[SIG];
+                out("LUT3D SETTER ctrl "); out(state_name(g_lst[0])); out(" "); outx(g_lset[0], 8);
+                if (mem_try(g_lset[0], lb, 16)) { out(" "); outhex(lb, 16); }
+                out("\n");
+                out("LUT3D SETTER write "); out(state_name(g_lst[1])); out(" "); outx(g_lset[1], 8);
+                if (mem_try(g_lset[1], lb, 16)) { out(" "); outhex(lb, 16); }
+                out("\n");
+                out("LUT3D CAP "); out(state_name(g_cap_st)); out(" "); outx(g_cap_pa, 8);
+                out(" buf_pa="); outx(g_buf_pa, 8); out(" buf_ok="); outd(g_buf_ok);
+                if (mem_try(g_cap_pa, lb, SIG)) { out(" "); outhex(lb, SIG); }
+                out("\n");
+                if (mem_try(g_buf_pa, lb, 16)) { out("LUT3D BUF "); outhex(lb, 16); out("\n"); }
+                /* Read-only diagnostic for alternate av-cam builds (e.g. A5100 3.10 variant 1): scan +/-64B around cap_pa */
+                if (g_cap_st == ST_UNKNOWN && g_cap_pa > 64) {
+                    u8 win[160];
+                    ul w0 = (g_cap_pa - 64) & ~3UL;
+                    if (mem_try(w0, win, sizeof win)) {
+                        for (ul k = 2; k + SIG <= sizeof win; k += 2) {
+                            if (win[k] == 0x00 && win[k + 1] == 0x23
+                                && (win[k + 2] == 0x00 || win[k + 2] == 0x02) && win[k + 3] == 0x93
+                                && (win[k + 4] == 0xd4 || win[k + 4] == 0xd5) && win[k + 5] == 0xf8) {
+                                ul near_pa = (w0 + k) & ~3UL;
+                                out("LUT3D CAP_NEAR "); outx(near_pa, 8); out(" shift="); outd((w0 + k) & 3UL);
+                                out(" "); outhex(win + (near_pa - w0), SIG); out("\n");
+                            }
+                        }
+                    }
+                }
             }
         }
     }
