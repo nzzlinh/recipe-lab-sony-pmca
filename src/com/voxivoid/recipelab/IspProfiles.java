@@ -189,20 +189,25 @@ final class IspProfiles {
 
     /** each parameter's range, as the chips step it and a file must hold it */
     static final int BLACK_MAX = 15, BGAMMA_MAX = 7, SLOPE_MAX = 5, SAT_MAX = 32, PHASE_MAX = 7, CONTRAST_MAX = 7;
+    /** on-camera profile / LUT strength in percent: 10%..100% in 10% steps (100% = full effect) */
+    static final int STRENGTH_MIN = 10, STRENGTH_MAX = 100, STRENGTH_STEP = 10;
 
     /**
      * A picture profile: a gamma curve with Sony's Picture Profile adjustments on it (black level, black gamma, knee) and
-     * a contrast S-curve, and a colour mode with saturation and colour phase. All of it becomes the ISP's two tables:
-     * the 96 gamma words and the 3x3 matrix ({@link #encode}). Immutable; two looks are equal when every value is.
+     * a contrast S-curve, and a colour mode with saturation and colour phase, plus an optional strength blend (10..100%).
+     * All of it becomes the ISP's tables ({@link #encode}). Immutable; two looks are equal when every value is.
      */
     static final class Look {
-        final int curve, gamut, black, blackGamma, range, knee, slope, sat, phase, contrast;
-        Look(int curve, int gamut, int black, int blackGamma, int range, int knee, int slope, int sat, int phase, int contrast) {
+        final int curve, gamut, black, blackGamma, range, knee, slope, sat, phase, contrast, strength;
+        Look(int curve, int gamut, int black, int blackGamma, int range, int knee, int slope, int sat, int phase, int contrast, int strength) {
             this.curve = curve; this.gamut = gamut; this.black = black; this.blackGamma = blackGamma; this.range = range;
-            this.knee = knee; this.slope = slope; this.sat = sat; this.phase = phase; this.contrast = contrast;
+            this.knee = knee; this.slope = slope; this.sat = sat; this.phase = phase; this.contrast = contrast; this.strength = strength;
+        }
+        Look(int curve, int gamut, int black, int blackGamma, int range, int knee, int slope, int sat, int phase, int contrast) {
+            this(curve, gamut, black, blackGamma, range, knee, slope, sat, phase, contrast, STRENGTH_MAX);
         }
         /** a curve and a colour mode, every adjustment at its neutral value */
-        Look(int curve, int gamut) { this(curve, gamut, 0, 0, MIDDLE, KNEE_OFF, 0, 0, 0, 0); }
+        Look(int curve, int gamut) { this(curve, gamut, 0, 0, MIDDLE, KNEE_OFF, 0, 0, 0, 0, STRENGTH_MAX); }
 
         /** null when every value is in range; else the first that is not, as the file names it */
         String problem() {
@@ -216,12 +221,13 @@ final class IspProfiles {
             if (Math.abs(sat) > SAT_MAX) return "color-saturation";
             if (Math.abs(phase) > PHASE_MAX) return "color-phase";
             if (Math.abs(contrast) > CONTRAST_MAX) return "s-curve";
+            if (strength < STRENGTH_MIN || strength > STRENGTH_MAX || strength % STRENGTH_STEP != 0) return "strength";
             return null;
         }
 
         /** the same look with the values that do nothing set to their defaults: a range with no black gamma, a slope with no knee */
         Look normal() {
-            return new Look(curve, gamut, black, blackGamma, blackGamma == 0 ? MIDDLE : range, knee, knee == KNEE_OFF ? 0 : slope, sat, phase, contrast);
+            return new Look(curve, gamut, black, blackGamma, blackGamma == 0 ? MIDDLE : range, knee, knee == KNEE_OFF ? 0 : slope, sat, phase, contrast, strength);
         }
 
         /** the curve and colour mode, as the messages name the look: "S-Log3 / S-Gamut3.Cine" */
@@ -231,14 +237,18 @@ final class IspProfiles {
             if (!(o instanceof Look)) return false;
             Look a = normal(), b = ((Look) o).normal();
             return a.curve == b.curve && a.gamut == b.gamut && a.black == b.black && a.blackGamma == b.blackGamma && a.range == b.range
-                    && a.knee == b.knee && a.slope == b.slope && a.sat == b.sat && a.phase == b.phase && a.contrast == b.contrast;
+                    && a.knee == b.knee && a.slope == b.slope && a.sat == b.sat && a.phase == b.phase && a.contrast == b.contrast
+                    && a.strength == b.strength;
         }
-        @Override public int hashCode() { Look n = normal(); return ((((n.curve * 31 + n.gamut) * 31 + n.black) * 31 + n.blackGamma) * 31 + n.knee) * 31 + n.sat * 7 + n.phase * 3 + n.contrast; }
+        @Override public int hashCode() { Look n = normal(); return (((((n.curve * 31 + n.gamut) * 31 + n.black) * 31 + n.blackGamma) * 31 + n.knee) * 31 + n.sat * 7 + n.phase * 3 + n.contrast) * 31 + n.strength; }
         @Override public String toString() {
             return CURVE_CODES[curve] + "/" + GAMUT_CODES[gamut] + " bl" + black + " bg" + blackGamma + RANGE_CODES[range].charAt(0)
-                    + " knee" + (knee == KNEE_OFF ? "-" : knee + "/" + slope) + " sat" + sat + " ph" + phase + " con" + contrast;
+                    + " knee" + (knee == KNEE_OFF ? "-" : knee + "/" + slope) + " sat" + sat + " ph" + phase + " con" + contrast
+                    + (strength == STRENGTH_MAX ? "" : " str" + strength + "%");
         }
     }
+
+    static String strengthLabel(int s) { return s + "%"; }
 
     static String curveLabel(int c) {
         if (c == OFF) return Lang.t("value_off");
@@ -714,9 +724,14 @@ final class IspProfiles {
             grey = adjust(before, curveCode(l.curve, 0.18), 0);
         }
         int[] out = new int[96];
+        double blend = l.strength / 100.0;
         for (int i = 0; i < 96; i++) {
             double r = 0.18 * KNOTS[i] / GREY_KNOT;
             double code = adjust(l, curveCode(l.curve, r), grey);
+            if (l.strength < STRENGTH_MAX) {
+                double base = Math.max(0, Math.min(1023, rec709(r) * 1023));
+                code = base + (code - base) * blend;
+            }
             out[i] = (int) Math.max(0, Math.min(1023, Math.round(code)));
             if (i > 0 && out[i] < out[i - 1]) out[i] = out[i - 1];         // monotone: the ISP interpolates between knots
         }
@@ -871,8 +886,16 @@ final class IspProfiles {
         return new double[][] { { c + k, k - s, k + s }, { k + s, c + k, k - s }, { k - s, k + s, c + k } };
     }
 
-    /** the whole colour side of a look: gamut, then phase, then saturation */
-    static double[][] matrix(Look l) { return multiply(saturation(l.sat, l.gamut), multiply(phase(l.phase), gamut(l.gamut))); }
+    /** the whole colour side of a look: gamut, then phase, then saturation, blended toward identity by strength */
+    static double[][] matrix(Look l) {
+        double[][] m = multiply(saturation(l.sat, l.gamut), multiply(phase(l.phase), gamut(l.gamut)));
+        if (l.strength >= STRENGTH_MAX) return m;
+        double s = l.strength / 100.0;
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                m[i][j] = (1 - s) * (i == j ? 1 : 0) + s * m[i][j];
+        return m;
+    }
 
     /** the look's matrix in Q14, row-major (the helper multiplies the camera's stock matrix by it) */
     static int[] matrixQ14(Look l) {
@@ -904,16 +927,18 @@ final class IspProfiles {
     static final int FILE_SIZE = 4 + 4 + 4 + 96 * 4 + 9 * 4;
     static final int FILE_SIZE_LUT3D = FILE_SIZE + IspLut3D.NODES * 4;
 
-    /** Stage 3 3D LUT deltas scaled by the look's colour saturation (so sat = -32 keeps B&W neutral without chroma bleed). */
+    /** Stage 3 3D LUT deltas scaled by the look's strength and colour saturation (so sat = -32 keeps B&W neutral without chroma bleed). */
     static byte[] lut3dDeltas(Look l) {
         byte[] d = IspLut3D.deltas(l.gamut);
-        if (d == null || l.sat == 0) return d;
-        double s = 1.0 + l.sat / (double) SAT_MAX;
+        if (d == null || (l.sat == 0 && l.strength >= STRENGTH_MAX)) return d;
+        double st = l.strength / 100.0;
+        double cs = (1.0 + l.sat / (double) SAT_MAX) * st;
         byte[] out = new byte[d.length];
         for (int i = 0; i < d.length; i += 3) {
-            out[i] = d[i];
-            int cb = (int) Math.round(d[i + 1] * s);
-            int cr = (int) Math.round(d[i + 2] * s);
+            int y = (int) Math.round(d[i] * st);
+            int cb = (int) Math.round(d[i + 1] * cs);
+            int cr = (int) Math.round(d[i + 2] * cs);
+            out[i] = (byte) Math.max(-64, Math.min(63, y));
             out[i + 1] = (byte) Math.max(-64, Math.min(63, cb));
             out[i + 2] = (byte) Math.max(-64, Math.min(63, cr));
         }

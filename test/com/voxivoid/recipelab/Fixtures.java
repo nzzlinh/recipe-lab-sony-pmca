@@ -66,6 +66,7 @@ final class Fixtures {
         int[] kept = new int[N];                                   // the profile: what the app keeps, not the store
         Params.putLook(null, kept);
         for (int i = R_GAMMA; i <= R_SCURVE; i++) if (store.containsKey(lookKey(i))) kept[i] = store.get(lookKey(i));
+        if (store.containsKey(lookKey(R_STRENGTH))) kept[R_STRENGTH] = store.get(lookKey(R_STRENGTH));
         IspProfiles.Look l = Params.look(kept);
         Params.putLook(l == null ? null : l.normal(), cur);
         return cur;
@@ -88,6 +89,7 @@ final class Fixtures {
     /** a store that went in: the staged profile becomes the kept one (MainActivity.storeLook) */
     static void storeLook(Map<Integer, Integer> store, int[] edit) {
         for (int i = R_GAMMA; i <= R_SCURVE; i++) store.put(lookKey(i), edit[i]);
+        store.put(lookKey(R_STRENGTH), edit[R_STRENGTH]);
     }
 
     static Write w(int id, int value) { return new Write(id, value); }

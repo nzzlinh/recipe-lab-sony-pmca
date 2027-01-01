@@ -178,13 +178,18 @@ class RecipeFormatsTest {
             new IspProfiles.Look(IspProfiles.HLG, IspProfiles.BT2020, 15, -7, IspProfiles.NARROW, 105, 5, -32, 7, -7),
             new IspProfiles.Look(IspProfiles.SLOG3, IspProfiles.SGAMUT3_CINE, -15, 7, IspProfiles.MIDDLE, 75, -5, 32, -7, 7),
             new IspProfiles.Look(IspProfiles.ITU709, IspProfiles.CAMERA, 0, 0, IspProfiles.MIDDLE, IspProfiles.KNEE_OFF, 0, -32, 0, 0),
+            new IspProfiles.Look(IspProfiles.FUJI_CLASSIC_NEG, IspProfiles.G_FUJI_CLASSIC_NEG, 0, 0, IspProfiles.MIDDLE, IspProfiles.KNEE_OFF, 0, 0, 0, 0, 70),
         };
         for (IspProfiles.Look l : looks) {
-            CustomRecipes.Parsed p = RecipeFormats.parse(RecipeFormats.write(profiled(l), null), "x.YML");
+            String yml = RecipeFormats.write(profiled(l), null);
+            assertEquals(l.strength != IspProfiles.STRENGTH_MAX, yml.contains("\nstrength: "), l.toString());
+            CustomRecipes.Parsed p = RecipeFormats.parse(yml, "x.YML");
             assertNull(p.error, l.toString());
             assertEquals(l, p.recipe.look, l.toString());
             assertEquals(Recipes.ALL[3].style, p.recipe.style);
         }
+        assertEquals("strength: 55 is not allowed", RecipeFormats.parse("format: 3\nfamily: sony-creative-style\nname: A\ngamma: s-log3\nstrength: 55\n", "x.YML").error);
+        assertEquals("strength: 0 is not allowed", RecipeFormats.parse("format: 3\nfamily: sony-creative-style\nname: A\ngamma: s-log3\nstrength: 0\n", "x.YML").error);
     }
 
     @Test void formatThreeWithoutAGammaIsARecipeWithoutAProfile() {

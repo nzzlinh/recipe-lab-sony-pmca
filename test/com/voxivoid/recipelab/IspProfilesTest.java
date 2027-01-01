@@ -541,5 +541,40 @@ class IspProfilesTest {
         assertTrue(mGreen[1] > mNeutral[1], "green filter boosts G");
     }
 
+    @Test void strengthBlendsAllThreeIspStagesCleanly() {
+        IspProfiles.Look full = new IspProfiles.Look(IspProfiles.FUJI_CLASSIC_NEG, IspProfiles.G_FUJI_CLASSIC_NEG);
+        IspProfiles.Look half = new IspProfiles.Look(IspProfiles.FUJI_CLASSIC_NEG, IspProfiles.G_FUJI_CLASSIC_NEG,
+                0, 0, IspProfiles.MIDDLE, IspProfiles.KNEE_OFF, 0, 0, 0, 0, 50);
+        IspProfiles.Look min = new IspProfiles.Look(IspProfiles.FUJI_CLASSIC_NEG, IspProfiles.G_FUJI_CLASSIC_NEG,
+                0, 0, IspProfiles.MIDDLE, IspProfiles.KNEE_OFF, 0, 0, 0, 0, 10);
+        assertNull(half.problem());
+        assertNull(min.problem());
+        assertEquals("strength", new IspProfiles.Look(IspProfiles.SLOG3, IspProfiles.CAMERA, 0, 0, 1, 74, 0, 0, 0, 0, 0).problem());
+        assertEquals("strength", new IspProfiles.Look(IspProfiles.SLOG3, IspProfiles.CAMERA, 0, 0, 1, 74, 0, 0, 0, 0, 55).problem());
+        assertEquals("strength", new IspProfiles.Look(IspProfiles.SLOG3, IspProfiles.CAMERA, 0, 0, 1, 74, 0, 0, 0, 0, 110).problem());
+        assertNotEquals(full, half);
+
+        // Stage 1 gamma: monotone 0..1023, midway between BT.709 and target at 50%
+        int[] gFull = IspProfiles.gamma(full), gHalf = IspProfiles.gamma(half), g709 = IspProfiles.gamma(P_ITU709);
+        for (int i = 0; i < 96; i++) {
+            assertTrue(gHalf[i] >= 0 && gHalf[i] <= 1023);
+            if (i > 0) assertTrue(gHalf[i] >= gHalf[i - 1], "monotone at knot " + i);
+            int mid = (int) Math.round((g709[i] + gFull[i]) / 2.0);
+            assertEquals(mid, gHalf[i], 2, "50% blend near midpoint at knot " + i);
+        }
+
+        // Stage 2 matrix: white-preserving rows sum to 16384, closer to identity at 50%
+        int[] mFull = IspProfiles.matrixQ14(full), mHalf = IspProfiles.matrixQ14(half);
+        for (int r = 0; r < 3; r++) assertEquals(16384, mHalf[r * 3] + mHalf[r * 3 + 1] + mHalf[r * 3 + 2]);
+        assertTrue(Math.abs(mHalf[1]) < Math.abs(mFull[1]), "off-diagonal moves toward identity");
+
+        // Stage 3 3D LUT deltas: all 3 channels scale proportionally
+        byte[] dFull = IspProfiles.lut3dDeltas(full), dHalf = IspProfiles.lut3dDeltas(half);
+        assertNotNull(dHalf);
+        for (int i = 0; i < dFull.length; i++) {
+            assertEquals((int) Math.round(dFull[i] * 0.5), dHalf[i], "delta " + i);
+        }
+    }
+
     private static int le(byte[] b, int o) { return (b[o] & 0xFF) | (b[o + 1] & 0xFF) << 8 | (b[o + 2] & 0xFF) << 16 | b[o + 3] << 24; }
 }

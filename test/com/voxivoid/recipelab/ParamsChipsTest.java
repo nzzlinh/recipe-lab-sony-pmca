@@ -208,13 +208,16 @@ class ParamsChipsTest {
         int[] e = factoryRows();
         assertTrue(rowVisible(R_GAMMA, e));
         for (int r = R_GAMUT; r <= R_SCURVE; r++) assertFalse(rowVisible(r, e), ROW_NAME[r] + " with GAMMA off");
+        assertFalse(rowVisible(R_STRENGTH, e), "STRENGTH with GAMMA off");
         e[R_GAMMA] = IspProfiles.SLOG3;
         for (int r = R_GAMUT; r <= R_SCURVE; r++) assertEquals(r != R_BRANGE && r != R_KSLOPE, rowVisible(r, e), ROW_NAME[r]);
+        assertTrue(rowVisible(R_STRENGTH, e), "STRENGTH visible with profile on");
         e[R_BGAMMA] = 2;
         assertTrue(rowVisible(R_BRANGE, e), "the range with black gamma");
         e[R_KNEE] = 90;
         assertTrue(rowVisible(R_KSLOPE, e), "the slope with a knee");
         assertEquals(R_GAMUT, nextChip(R_GAMMA, +1, e));
+        assertEquals(R_STRENGTH, nextChip(R_GAMUT, +1, e));
         assertEquals(R_QUAL, nextChip(R_SCURVE, +1, e));
     }
 
@@ -247,6 +250,11 @@ class ParamsChipsTest {
         assertEquals(32, e[R_CSAT]);
         assertEquals("+5", fmt(R_SCURVE, 5, e));
         assertEquals("-12", fmt(R_CSAT, -12, e));
+        assertEquals("100%", fmt(R_STRENGTH, e[R_STRENGTH], e));
+        step(e, R_STRENGTH, +1, Q_FINE); assertEquals(100, e[R_STRENGTH], "strength clamps at 100%");
+        step(e, R_STRENGTH, -1, Q_FINE); assertEquals(90, e[R_STRENGTH], "steps down by 10%");
+        assertEquals("90%", fmt(R_STRENGTH, e[R_STRENGTH], e));
+        e[R_STRENGTH] = 10; step(e, R_STRENGTH, -1, Q_FINE); assertEquals(10, e[R_STRENGTH], "strength clamps at 10%");
     }
 
     @Test void changingGammaSetsItsColourMode() {

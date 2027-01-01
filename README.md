@@ -38,7 +38,7 @@
 ## 1. Supported Sony Cameras &amp; Your Computer / Phone
 
 > **Why is the camera app called `.apk`? Do I need an Android phone?**
-> **No!** Older Sony PlayMemories cameras secretly run a tiny Android system *inside the camera itself*. You install `RecipeLab.apk` **onto your Sony camera** from a **Mac, Windows PC, Linux PC, or Android phone** — once installed, all 39 film looks run **100% inside the camera** with no phone needed.
+> **No!** Older Sony PlayMemories cameras secretly run a tiny Android system *inside the camera itself*. You install `RecipeLab.apk` **onto your Sony camera** from a **Mac, Windows PC, Linux PC, or Android phone** — once installed, all **56 hardware film looks** (39 color 3D LUTs + 17 B&W stocks) run **100% inside the camera** with no phone needed.
 
 ### Supported Sony Cameras
 
@@ -53,7 +53,7 @@
 
 ### Works With Your Setup (Mac, Windows, iPhone, or Android)
 
-| Your Setup | Install Camera App | Use All 39 Built-In Film Looks | Add Custom `.cube` LUTs |
+| Your Setup | Install Camera App | Use All 56 Built-In Hardware Looks | Add Custom `.cube` LUTs |
 |---|---|---|---|
 | **MacBook + iPhone / iPad** | Plug camera into Mac via USB | Runs inside camera (no phone needed) | Convert in Safari/Chrome via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-sony-pmca/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
 | **Windows / Linux PC** | Plug camera into PC via USB | Runs inside camera (no phone needed) | Convert in browser via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-sony-pmca/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
@@ -126,7 +126,7 @@ Have an Android phone? You don't even need to take out the SD card:
 
 ---
 
-## 4. Fujifilm-Style Dual-Dial Interface + 39 Built-In Film Looks
+## 4. Fujifilm-Style Dual-Dial Interface + 56 Built-In Hardware Looks
 
 We redesigned the camera screen around a **translucent Fujifilm-inspired dual film-roll HUD** so 75% of your Live View stays clear while you preview film stocks in real time:
 
@@ -134,9 +134,10 @@ We redesigned the camera screen around a **translucent Fujifilm-inspired dual fi
   <img src="docs/images/fuji-dual-roll-ui.jpg" width="840" alt="Fujifilm-style dual vertical film-roll HUD on Sony A6000 Live View">
 </p>
 
-- **Top Dial (`DIAL` or `◄ / ►`):** Switches film categories — `FAV` (Favorites), `LUT` (Your Custom `.RLT` LUTs), `FUJI` (11 Fujifilm Simulations), `FILM` (Kodak &amp; Fuji Film Stocks), `BRND` (Hasselblad, Leica, Ricoh GR, Canon), `B&W` (Acros, Tri-X, Ilford), and `SONY`.
+- **Top Dial (`DIAL` or `◄ / ►`):** Switches film categories — `FAV` (Favorites), `LUT` (Your Custom `.RLT` LUTs), `FUJI` (11 Fujifilm Simulations), `FILM` (Kodak &amp; Fuji Film Stocks), `BRND` (Hasselblad, Leica, Ricoh GR, Canon), `B&W` (17 Hardware B&W Film Stocks), and `SONY`.
 - **Rear Wheel (`WHEEL` or `▲ / ▼`):** Scrolls individual film rolls with instant live preview on screen.
-- **Quick Buttons:** `OK` applies · hold `OK` stars `★ FAV` · `Fn` fine-tunes WB / Exposure · `C1` (hold) opens Wi-Fi QR Sync · `MENU` exits back to Sony's normal shooting screen with your look active!
+- **On-Camera LUT Strength (`10%–100%`) &amp; Instant Before/After Compare:** Press **`AEL`** anytime to toggle a live **Before / After** comparison against stock Sony Standard (`BEFORE: SONY STD`). Press **`Fn`** to open the chips strip and dial **`STRENGTH`** (`10%` to `100%` in `10%` steps) on any built-in or custom `.cube` LUT — blending all 3 hardware ISP stages cleanly in real time!
+- **Quick Buttons:** `OK` applies · hold `OK` stars `★ FAV` · `AEL` Before/After compare · `Fn` fine-tunes `STRENGTH` / WB / Exposure · `C1` (hold) opens Wi-Fi QR Sync · `MENU` exits back to Sony's normal shooting screen with your look active!
 - *(Prefer the classic list layout? Hold `MENU` → `Picker style` → switch between **`Fuji Roll`** and **`Classic`** anytime.)*
 
 ### Real Straight-Out-of-Camera Samples (Unedited 24MP JPEGs from Sony α6000)
@@ -149,11 +150,12 @@ We redesigned the camera screen around a **translucent Fujifilm-inspired dual fi
   <img src="docs/images/a6000-silicon-kodak-canon-4looks.jpg" width="900" alt="Real Sony A6000 SOOC JPEG samples: Kodak Portra 400, Kodak Gold 200, Kodak Vision 200T, Canon Portrait">
 </p>
 
-**All 39 Upgraded Built-In Color Looks Included Out of the Box:**
-- **Fujifilm Simulations (11):** Provia, Velvia, Astia, Classic Chrome, Classic Negative, Nostalgic Neg, Reala Ace, Pro Neg Std, Pro Neg Hi, Eterna, Eterna Bleach Bypass *(plus Acros &amp; Monochrome filters)*.
-- **Kodak Film &amp; Cine (11):** Portra 160, Portra 400, Portra 800, Gold 200, UltraMax 400, ColorPlus 200, Ektar 100, Ektachrome E100, Kodachrome 64, Vision3 500T, Vision 200T (Asteroid City).
-- **Fuji Analog Film (5):** Pro 400H, Superia 400, C200, Natura 1600, Fortia 50.
-- **Iconic Camera Brands (12):** Hasselblad HNCS Natural · Leica Classic, Contemporary, Eternal · Ricoh GR Positive Film, Negative Film, Bleach Bypass, Retro *(now with full RAW+JPEG!)*, Cross Process · Canon Portrait, Standard, Faithful.
+**All 56 Upgraded Built-In Hardware Looks Included Out of the Box (39 Color 3D LUTs + 17 B&W Film Stocks):**
+- **Fujifilm Simulations (11 Color):** Provia, Velvia, Astia, Classic Chrome, Classic Negative, Nostalgic Neg, Reala Ace, Pro Neg Std, Pro Neg Hi, Eterna, Eterna Bleach Bypass.
+- **Kodak Film &amp; Cine (11 Color):** Portra 160, Portra 400, Portra 800, Gold 200, UltraMax 400, ColorPlus 200, Ektar 100, Ektachrome E100, Kodachrome 64, Vision3 500T, Vision 200T (Asteroid City).
+- **Fuji Analog Film (5 Color):** Pro 400H, Superia 400, C200, Natura 1600, Fortia 50.
+- **Iconic Camera Brands (12 Color):** Hasselblad HNCS Natural · Leica Classic, Contemporary, Eternal · Ricoh GR Positive Film, Negative Film, Bleach Bypass, Retro *(now with full RAW+JPEG!)*, Cross Process · Canon Portrait, Standard, Faithful.
+- **Hardware B&amp;W Film Stocks (17 Monochrome — Full RAW+JPEG!):** Real 96-knot film H&amp;D toe/shoulder tone curves + 3×3 optical Wratten channel-mixer matrices for **Fuji Acros** (`Neutral`, `+Ye`, `+R`, `+G`), **Kodak** (`Tri-X 400`, `T-Max`, `Tri-X 1600`), **Ricoh GR** (`Hi-Contrast B&W`, `Hard Monotone`, `Soft Monotone`), **Leica Monochrom**, **Panasonic L.Monochrome D**, and **Ilford** (`HP5`, `FP4`, `Delta 100`, `Delta 3200`, `Pan F 50`). Previously JPEG-only HC Mono recipes now shoot full **24MP RAW+JPEG**!
 
 ---
 
@@ -221,7 +223,7 @@ python3 tools/import-lut.py Kodak2383.cube --slot 1 --name "Kodak 2383" --push 1
 ./build.sh
 ```
 
-More technical documentation: [docs/FAQ.md](docs/FAQ.md) · [docs/PICTURE-PROFILES.md](docs/PICTURE-PROFILES.md) · [EXPERIMENTAL-CXD90014.md](https://github.com/nzzlinh/recipe-lab-sony-pmca/blob/exp/cxd90014-3dlut/docs/EXPERIMENTAL-CXD90014.md) · [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · [docs/BACKLOG.md](docs/BACKLOG.md).
+More technical documentation: [docs/FAQ.md](docs/FAQ.md) · [docs/PICTURE-PROFILES.md](docs/PICTURE-PROFILES.md) · [docs/EXPERIMENTAL-CXD90014.md](docs/EXPERIMENTAL-CXD90014.md) · [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) · [docs/BACKLOG.md](docs/BACKLOG.md).
 
 </details>
 
@@ -229,7 +231,7 @@ More technical documentation: [docs/FAQ.md](docs/FAQ.md) · [docs/PICTURE-PROFIL
 
 ## Support This Project
 
-If this fork's **in-camera 3D LUT engine**, **39 film looks**, **online `.cube` → `.RLT` converter**, or **Fujifilm-style Dual-Roll UI** breathed new life into your Sony camera, you can support ongoing development and multi-camera porting here:
+If this fork's **in-camera 3D LUT engine**, **56 hardware film looks**, **online `.cube` → `.RLT` converter**, or **Fujifilm-style Dual-Roll UI** breathed new life into your Sony camera, you can support ongoing development and multi-camera porting here:
 
 - **Support this fork (3D LUT engine, Web/ChromaLUT tools &amp; new features):** [![Ko-fi](https://img.shields.io/badge/Ko--fi-linhnguyenduy-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/linhnguyenduy) — [ko-fi.com/linhnguyenduy](https://ko-fi.com/linhnguyenduy)
 - **Support upstream Recipe Lab (original foundation):** Built on [Recipe Lab](https://github.com/voxivoid/recipe-lab-sony-pmca) by André Domingues — please also consider supporting the original creator at [ko-fi.com/voxivoid](https://ko-fi.com/voxivoid).

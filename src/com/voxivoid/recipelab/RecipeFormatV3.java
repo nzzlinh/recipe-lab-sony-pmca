@@ -40,6 +40,20 @@ final class RecipeFormatV3 implements RecipeFormat {
     static String[][] profileValues(IspProfiles.Look look) {
         IspProfiles.Look l = look == null ? null : look.normal();
         if (l == null) return new String[][] { { "gamma", "off" } };
+        if (l.strength == IspProfiles.STRENGTH_MAX) {
+            return new String[][] {
+                { "gamma", IspProfiles.CURVE_CODES[l.curve] },
+                { "color-mode", IspProfiles.GAMUT_CODES[l.gamut] },
+                { "black-level", signed(l.black) },
+                { "black-gamma", signed(l.blackGamma) },
+                { "black-gamma-range", IspProfiles.RANGE_CODES[l.range] },
+                { "knee", l.knee == IspProfiles.KNEE_OFF ? "off" : String.valueOf(l.knee) },
+                { "knee-slope", signed(l.slope) },
+                { "color-saturation", signed(l.sat) },
+                { "color-phase", signed(l.phase) },
+                { "s-curve", signed(l.contrast) },
+            };
+        }
         return new String[][] {
             { "gamma", IspProfiles.CURVE_CODES[l.curve] },
             { "color-mode", IspProfiles.GAMUT_CODES[l.gamut] },
@@ -51,6 +65,7 @@ final class RecipeFormatV3 implements RecipeFormat {
             { "color-saturation", signed(l.sat) },
             { "color-phase", signed(l.phase) },
             { "s-curve", signed(l.contrast) },
+            { "strength", String.valueOf(l.strength) },
         };
     }
 
@@ -66,7 +81,8 @@ final class RecipeFormatV3 implements RecipeFormat {
             case 6: return range(IspProfiles.SLOPE_MAX);
             case 7: return range(IspProfiles.SAT_MAX);
             case 8: return range(IspProfiles.PHASE_MAX);
-            default: return range(IspProfiles.CONTRAST_MAX);
+            case 9: return range(IspProfiles.CONTRAST_MAX);
+            default: return IspProfiles.STRENGTH_MIN + " .. " + IspProfiles.STRENGTH_MAX + " (step " + IspProfiles.STRENGTH_STEP + ", percent)";
         }
     }
 
@@ -97,7 +113,14 @@ final class RecipeFormatV3 implements RecipeFormat {
             if (x == null || Math.abs(x) > max[i]) return fail(bad(keys[i], v));
             n[i] = x;
         }
-        IspProfiles.Look look = new IspProfiles.Look(curve, gamut, n[0], n[1], range, knee, n[2], n[3], n[4], n[5]).normal();
+        int strength = IspProfiles.STRENGTH_MAX;
+        if ((v = kv.get("strength")) != null) {
+            Integer x = integer(v);
+            if (x == null || x < IspProfiles.STRENGTH_MIN || x > IspProfiles.STRENGTH_MAX || x % IspProfiles.STRENGTH_STEP != 0)
+                return fail(bad("strength", v));
+            strength = x;
+        }
+        IspProfiles.Look look = new IspProfiles.Look(curve, gamut, n[0], n[1], range, knee, n[2], n[3], n[4], n[5], strength).normal();
         Recipes.Recipe r = p.recipe;
         return CustomRecipes.Parsed.ok(new Recipes.Recipe(r.group, r.name, r.style, r.sat, r.con, r.sharp, r.wbMode, r.kelvin, r.ab, r.gm, r.pe, r.ev, r.dro, r.sub, look));
     }

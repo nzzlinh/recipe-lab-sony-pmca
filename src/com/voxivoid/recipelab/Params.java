@@ -62,16 +62,18 @@ final class Params {
      * the effect left (0: none yet, which lands on the first).
      */
     static final int R_LOOK = 25;
+    /** On-camera LUT / Picture Profile strength blend (10%..100% in 10% steps; default 100%). */
+    static final int R_STRENGTH = 26;
     /** ROW_ID markers for rows without a fixed slot */
     static final int NO_SLOT = 0, SUB_SLOT = -1 /* depends on the staged effect */, QUALITY_SLOTS = -2 /* two slots, each mirrored */, ISP = -3 /* the image processor, not the store */;
     static final String[] ROW_NAME = { "RECIPE", "STYLE", "SAT", "CON", "SHARP", "PP", "EFFECT", "SUB", "WB", "KELVIN", "A-B", "G-M", "EV", "DRO", "QUALITY",
-            "GAMMA", "COLOR", "BLACK", "B.GAMMA", "B.RANGE", "KNEE", "SLOPE", "C.SAT", "PHASE", "S-CURVE", "LOOK" };
+            "GAMMA", "COLOR", "BLACK", "B.GAMMA", "B.RANGE", "KNEE", "SLOPE", "C.SAT", "PHASE", "S-CURVE", "LOOK", "STRENGTH" };
     static final int[] ROW_ID = { NO_SLOT, ID_STYLE, ID_SAT, ID_CON, ID_SHARP, ID_PP_NO, ID_PE, SUB_SLOT, ID_WB_MODE, ID_WB_TEMP, ID_WB_AB, ID_WB_GM, ID_EV, ID_DRO, QUALITY_SLOTS,
-            ISP, ISP, ISP, ISP, ISP, ISP, ISP, ISP, ISP, ISP, NO_SLOT };
+            ISP, ISP, ISP, ISP, ISP, ISP, ISP, ISP, ISP, ISP, NO_SLOT, ISP };
     static final int[] ROW_MIN = { 0, 1, -3, -3, -3, 0, 0, 0, 0, 25, -7, -7, -15, 0, 0,
-            IspProfiles.OFF, 0, -IspProfiles.BLACK_MAX, -IspProfiles.BGAMMA_MAX, 0, IspProfiles.KNEE_OFF, -IspProfiles.SLOPE_MAX, -IspProfiles.SAT_MAX, -IspProfiles.PHASE_MAX, -IspProfiles.CONTRAST_MAX, 0 };
+            IspProfiles.OFF, 0, -IspProfiles.BLACK_MAX, -IspProfiles.BGAMMA_MAX, 0, IspProfiles.KNEE_OFF, -IspProfiles.SLOPE_MAX, -IspProfiles.SAT_MAX, -IspProfiles.PHASE_MAX, -IspProfiles.CONTRAST_MAX, 0, IspProfiles.STRENGTH_MIN };
     static final int[] ROW_MAX = { 0, 14, 3, 3, 3, 1, 13, 4, 20, 99, 7, 7, 15, 6, 3,
-            IspProfiles.CURVES - 1, IspProfiles.GAMUTS - 1, IspProfiles.BLACK_MAX, IspProfiles.BGAMMA_MAX, IspProfiles.RANGE_CODES.length - 1, IspProfiles.KNEE_MAX, IspProfiles.SLOPE_MAX, IspProfiles.SAT_MAX, IspProfiles.PHASE_MAX, IspProfiles.CONTRAST_MAX, Recipes.PE_KEYS.length - 1 };
+            IspProfiles.CURVES - 1, IspProfiles.GAMUTS - 1, IspProfiles.BLACK_MAX, IspProfiles.BGAMMA_MAX, IspProfiles.RANGE_CODES.length - 1, IspProfiles.KNEE_MAX, IspProfiles.SLOPE_MAX, IspProfiles.SAT_MAX, IspProfiles.PHASE_MAX, IspProfiles.CONTRAST_MAX, Recipes.PE_KEYS.length - 1, IspProfiles.STRENGTH_MAX };
     static final int N = ROW_ID.length;
 
     /** a row's name as its chip shows it, in the display language; ROW_NAME is the English */
@@ -80,7 +82,7 @@ final class Params {
     static String qualityLabel(int q) { return q >= 0 && q < Q_LABEL.length ? Lang.label("quality_" + Lang.slug(Q_LABEL[q]), Q_LABEL[q]) : "?" + q; }
     /** chip display / navigation order (quality first) */
     static final int[] ORDER = { R_QUAL, R_LOOK, R_STYLE, R_SAT, R_CON, R_SHARP, R_PE, R_SUB, R_WBMODE, R_KELVIN, R_AB, R_GM, R_EV, R_DRO,
-            R_GAMMA, R_GAMUT, R_BLACK, R_BGAMMA, R_BRANGE, R_KNEE, R_KSLOPE, R_CSAT, R_PHASE, R_SCURVE };   // R_PP has no chip
+            R_GAMMA, R_GAMUT, R_STRENGTH, R_BLACK, R_BGAMMA, R_BRANGE, R_KNEE, R_KSLOPE, R_CSAT, R_PHASE, R_SCURVE };   // R_PP has no chip
 
     /** the chip groups a separator sets apart: quality, the look (style or effect), white balance, exposure, the picture profile */
     static final int G_QUALITY = 0, G_LOOK = 1, G_WB = 2, G_EXPOSURE = 3, G_PROFILE = 4;
@@ -170,13 +172,14 @@ final class Params {
     // ------------------------------------------------------------ the picture profile rows
 
     /** whether a row is one of the picture profile's, which the image processor takes rather than the store */
-    static boolean ispRow(int row) { return row >= R_GAMMA && row <= R_SCURVE; }
+    static boolean ispRow(int row) { return (row >= R_GAMMA && row <= R_SCURVE) || row == R_STRENGTH; }
 
     /** the look the rows hold; null when GAMMA is off */
     static IspProfiles.Look look(int[] rows) {
         if (rows[R_GAMMA] == IspProfiles.OFF) return null;
+        int str = rows[R_STRENGTH] == 0 ? IspProfiles.STRENGTH_MAX : rows[R_STRENGTH];
         return new IspProfiles.Look(rows[R_GAMMA], rows[R_GAMUT], rows[R_BLACK], rows[R_BGAMMA], rows[R_BRANGE], rows[R_KNEE],
-                rows[R_KSLOPE], rows[R_CSAT], rows[R_PHASE], rows[R_SCURVE]);
+                rows[R_KSLOPE], rows[R_CSAT], rows[R_PHASE], rows[R_SCURVE], str);
     }
 
     /** puts a look in the rows: null is GAMMA off with every other profile row at its neutral value */
@@ -184,6 +187,7 @@ final class Params {
         if (l == null) l = new IspProfiles.Look(IspProfiles.OFF, IspProfiles.CAMERA);
         rows[R_GAMMA] = l.curve; rows[R_GAMUT] = l.gamut; rows[R_BLACK] = l.black; rows[R_BGAMMA] = l.blackGamma; rows[R_BRANGE] = l.range;
         rows[R_KNEE] = l.knee; rows[R_KSLOPE] = l.slope; rows[R_CSAT] = l.sat; rows[R_PHASE] = l.phase; rows[R_SCURVE] = l.contrast;
+        rows[R_STRENGTH] = l.strength;
     }
 
     /**
@@ -198,7 +202,7 @@ final class Params {
         return true;
     }
 
-    /** the profile rows as the app's preferences keep the applied ones: "2,1,0,…"; GAMMA off stores "0" */
+    /** the profile rows as the app's preferences keep the applied ones: "2,1,0,…" (optional 11th field for strength < 100); GAMMA off stores "0" */
     static String lookText(IspProfiles.Look l) {
         if (l == null) return "0";
         int[] rows = new int[N];
@@ -207,6 +211,7 @@ final class Params {
         rows[R_GAMUT] = IspProfiles.storedGamut(l.gamut);
         StringBuilder s = new StringBuilder();
         for (int i = R_GAMMA; i <= R_SCURVE; i++) { if (i > R_GAMMA) s.append(','); s.append(rows[i]); }
+        if (l.strength != IspProfiles.STRENGTH_MAX) s.append(',').append(l.strength);
         return s.toString();
     }
 
@@ -214,10 +219,13 @@ final class Params {
     static IspProfiles.Look lookFrom(String s) {
         if (s == null) return null;
         String[] parts = s.split(",");
-        if (parts.length != R_SCURVE - R_GAMMA + 1) return null;
+        int baseLen = R_SCURVE - R_GAMMA + 1;
+        if (parts.length != baseLen && parts.length != baseLen + 1) return null;
         int[] rows = new int[N];
-        try { for (int i = 0; i < parts.length; i++) rows[R_GAMMA + i] = Integer.parseInt(parts[i].trim()); }
-        catch (NumberFormatException e) { return null; }
+        try {
+            for (int i = 0; i < baseLen; i++) rows[R_GAMMA + i] = Integer.parseInt(parts[i].trim());
+            rows[R_STRENGTH] = parts.length == baseLen + 1 ? Integer.parseInt(parts[baseLen].trim()) : IspProfiles.STRENGTH_MAX;
+        } catch (NumberFormatException e) { return null; }
         rows[R_GAMMA] = IspProfiles.curveFromStored(rows[R_GAMMA]);
         rows[R_GAMUT] = IspProfiles.gamutFromStored(rows[R_GAMUT]);
         IspProfiles.Look l = look(rows);
@@ -228,7 +236,9 @@ final class Params {
     static boolean retiredLook(String s) {
         if (s == null) return false;
         String[] parts = s.split(",");
-        return parts.length == R_SCURVE - R_GAMMA + 1 && parts[0].trim().equals(String.valueOf(IspProfiles.STORED_RETIRED_CURVE));
+        int baseLen = R_SCURVE - R_GAMMA + 1;
+        return (parts.length == baseLen || parts.length == baseLen + 1)
+                && parts[0].trim().equals(String.valueOf(IspProfiles.STORED_RETIRED_CURVE));
     }
 
     /** slots whose byte is an unsigned index; every other slot holds a signed offset */
@@ -602,6 +612,11 @@ final class Params {
             int n = ROW_MAX[row] + 1;
             do { edit[row] = (edit[row] + n + dir) % n; } while (IspProfiles.isHiddenGamut(edit[row]));
         }
+        else if (row == R_STRENGTH) {
+            int cur = edit[row] == 0 ? IspProfiles.STRENGTH_MAX : edit[row];
+            edit[row] = clamp(cur + dir * IspProfiles.STRENGTH_STEP, ROW_MIN[row], ROW_MAX[row]);
+            return false;
+        }
         else if (isChoice(row)) { int n = ROW_MAX[row] - ROW_MIN[row] + 1; edit[row] = ROW_MIN[row] + ((edit[row] - ROW_MIN[row] + n + dir) % n); }   // choices wrap around
         else edit[row] = clamp(edit[row] + dir, ROW_MIN[row], ROW_MAX[row]);                                                                  // numbers clamp
         if (row == R_GAMMA) edit[R_GAMUT] = IspProfiles.defaultGamut(edit[R_GAMMA]);
@@ -707,6 +722,7 @@ final class Params {
             case R_GAMUT: return IspProfiles.gamutLabel(v);
             case R_BRANGE: return IspProfiles.rangeLabel(v);
             case R_KNEE: return IspProfiles.kneeLabel(v);
+            case R_STRENGTH: return IspProfiles.strengthLabel(v);
             default: return (v > 0 ? "+" : "") + v;
         }
     }

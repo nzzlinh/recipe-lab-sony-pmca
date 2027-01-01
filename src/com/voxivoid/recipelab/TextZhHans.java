@@ -310,6 +310,7 @@ final class TextZhHans {
         { "row_c_sat", "色彩饱和度" },
         { "row_phase", "色相" },
         { "row_s_curve", "S 曲线" },
+        { "row_strength", "浓度" },
         { "row_look", "类型" },
 
         // ---- Creative Styles, by runtime name

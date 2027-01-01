@@ -127,6 +127,10 @@ class ParamsLookTest {
     @Test void theKeptLookRoundTripsAndAnythingElseIsNone() {
         IspProfiles.Look l = new IspProfiles.Look(IspProfiles.HLG, IspProfiles.BT2020, -3, 4, IspProfiles.NARROW, 88, -2, 12, 5, -6);
         assertEquals(l, Params.lookFrom(Params.lookText(l)));
+        IspProfiles.Look soft = new IspProfiles.Look(IspProfiles.FUJI_CLASSIC_NEG, IspProfiles.G_FUJI_CLASSIC_NEG, 0, 0, IspProfiles.MIDDLE, IspProfiles.KNEE_OFF, 0, 0, 0, 0, 60);
+        assertEquals(soft, Params.lookFrom(Params.lookText(soft)));
+        assertTrue(Params.lookText(soft).endsWith(",60"));
+        assertNull(Params.lookFrom("2,0,0,0,1,74,0,0,0,0,55"), "invalid strength step");
         assertEquals("0", Params.lookText(null));
         assertNull(Params.lookFrom("0"));
         assertNull(Params.lookFrom(null));

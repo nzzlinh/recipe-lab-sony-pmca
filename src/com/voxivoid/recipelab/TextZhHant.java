@@ -310,6 +310,7 @@ final class TextZhHant {
         { "row_c_sat", "色彩飽和度" },
         { "row_phase", "色相" },
         { "row_s_curve", "S 曲線" },
+        { "row_strength", "濃度" },
         { "row_look", "類型" },
 
         // ---- Creative Styles, by runtime name

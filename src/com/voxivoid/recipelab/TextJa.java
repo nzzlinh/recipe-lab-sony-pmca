@@ -312,6 +312,7 @@ final class TextJa {
         { "row_c_sat", "色の濃さ" },
         { "row_phase", "色相" },
         { "row_s_curve", "Sカーブ" },
+        { "row_strength", "濃度" },
         { "row_look", "ルック" },
 
         // ---- Creative Styles, by runtime name

@@ -34,6 +34,8 @@ public class PickerView extends View {
     private boolean fujiMode = false;
     private int fujiCat = FujiRoll.CAT_FUJI;
     private boolean activeApplied = false;                        // true when highlighted recipe matches stored active recipe
+    private boolean compareOrig = false;                          // true while AEL Before/After compare previews stock Sony Standard
+    private int lookStrength = IspProfiles.STRENGTH_MAX;          // staged profile strength (10..100%)
     private List<Integer> favs = new ArrayList<Integer>();
     private Library lib = new Library();
     private boolean card = true;                                  // a memory card is in, so custom recipes can be kept
@@ -73,8 +75,14 @@ public class PickerView extends View {
 
     /** Fujifilm-style translucent dual vertical roll state (inner roll = LUTs via wheel, outer roll = groups via top dial). */
     public void setFuji(int recipe, int cat, boolean applied, List<Integer> favorites, Library library, boolean cardIn) {
+        setFuji(recipe, cat, applied, favorites, library, cardIn, false, IspProfiles.STRENGTH_MAX);
+    }
+
+    public void setFuji(int recipe, int cat, boolean applied, List<Integer> favorites, Library library, boolean cardIn, boolean compare, int strength) {
         fujiMode = true;
-        selected = recipe; fujiCat = cat; activeApplied = applied; favs = favorites; lib = library; card = cardIn; invalidate();
+        selected = recipe; fujiCat = cat; activeApplied = applied; favs = favorites; lib = library; card = cardIn;
+        compareOrig = compare; lookStrength = strength > 0 ? strength : IspProfiles.STRENGTH_MAX;
+        invalidate();
     }
 
     @Override
@@ -94,12 +102,12 @@ public class PickerView extends View {
         float redRight = w - 6 * d, redLeft = redRight - redW;
         float blueRight = redLeft - 5 * d, blueLeft = blueRight - blueW;
 
-        // Top-left slim translucent header pill
-        String hdr = "FILM SIM  ·  " + FujiRoll.fullName(fujiCat);
-        head.setColor(0xFFFFFFFF);
+        // Top-left slim translucent header pill (bright amber banner while AEL Before/After compare is active)
+        String hdr = compareOrig ? "BEFORE: SONY STD  ·  AEL: Back" : "FILM SIM  ·  " + FujiRoll.fullName(fujiCat);
+        head.setColor(compareOrig ? INK : 0xFFFFFFFF);
         float hdrW = Math.min(blueLeft - pad * 2, head.measureText(hdr) + 16 * d);
         r.set(pad, 5 * d, pad + hdrW, 20 * d);
-        fill.setColor(0xA80E1014);
+        fill.setColor(compareOrig ? ACCENT : 0xA80E1014);
         c.drawRoundRect(r, 3 * d, 3 * d, fill);
         c.drawText(ellipsize(hdr, head, hdrW - 12 * d), pad + 7 * d, 15.5f * d, head);
 
@@ -239,7 +247,16 @@ public class PickerView extends View {
                 fill.setColor(0xE0181C24); c.drawRoundRect(r, 2 * d, 2 * d, fill);
                 tiny.setColor(IspProfiles.isBwCurve(cur.look.curve) ? 0xFFD8E0EC : ACCENT);
                 c.drawText(lutTag, tr - tw + 4 * d, cy0 + 14 * d, tiny);
-                tr -= tw + 5 * d;
+                tr -= tw + 4 * d;
+                if (lookStrength < IspProfiles.STRENGTH_MAX) {
+                    String strTag = IspProfiles.strengthLabel(lookStrength);
+                    float sw = tiny.measureText(strTag) + 6 * d;
+                    r.set(tr - sw, cy0 + 5 * d, tr, cy0 + 18 * d);
+                    fill.setColor(0xE0181C24); c.drawRoundRect(r, 2 * d, 2 * d, fill);
+                    tiny.setColor(SKY);
+                    c.drawText(strTag, tr - sw + 3 * d, cy0 + 14 * d, tiny);
+                    tr -= sw + 4 * d;
+                }
             }
             item.setTextSize(11.5f * d); item.setFakeBoldText(true); item.setColor(INK);
             c.drawText(ellipsize(Recipes.displayName(cur).toUpperCase(), item, tr - (callLeft + 8 * d)), callLeft + 8 * d, cy0 + 15.5f * d, item);
@@ -262,8 +279,8 @@ public class PickerView extends View {
         c.drawLine(0, footTop, w, footTop, rule);
         small.setTextSize(8.5f * d); small.setColor(0xCCFFFFFF);
         String hintLine = singleWheel
-                ? "WHEEL: LUT  ·  L/R: Group  ·  OK: Apply  ·  Fn: Chips  ·  MENU(hold): Sync/Menu  ·  MENU: Exit"
-                : "WHEEL: LUT  ·  DIAL: Group  ·  OK: Apply  ·  Fn: Chips  ·  C1(hold): Wi-Fi  ·  MENU: Exit";
+                ? "WHEEL: LUT  ·  L/R: Group  ·  OK: Apply  ·  AEL: Compare  ·  Fn: Chips  ·  MENU: Exit"
+                : "WHEEL: LUT  ·  DIAL: Group  ·  OK: Apply  ·  AEL: Compare  ·  Fn: Chips  ·  C1(hold): Wi-Fi";
         c.drawText(ellipsize(hintLine, small, w - 2 * pad), pad, footTop + 13 * d, small);
         // Restore paint defaults for classic mode
         item.setTextSize(13 * d); small.setTextSize(10 * d);

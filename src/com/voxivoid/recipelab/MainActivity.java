@@ -195,6 +195,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     private int browserGroup = 0;                     // browser: the group the brand column is on — Favorites.ALL, .GROUP, .CUSTOM or a brand
     private int uiStyle = DevTools.UI_FUJI;           // DevTools.UI_FUJI (translucent dual roll) or DevTools.UI_CLASSIC
     private int fujiCat = FujiRoll.CAT_FUJI;          // Fuji dual-roll: active category on outer right roll (0..6)
+    private boolean compareOrig = false;              // AEL instant Before/After toggle: previews stock Sony Standard with ISP off
     private int wheelGroup = Favorites.ALL;          // the group the wheel loops through: where the last recipe was picked (issue #155)
     private boolean fujiRollActive() { return uiStyle == DevTools.UI_FUJI; }
     private int lastChip = 0;                         // chip to return to when leaving the recipe line
@@ -574,6 +575,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     protected void onPause() {
         super.onPause();
         resumed = false;
+        compareOrig = false;
         handler.removeCallbacks(cardFallback);                   // what is held waits for the next opening's answer
         cardOpening++;
         synchronized (held) { cardOpen = false; }
@@ -652,6 +654,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     private void stageRecipe() {
+        compareOrig = false;
         Recipes.Recipe r = library.get(recipe);
         Params.stage(r, edit);
         edit[R_QUAL] = recipeQuality(r);
@@ -700,6 +703,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     private void writeAll(boolean confirmed) {
+        if (compareOrig) { compareOrig = false; applyPreview(); }
         if (!confirmed && qualityChanges()) { openPrompt(P_QUALITY, 0); return; }
         if (!dirty()) { showToast(Lang.t("status_already_picked"), 2500); return; }
         previewSent = null;                                      // the store write may move the camera's parameters
@@ -932,6 +936,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     // ------------------------------------------------------------ app menu (MENU hold), developer menu under it, and the sample run
     private void openMenu(int level) {
         if (running) return;
+        if (compareOrig) { compareOrig = false; applyPreview(); }
         menuOpen = true; menuLevel = level; menuPage = PAGE_ROWS; menuSel = 0; renderMenu();
     }
 
@@ -1084,7 +1089,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
      */
     private void ispSync(boolean now) {
         handler.removeCallbacks(ispApplySoon);
-        IspProfiles.Look want = Params.look(edit);
+        IspProfiles.Look want = compareOrig ? null : Params.look(edit);
         if (ispKnown && same(want, ispLive)) return;
         if (!now) { handler.postDelayed(ispApplySoon, ISP_SETTLE_MS); return; }
         if (ispRunning || probeCmd != null) { ispQueued = true; return; }   // the shell runs one command at a time
@@ -2208,11 +2213,27 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     /** a preview still waiting goes to the camera now: before a shot, which must take the look on screen */
     private void flushPreview() { if (previewPending) applyPreview(); }
 
+    private int[] compareFactoryRows() {
+        int[] f = edit.clone();
+        Params.stage(Recipes.ALL[Recipes.FACTORY], f);
+        return f;
+    }
+
+    private void toggleCompare() {
+        compareOrig = !compareOrig;
+        applyPreview();
+        ispSync(true);
+        if (overlay != OV_BROWSER || !fujiRollActive()) {
+            showToast(compareOrig ? "Before: Sony Standard (AEL to return)" : Recipes.displayName(library.get(recipe)), 2000);
+        }
+        render();
+    }
+
     private void applyPreview() {
         handler.removeCallbacks(previewSoon); previewPending = false;   // this one supersedes a wheel's pending one
         if (camera == null) return;
         try {
-            Map<String, String> wanted = Params.preview(edit);
+            Map<String, String> wanted = Params.preview(compareOrig ? compareFactoryRows() : edit);
             if (previewOk && wanted.equals(previewSent)) return;  // only profile rows moved: the camera already has the rest
             previewSent = null;
             Camera.Parameters p = camera.getParameters();
@@ -2247,7 +2268,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         sponsor.setVisibility(overlay == OV_FULL ? View.VISIBLE : View.GONE);   // Full only; No keys, Label and Hidden hide it
         if (overlay == OV_BROWSER) {
             panel.setVisibility(View.GONE); mini.setVisibility(View.GONE);
-            if (fujiRollActive()) picker.setFuji(recipe, fujiCat, !dirty, favs, library, cardDir != null);
+            if (fujiRollActive()) picker.setFuji(recipe, fujiCat, !dirty, favs, library, cardDir != null, compareOrig, edit[R_STRENGTH]);
             else picker.set(recipe, browserCol, browserGroup, favs, library, cardDir != null);
             return;
         }
@@ -2314,6 +2335,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     /** change the value of the focused chip */
     private void stepValue(int dir) {
         if (row == 0) return;
+        compareOrig = false;
         if (Params.step(edit, row, dir, recipeQuality(library.get(recipe)))) qualityChanged();
         previewLater(); render();
     }
@@ -2370,6 +2392,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     private void openBrowser(boolean open) {
+        if (compareOrig) { compareOrig = false; applyPreview(); }
         if (open) panelBefore = overlay;
         overlay = open ? OV_BROWSER : fullPanel(); row = 0; focus = false;
         browserGroup = Favorites.openingGroup(favs, recipe, library, wheelGroup);
@@ -2561,7 +2584,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             if (syncKeyHold.down(e.getRepeatCount()) == Keys.Hold.ARM) handler.postDelayed(syncHold, HOLD_MS);
             return true;
         }
-        if (sc == K_AEL || sc == K_DISP) return true;            // not bound on any screen (issue #18)
+        if (sc == K_AEL) { if (e.getRepeatCount() == 0) toggleCompare(); return true; }
+        if (sc == K_DISP) return true;            // not bound on any screen (issue #18)
         if (overlay == OV_BROWSER && sc != K_PLAY) return browserKey(sc);
         int step = turn(sc);
         if (step != 0) {                                         // any wheel or dial: along the line the highlight is on

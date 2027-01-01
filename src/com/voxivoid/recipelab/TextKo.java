@@ -312,6 +312,7 @@ final class TextKo {
         { "row_c_sat", "색 농도" },
         { "row_phase", "색상" },
         { "row_s_curve", "S 커브" },
+        { "row_strength", "농도" },
         { "row_look", "룩" },
 
         // ---- Creative Styles, by runtime name

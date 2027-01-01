@@ -312,6 +312,7 @@ final class TextVi {
         { "row_c_sat", "Độ bão hòa màu" },
         { "row_phase", "Pha màu" },
         { "row_s_curve", "Đường cong S" },
+        { "row_strength", "Cường độ" },
         { "row_look", "Diện mạo" },
 
         // ---- Creative Styles, by runtime name
