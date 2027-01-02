@@ -102,8 +102,11 @@ public class PickerView extends View {
         float redRight = w - 6 * d, redLeft = redRight - redW;
         float blueRight = redLeft - 5 * d, blueLeft = blueRight - blueW;
 
-        // Top-left slim translucent header pill (bright amber banner while AEL Before/After compare is active)
-        String hdr = compareOrig ? "BEFORE: SONY STD  ·  AEL: Back" : "FILM SIM  ·  " + FujiRoll.fullName(fujiCat);
+        // Top-left slim translucent header pill (bright amber banner while Before/After compare is active)
+        boolean singleWheel = caps != null && caps.singleRotary;
+        boolean hasFn = caps == null || caps.hasFn();
+        String cmpKey = hasFn ? "AEL" : "PLAY";
+        String hdr = compareOrig ? "BEFORE: SONY STD  ·  " + cmpKey + ": Back" : "FILM SIM  ·  " + FujiRoll.fullName(fujiCat);
         head.setColor(compareOrig ? INK : 0xFFFFFFFF);
         float hdrW = Math.min(blueLeft - pad * 2, head.measureText(hdr) + 16 * d);
         r.set(pad, 5 * d, pad + hdrW, 20 * d);
@@ -112,7 +115,6 @@ public class PickerView extends View {
         c.drawText(ellipsize(hdr, head, hdrW - 12 * d), pad + 7 * d, 15.5f * d, head);
 
         // Tiny dark header pills right above the two vertical rolls ("WHEEL" + "DIAL" or "< / >" on single-wheel bodies)
-        boolean singleWheel = caps != null && caps.singleRotary;
         drawRoleTag(c, "WHEEL", blueLeft, blueRight, 5 * d, 19 * d, SKY);
         drawRoleTag(c, singleWheel ? "< / >" : "DIAL", redLeft, redRight, 5 * d, 19 * d, ACCENT);
 
@@ -278,8 +280,8 @@ public class PickerView extends View {
         c.drawRect(0, footTop, w, h, fill);
         c.drawLine(0, footTop, w, footTop, rule);
         small.setTextSize(8.5f * d); small.setColor(0xCCFFFFFF);
-        String hintLine = singleWheel
-                ? "WHEEL: LUT  ·  L/R: Group  ·  OK: Apply  ·  AEL: Compare  ·  Fn: Chips  ·  MENU: Exit"
+        String hintLine = (singleWheel || !hasFn)
+                ? "WHEEL: LUT  ·  L/R: Group  ·  OK: Apply  ·  PLAY: Compare  ·  REC: Chips  ·  MENU(hold): Menu"
                 : "WHEEL: LUT  ·  DIAL: Group  ·  OK: Apply  ·  AEL: Compare  ·  Fn: Chips  ·  C1(hold): Wi-Fi";
         c.drawText(ellipsize(hintLine, small, w - 2 * pad), pad, footTop + 13 * d, small);
         // Restore paint defaults for classic mode

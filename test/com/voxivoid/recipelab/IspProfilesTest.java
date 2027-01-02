@@ -64,10 +64,11 @@ class IspProfilesTest {
         assertArrayEquals(new int[] { 16384, 0, 0, 0, 16384, 0, 0, 0, 16384 }, IspProfiles.matrixQ14(P_ITU709), "the camera's colour, untouched");
     }
 
-    // ------------------------------------------------------------ fitted tables, and the withdrawn Sony curves
-    @Test void aFittedCurveWithNoAdjustmentIsItsTable() {
-        for (int c = IspProfiles.FUJI_PROVIA; c < IspProfiles.LUT_01; c++) {
+    // ------------------------------------------------------------ table curves (Sony Picture Profiles + fitted film sims)
+    @Test void aTableCurveWithNoAdjustmentIsItsTable() {
+        for (int c = IspProfiles.MOVIE; c < IspProfiles.LUT_01; c++) {
             assertTrue(IspProfiles.isTable(c));
+            assertFalse(IspProfiles.isWithdrawn(c));
             int[] g = IspProfiles.gamma(new IspProfiles.Look(c, IspProfiles.CAMERA));
             for (int i = 0; i < 96; i++)
                 assertEquals(IspProfiles.curveCode(c, 0.18 * IspProfiles.KNOTS[i] / IspProfiles.GREY_KNOT), g[i], 1e-9, IspProfiles.CURVE_CODES[c] + " knot " + i);
@@ -75,14 +76,16 @@ class IspProfilesTest {
         for (int c = IspProfiles.SLOG2; c <= IspProfiles.HLG; c++) assertFalse(IspProfiles.isTable(c));
     }
 
-    @Test void aWithdrawnCurveStillReadsAndAppliesBt709() {
-        for (int c = IspProfiles.MOVIE; c <= IspProfiles.ITU709_800; c++) {
-            assertTrue(IspProfiles.isWithdrawn(c));
-            assertArrayEquals(IspProfiles.gamma(P_ITU709), IspProfiles.gamma(new IspProfiles.Look(c, IspProfiles.CAMERA)), IspProfiles.CURVE_CODES[c]);
-            assertEquals("ITU709", IspProfiles.curveLabel(c));
-        }
-        assertFalse(IspProfiles.isWithdrawn(IspProfiles.HLG));
-        assertFalse(IspProfiles.isWithdrawn(IspProfiles.FUJI_PROVIA));
+    @Test void sonyPictureProfileTablesMatchReferenceValues() {
+        int grey = 34;                                             // knot 76 = 18% grey
+        assertEquals(417, IspProfiles.gamma(new IspProfiles.Look(IspProfiles.MOVIE, IspProfiles.CAMERA))[grey]);
+        assertEquals(429, IspProfiles.gamma(new IspProfiles.Look(IspProfiles.STILL, IspProfiles.CAMERA))[grey]);
+        assertEquals(357, IspProfiles.gamma(new IspProfiles.Look(IspProfiles.CINE1, IspProfiles.CAMERA))[grey]);
+        assertEquals(327, IspProfiles.gamma(new IspProfiles.Look(IspProfiles.CINE2, IspProfiles.CAMERA))[grey]);
+        assertEquals(480, IspProfiles.gamma(new IspProfiles.Look(IspProfiles.CINE4, IspProfiles.CAMERA))[grey]);
+        assertEquals(426, IspProfiles.gamma(new IspProfiles.Look(IspProfiles.ITU709_800, IspProfiles.CAMERA))[grey]);
+        assertEquals("Cine4", IspProfiles.curveLabel(IspProfiles.CINE4));
+        assertEquals("ITU709(800%)", IspProfiles.curveLabel(IspProfiles.ITU709_800));
     }
 
     @Test void aTableIsLinearBetweenItsKnotsAndFlatOutside() {
@@ -316,7 +319,7 @@ class IspProfilesTest {
         assertEquals(2, IspProfiles.indexOf(IspProfiles.CURVE_CODES, "s-log3"));
         assertEquals(10, IspProfiles.indexOf(IspProfiles.CURVE_CODES, "cine4"));
         assertEquals(-1, IspProfiles.indexOf(IspProfiles.CURVE_CODES, "s-cinetone"));
-        assertEquals("ITU709 / ITU709 Matrix", new IspProfiles.Look(IspProfiles.ITU709_800, IspProfiles.CAMERA).name());
+        assertEquals("ITU709(800%) / ITU709 Matrix", new IspProfiles.Look(IspProfiles.ITU709_800, IspProfiles.CAMERA).name());
     }
 
     @Test void theFileIsWhatTheHelperReads() {

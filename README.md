@@ -136,8 +136,8 @@ We redesigned the camera screen around a **translucent Fujifilm-inspired dual fi
 
 - **Top Dial (`DIAL` or `◄ / ►`):** Switches film categories — `FAV` (Favorites), `LUT` (Your Custom `.RLT` LUTs), `FUJI` (11 Fujifilm Simulations), `FILM` (Kodak &amp; Fuji Film Stocks), `BRND` (Hasselblad, Leica, Ricoh GR, Canon), `B&W` (17 Hardware B&W Film Stocks), and `SONY`.
 - **Rear Wheel (`WHEEL` or `▲ / ▼`):** Scrolls individual film rolls with instant live preview on screen.
-- **On-Camera LUT Strength (`10%–100%`) &amp; Instant Before/After Compare:** Press **`AEL`** anytime to toggle a live **Before / After** comparison against stock Sony Standard (`BEFORE: SONY STD`). Press **`Fn`** to open the chips strip and dial **`STRENGTH`** (`10%` to `100%` in `10%` steps) on any built-in or custom `.cube` LUT — blending all 3 hardware ISP stages cleanly in real time!
-- **Quick Buttons:** `OK` applies · hold `OK` stars `★ FAV` · `AEL` Before/After compare · `Fn` fine-tunes `STRENGTH` / WB / Exposure · `C1` (hold) opens Wi-Fi QR Sync · `MENU` exits back to Sony's normal shooting screen with your look active!
+- **On-Camera LUT Strength (`10%–100%`) &amp; Instant Before/After Compare:** Press **`AEL`** *(or **`PLAY ▶`** on α5000 / α5100)* anytime to toggle a live **Before / After** comparison against stock Sony Standard (`BEFORE: SONY STD`). Press **`Fn`** *(or the red **`MOVIE/REC`** button on α5000 / α5100)* to open the chips strip and dial **`STRENGTH`** (`10%` to `100%` in `10%` steps) on any built-in or custom `.cube` LUT — blending all 3 hardware ISP stages cleanly in real time!
+- **Quick Buttons:** `OK` applies · hold `OK` stars `★ FAV` · `AEL` / `PLAY` Before/After compare · `Fn` / `REC` fine-tunes `STRENGTH` / WB / Exposure · `C1` (hold) opens Wi-Fi QR Sync *(or hold `MENU` on α5000/α5100)* · `MENU` exits back to Sony's normal shooting screen with your look active!
 - *(Prefer the classic list layout? Hold `MENU` → `Picker style` → switch between **`Fuji Roll`** and **`Classic`** anytime.)*
 
 ### Real Straight-Out-of-Camera Samples (Unedited 24MP JPEGs from Sony α6000)

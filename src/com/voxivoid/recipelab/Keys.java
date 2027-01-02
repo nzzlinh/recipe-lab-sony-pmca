@@ -127,6 +127,10 @@ final class Keys {
     static boolean isMenu(int scan) { return scan == K_MENU || scan == K_SK1; }
     /** dedicated custom key(s) whose hold opens Wi-Fi Sync directly (never K_DELETE/595, which shares C2/Trash on A6000) */
     static boolean isSyncShortcut(int scan) { return scan == K_C1 || scan == K_C2; }
+    /** toggles Fuji Roll <-> Chips panel: Fn on bodies that have it, or red MOVIE button on bodies without Fn (A5000/A5100) */
+    static boolean isChipsToggle(int scan, Caps caps) { return scan == K_FN || (scan == K_MOVIE && (caps == null || !caps.hasFn())); }
+    /** toggles live Before/After compare against stock Sony Standard: AEL, or PLAY on bodies without AEL (A5000/A5100) */
+    static boolean isCompareToggle(int scan) { return scan == K_AEL || scan == K_PLAY; }
 
     // ------------------------------------------------------------ press / hold
     /** how long a key is held before its hold action fires instead of its press */

@@ -48,20 +48,17 @@ STD_MATRIX_Q10 = np.array(
     [[1292, -180, -88], [-44, 1340, -272], [-24, -108, 1156]], dtype=np.int64
 )
 
-# Curves measured on your own camera are not distributed with this project. Point RECIPELAB_SONY_CURVES at a private
-# JSON file {"still": [96 codes], "chroma_t2": [129 values]} to use them; otherwise neutral stand-ins are used.
+# Optional override via RECIPELAB_SONY_CURVES=/path/to/curves.json; defaults to calibrated Sony α6000 curves.
 _PRIVATE_CURVES = json.loads(Path(os.environ["RECIPELAB_SONY_CURVES"]).read_text()) if os.environ.get("RECIPELAB_SONY_CURVES") else {}
 
+_DEFAULT_STILL_TABLE = [
+    17, 30, 45, 60, 75, 89, 104, 119, 133, 146, 159, 172, 185, 195, 206, 219, 231, 241, 251, 261, 270, 280, 289, 299,
+    311, 321, 331, 340, 349, 359, 368, 379, 395, 411, 429, 446, 460, 473, 484, 496, 508, 520, 530, 541, 551, 561, 571, 581,
+    600, 619, 637, 653, 669, 683, 697, 709, 722, 734, 745, 756, 765, 775, 783, 791, 806, 820, 833, 846, 858, 870, 881, 891,
+    899, 906, 913, 920, 926, 932, 938, 943, 960, 971, 979, 987, 993, 999, 1005, 1010, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023,
+]
 
-def _sigmoid_codes(x_acr: np.ndarray) -> np.ndarray:
-    """Generic log-logistic tone curve (contrast 1.5, 18.45% grey fixed), sRGB encoded, as 10-bit codes."""
-    grey = 0.1845
-    xc = (np.maximum(0.0, x_acr) * (grey / 0.08450)) ** 1.5
-    y = xc / (xc + grey ** 1.5 * (1.0 - grey) / grey)
-    return 1023.0 * np.where(y <= 0.0031308, 12.92 * y, 1.055 * y ** (1 / 2.4) - 0.055)
-
-
-STILL_TABLE = np.array(_PRIVATE_CURVES.get("still", _sigmoid_codes(0.08450 * KNOTS / GREY_KNOT)), dtype=np.float64)
+STILL_TABLE = np.array(_PRIVATE_CURVES.get("still", _DEFAULT_STILL_TABLE), dtype=np.float64)
 
 # Scene-linear value that lands on the 18% grey knot (76.0)
 ACR_GREY_LIN = 0.08450
@@ -460,10 +457,15 @@ def _sram_slots() -> list[int]:
 
 LUT3D_PERM = _sram_slots()
 
-# chroma companding of the hardware 3D LUT: without a private measurement a straight line is assumed
-if "chroma_t2" not in _PRIVATE_CURVES:
-    print("note: no private chroma curve (RECIPELAB_SONY_CURVES); assuming linear companding", file=sys.stderr)
-A6000_CHROMA_T2 = np.array(_PRIVATE_CURVES.get("chroma_t2", np.linspace(0, 512, 129)), dtype=np.float64)
+_DEFAULT_CHROMA_T2 = [
+    0, 2, 3, 4, 6, 7, 9, 10, 12, 13, 15, 16, 18, 19, 21, 23, 24, 26, 28, 29, 31, 33, 35, 37,
+    39, 41, 43, 44, 47, 49, 51, 53, 55, 57, 59, 61, 64, 66, 68, 71, 73, 76, 78, 81, 83, 86, 88, 91,
+    94, 96, 99, 102, 105, 108, 111, 114, 117, 120, 123, 126, 129, 133, 136, 140, 143, 146, 150, 154, 157, 161, 165, 169,
+    172, 176, 180, 184, 189, 193, 197, 201, 206, 210, 215, 219, 224, 228, 233, 238, 243, 248, 253, 258, 263, 269, 274, 280,
+    285, 291, 297, 302, 308, 314, 320, 326, 333, 339, 346, 352, 359, 365, 372, 379, 386, 393, 401, 408, 416, 423, 431, 439,
+    447, 455, 463, 471, 480, 488, 497, 506, 512,
+]
+A6000_CHROMA_T2 = np.array(_PRIVATE_CURVES.get("chroma_t2", _DEFAULT_CHROMA_T2), dtype=np.float64)
 
 YCC_KR, YCC_KB = 0.2126, 0.0722
 YCC_KG = 1.0 - YCC_KR - YCC_KB

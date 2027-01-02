@@ -219,6 +219,18 @@ class KeysTest {
         assertFalse(Keys.isSyncShortcut(Keys.K_MENU));
     }
 
+    @Test void a5000AndA5100KeysFallBackCleanlyWithoutFnOrAel() {
+        Keys.Caps a6000 = new Keys.Caps(Boolean.TRUE, false);
+        Keys.Caps a5100 = new Keys.Caps(Boolean.FALSE, true);
+        assertTrue(Keys.isChipsToggle(Keys.K_FN, a6000));
+        assertFalse(Keys.isChipsToggle(Keys.K_MOVIE, a6000), "A6000 has Fn; MOVIE stays untouched");
+        assertTrue(Keys.isChipsToggle(Keys.K_MOVIE, a5100), "A5100 lacks Fn; red MOVIE button opens Chips");
+        assertTrue(Keys.isChipsToggle(Keys.K_MOVIE, Keys.Caps.UNKNOWN));
+        assertTrue(Keys.isCompareToggle(Keys.K_AEL));
+        assertTrue(Keys.isCompareToggle(Keys.K_PLAY), "PLAY acts as Before/After compare on bodies without AEL");
+        assertFalse(Keys.isCompareToggle(Keys.K_MENU));
+    }
+
     @Test void everyWheelAndDialIsATurn() {
         for (int k : new int[] { Keys.K_WHEEL_CW, Keys.K_DIAL_CW, Keys.K_DIAL2_CW, Keys.K_DIAL3_CW }) assertEquals(+1, Keys.turn(k), "" + k);
         for (int k : new int[] { Keys.K_WHEEL_CCW, Keys.K_DIAL_CCW, Keys.K_DIAL2_CCW, Keys.K_DIAL3_CCW }) assertEquals(-1, Keys.turn(k), "" + k);

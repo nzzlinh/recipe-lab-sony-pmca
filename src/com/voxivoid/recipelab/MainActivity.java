@@ -2224,7 +2224,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         applyPreview();
         ispSync(true);
         if (overlay != OV_BROWSER || !fujiRollActive()) {
-            showToast(compareOrig ? "Before: Sony Standard (AEL to return)" : Recipes.displayName(library.get(recipe)), 2000);
+            String keyName = caps != null && caps.hasFn() ? "AEL" : "PLAY";
+            showToast(compareOrig ? "Before: Sony Standard (" + keyName + " to return)" : Recipes.displayName(library.get(recipe)), 2000);
         }
         render();
     }
@@ -2497,6 +2498,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 case K_LEFT: nextFujiCat(-1); return true;
                 case K_RIGHT: nextFujiCat(+1); return true;
                 case K_FN: openBrowser(false); return true;          // jump to detailed chip panel (WB / EV / DRO / etc.)
+                case K_MOVIE:
+                    if (isChipsToggle(sc, caps)) { openBrowser(false); return true; }
+                    return true;
                 case K_MENU: case K_SK1:
                     if (menuKeyHold.down(0) == Keys.Hold.ARM) handler.postDelayed(menuHold, HOLD_MS);
                     return true;                                     // hold MENU -> App Menu; short release -> exit
@@ -2584,9 +2588,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             if (syncKeyHold.down(e.getRepeatCount()) == Keys.Hold.ARM) handler.postDelayed(syncHold, HOLD_MS);
             return true;
         }
-        if (sc == K_AEL) { if (e.getRepeatCount() == 0) toggleCompare(); return true; }
+        if (isCompareToggle(sc)) { if (e.getRepeatCount() == 0) toggleCompare(); return true; }
         if (sc == K_DISP) return true;            // not bound on any screen (issue #18)
-        if (overlay == OV_BROWSER && sc != K_PLAY) return browserKey(sc);
+        if (overlay == OV_BROWSER) return browserKey(sc);
         int step = turn(sc);
         if (step != 0) {                                         // any wheel or dial: along the line the highlight is on
             if (focus) stepValue(step); else if (onButtons()) moveAction(step); else if (Params.onRecipeLine(overlay, row)) nextRecipe(step); else moveChip(step);
@@ -2604,6 +2608,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 return true;
             }
             case K_FN: browse(); return true;
+            case K_MOVIE: if (isChipsToggle(sc, caps)) browse(); return true;
             case K_DELETE: case K_SK2: armTrash(sc); return true;       // hides on the release; a hold asks to reset
             case K_S1: try { camera.autoFocus(null); } catch (Throwable t) { logPreview("autofocus refused: " + t); } return true;
             case K_S2: shootKey(); return true;
@@ -2646,7 +2651,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 leave(); return true;
             case K_S1: try { camera.cancelAutoFocus(); } catch (Throwable t) {} return true;
             case K_S2: cancelCapture(); return true;
-            case K_UP: case K_DOWN: case K_LEFT: case K_RIGHT: case K_PLAY: case K_DISP:
+            case K_UP: case K_DOWN: case K_LEFT: case K_RIGHT: case K_PLAY: case K_DISP: case K_MOVIE:
             case K_DELETE: case K_SK2: case K_C1: case K_C2: case K_AEL: return true;
         }
         return super.onKeyUp(keyCode, e);

@@ -147,6 +147,13 @@ final class FujiRoll {
                 case IspProfiles.SLOG3: return "SL3";
                 case IspProfiles.ITU709: return "709";
                 case IspProfiles.HLG: return "HLG";
+                case IspProfiles.MOVIE: return "MOV";
+                case IspProfiles.STILL: return "STL";
+                case IspProfiles.CINE1: return "C1";
+                case IspProfiles.CINE2: return "C2";
+                case IspProfiles.CINE3: return "C3";
+                case IspProfiles.CINE4: return "C4";
+                case IspProfiles.ITU709_800: return "709+";
                 case IspProfiles.BW_ACROS: return "A";
                 case IspProfiles.BW_ACROS_YE: return "AYe";
                 case IspProfiles.BW_ACROS_R: return "AR";
