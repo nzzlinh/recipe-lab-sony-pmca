@@ -12,16 +12,16 @@
 
 <p align="center">
   <a href="https://chromalut.dlinhvn.io.vn/">
-    <img src="https://img.shields.io/badge/Official_Website-chromalut.dlinhvn.io.vn-2dd4bf?style=for-the-badge" alt="Official Website chromalut.dlinhvn.io.vn">
+    <img src="https://img.shields.io/badge/Official_Website-chromalut.dlinhvn.io.vn-E86E34?style=for-the-badge" alt="Official Website chromalut.dlinhvn.io.vn">
+  </a>
+  <a href="https://chromalut.dlinhvn.io.vn/film-looks/">
+    <img src="https://img.shields.io/badge/Try_60_Film_Looks-On_Your_Own_Photo-1C1B19?style=for-the-badge" alt="Try 60 Film Looks in Browser">
   </a>
   <a href="https://github.com/nzzlinh/recipe-lab-pp/releases">
-    <img src="https://img.shields.io/badge/Download_Camera_App-Recipe_Lab++_(APK)-f0b44c?style=for-the-badge&logo=github&logoColor=0e1117" alt="Download Recipe Lab++ APK">
+    <img src="https://img.shields.io/badge/Download_APK-Recipe_Lab++-F2EFE9?style=for-the-badge&logo=github&logoColor=0E0E0D" alt="Download Recipe Lab++ APK">
   </a>
   <a href="https://nzzlinh.github.io/recipe-lab-pp/converter.html">
-    <img src="https://img.shields.io/badge/Online_.cube_→_.RLT_Converter-Mac_%2F_iPhone_%2F_PC-2dd4bf?style=for-the-badge" alt="Online .cube to .RLT Converter">
-  </a>
-  <a href="https://nzzlinh.github.io/recipe-lab-pp/compare.html">
-    <img src="https://img.shields.io/badge/Interactive_Photo_Comparison-Before_%2F_After_Sliders-58b8ff?style=for-the-badge" alt="Interactive Photo Comparison Gallery">
+    <img src="https://img.shields.io/badge/.cube_→_.RLT_Converter-Mac_%2F_iPhone_%2F_PC-1C1B19?style=for-the-badge" alt="Online .cube to .RLT Converter">
   </a>
   <a href="https://ko-fi.com/linhnguyenduy">
     <img src="https://img.shields.io/badge/Support_on_Ko--fi-Buy_Me_a_Coffee-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support on Ko-fi">
@@ -30,11 +30,22 @@
 
 <p align="center">
   <sub>
-    <b>100% Free &amp; Open Source (<a href="LICENSE">GPL-3.0</a>)</b> · Based on <a href="https://github.com/voxivoid/recipe-lab-sony-pmca"><b>Recipe Lab</b></a> by André Domingues ·
-    <a href="https://github.com/nzzlinh/ChromaLUT"><b>ChromaLUT Companion App (Android)</b></a> ·
-    <a href="docs/FAQ.md">FAQ</a>
+    <b>Official Website:</b> <a href="https://chromalut.dlinhvn.io.vn/"><b>chromalut.dlinhvn.io.vn</b></a> (<a href="https://chromalut.dlinhvn.io.vn/">English</a> · <a href="https://chromalut.dlinhvn.io.vn/vi/">Tiếng Việt</a>) ·
+    <a href="https://github.com/nzzlinh/ChromaLUT"><b>ChromaLUT (Android)</b></a> ·
+    <a href="https://nzzlinh.github.io/recipe-lab-pp/compare.html"><b>Camera Compare Lab</b></a> ·
+    <a href="docs/FAQ.md">FAQ</a><br>
+    <b>100% Free &amp; Open Source (<a href="LICENSE">GPL-3.0</a>)</b> · Based on <a href="https://github.com/voxivoid/recipe-lab-sony-pmca"><b>Recipe Lab</b></a> by André Domingues
   </sub>
 </p>
+
+> ### 🌐 Try It Online Before Installing — **[chromalut.dlinhvn.io.vn](https://chromalut.dlinhvn.io.vn/)**
+> | What You Can Do Online | Link |
+> |---|---|
+> | **Official Website &amp; Overview** *(English &amp; Tiếng Việt)* | [**chromalut.dlinhvn.io.vn**](https://chromalut.dlinhvn.io.vn/) · [**Bản Tiếng Việt**](https://chromalut.dlinhvn.io.vn/vi/) |
+> | **Try 60 Film Looks on Your Own Photo** *(WebGL2 3D LUT, 100% offline in browser)* | [**chromalut.dlinhvn.io.vn/film-looks/**](https://chromalut.dlinhvn.io.vn/film-looks/) |
+> | **Visual Step-by-Step Install Guide** *(Android USB-OTG, Mac, Windows, Linux)* | [**chromalut.dlinhvn.io.vn/install/**](https://chromalut.dlinhvn.io.vn/install/) |
+> | **Convert Your Own `.cube` LUT → SD Card ZIP** *(visual 16-slot picker + live preview)* | [**Online `.cube` → `.RLT` Converter**](https://nzzlinh.github.io/recipe-lab-pp/converter.html) |
+> | **Real Sony α6000 SOOC &amp; ΔE₀₀ Proof Gallery** *(interactive before/after sliders)* | [**Camera Comparison Lab**](https://nzzlinh.github.io/recipe-lab-pp/compare.html) |
 
 ---
 
@@ -101,7 +112,7 @@ Want to load your own `.cube` LUTs (from Fujifilm/Kodak packs, DaVinci Resolve, 
 ### Way A — Browser + SD Card (MacBook, Windows, iPhone, iPad — No App Needed!)
 
 1. Open the **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-pp/converter.html)** in Safari, Chrome, or Firefox *(runs 100% offline in your browser — nothing is uploaded)*.
-2. Drop your **`.cube`** (or HaldCLUT `.png`) file, preview how it looks on real Sony photos, pick a unique slot (`lut-01`–`lut-16`; the converter auto-advances after each download so slots never collide), and click **Download ZIP**.
+2. Drop your **`.cube`** (or HaldCLUT `.png`) file, check the live Sony viewfinder preview, tap a free slot (`01`–`16`, auto-advances after each export), and click **Download SD Card ZIP**.
 3. Unzip the download and copy **both** folders (`LUTS/` and `RECIPES/`) to the root of your camera's SD card *(merge if those folders already exist)*:
    ```text
    SD Card/
@@ -165,6 +176,8 @@ We redesigned the camera screen around a **translucent Fujifilm-inspired dual fi
 
 ## 5. How to Install (Takes 3 Minutes — 100% Safe &amp; Reversible)
 
+> **Prefer a visual guide?** Read the illustrated setup walkthrough on our official website: **[chromalut.dlinhvn.io.vn/install/](https://chromalut.dlinhvn.io.vn/install/)** *(or [Tiếng Việt](https://chromalut.dlinhvn.io.vn/vi/install/))*.
+>
 > **Is it safe for my camera?**
 > **Yes.** The color engine runs **100% in temporary RAM** — it never modifies or flashes your camera's internal Sony firmware. Switching back to *Factory* (or pulling the battery) returns the camera to stock Sony colors cleanly.
 
