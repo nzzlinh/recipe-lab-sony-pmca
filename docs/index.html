@@ -3,445 +3,755 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recipe Lab (A6000 3-Stage Hardware ISP) — Interactive Color Comparison</title>
+<title>Recipe Lab++ &amp; ChromaLUT — In-Camera 3D LUT Film Simulations for Sony α6000, α6300, α6500, α7, α5100</title>
+<meta name="description" content="Unlock true in-camera hardware 3D LUTs and 56 Fujifilm, Kodak, Leica, Hasselblad &amp; B&amp;W film simulations inside Sony α6000, α6300, α6500, α7, α5100, and α5000 cameras. Zero shutter lag, full 24MP RAW+JPEG, plus ChromaLUT Android companion &amp; online .cube converter.">
+<meta name="keywords" content="Recipe Lab++, ChromaLUT, Sony a6000 film simulation, Sony a6000 3D LUT, Sony a6300 film simulation, Fujifilm Classic Negative on Sony, Sony PlayMemories camera apps, PMCA LUT, cube to RLT converter, Kodak Portra Sony a6000">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0b0d11">
+
+<!-- OpenGraph -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Recipe Lab++ &amp; ChromaLUT — Real In-Camera 3D LUTs for Sony Cameras">
+<meta property="og:description" content="56 hardware film looks (Fuji Classic Neg, Kodak Portra, Leica, Acros B&amp;W) + custom .cube 3D LUTs running inside Sony BIONZ X hardware with 0ms shutter lag and full 24MP RAW+JPEG.">
+<meta property="og:image" content="images/compare-classic-neg-upstream-vs-fork.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Recipe Lab++ — In-Camera 3D LUT Film Simulations for Sony">
+<meta name="twitter:description" content="Real hardware 3D LUTs inside Sony α6000, α6300, α6500, α7, α5100 &amp; α5000. Compare before/after live or convert .cube LUTs in your browser.">
+<meta name="twitter:image" content="images/compare-classic-neg-upstream-vs-fork.jpg">
+
+<!-- Structured Data for Google Rich Results -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Recipe Lab++",
+      "applicationCategory": "PhotographyApplication",
+      "operatingSystem": "Sony PlayMemories Camera Apps (Android 2.3.7 in-camera)",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "description": "Open-source in-camera 3-stage hardware 3D LUT and film simulation engine for Sony α6000, α6300, α6500, α7, α5100, and α5000 cameras.",
+      "downloadUrl": "https://github.com/nzzlinh/recipe-lab-pp/releases",
+      "softwareVersion": "1.19.1"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "ChromaLUT",
+      "applicationCategory": "PhotographyApplication",
+      "operatingSystem": "Android 10+",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Companion Android app for Recipe Lab++ featuring wireless Wi-Fi QR .cube LUT sync, USB-OTG camera installer, and EXIF film look frames.",
+      "downloadUrl": "https://github.com/nzzlinh/ChromaLUT/releases"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How is Recipe Lab++ different from original Recipe Lab?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Original Recipe Lab adjusts Sony's basic Creative Style sliders and White Balance tint, which tints the entire photo uniformly. Recipe Lab++ unlocks Sony's hidden 3-stage BIONZ X hardware ISP pipeline (3x3 color matrix, 96-knot 10-bit gamma, and 5x9x9 YCbCr 3D LUT), shifting colors independently with 0ms shutter lag."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need an Android phone to install Recipe Lab++ or custom .cube LUTs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. You can install Recipe Lab++ onto your Sony camera from a Mac, Windows, or Linux computer using PMCA-RE RELOADED, and convert any .cube LUT in Safari or Chrome via the browser-based .cube to .RLT converter. Android users also get wireless Wi-Fi QR sync and USB-OTG installation via ChromaLUT."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Recipe Lab++ safe for my Sony camera firmware?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The 3D LUT engine runs strictly in temporary RAM and never flashes or modifies Sony's internal firmware. Selecting Factory or removing the battery returns the camera to stock Sony colors."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Sony cameras are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Fully verified on Sony α6000 (FW 3.21); community-tested working on α6300 (2.01), α6500 (1.06), α7 (3.20), α5100 (3.10), and α5000 (1.10); experimental support for α7R/S/II, RX100 III–V, and HX60. Newer bodies from α6100/α6400/α7 III onward removed Sony PlayMemories app support."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
 <style>
   :root {
-    --bg: #0e1014;
-    --panel: #161920;
-    --panel-2: #1d212b;
-    --border: #2a303e;
-    --text: #e8ecf3;
-    --muted: #939db0;
+    --bg: #0b0d11;
+    --panel: #13161d;
+    --panel-2: #1a1f29;
+    --border: #262d3b;
+    --text: #eef2f8;
+    --muted: #98a3b8;
     --accent: #f0b44c;
-    --accent-2: #58b8ff;
+    --accent-soft: rgba(240, 180, 76, 0.14);
+    --teal: #2dd4bf;
+    --teal-soft: rgba(45, 212, 191, 0.14);
+    --blue: #58b8ff;
     --ok: #5cd68d;
-    --radius: 12px;
+    --radius: 14px;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   html, body {
     margin: 0; padding: 0;
     background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    line-height: 1.5;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--accent-2); text-decoration: none; }
+  a { color: var(--blue); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 18px 64px; }
+  img { max-width: 100%; height: auto; display: block; }
 
-  header {
+  /* Sticky Top Nav */
+  .nav-shell {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11, 13, 17, 0.86);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding-bottom: 20px; margin-bottom: 28px;
   }
+  .nav-inner {
+    max-width: 1160px; margin: 0 auto; padding: 12px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 17px; color: #fff; letter-spacing: -0.02em;
+  }
+  .brand:hover { text-decoration: none; }
+  .brand-mark {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 3px 8px; border-radius: 7px; font-size: 13px; font-weight: 800;
+    background: linear-gradient(135deg, #f0b44c, #ff8f3f); color: #0b0d11;
+  }
+  .brand-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .nav-link {
+    padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    color: var(--muted); transition: color .15s, background .15s;
+  }
+  .nav-link:hover { color: #fff; background: var(--panel-2); text-decoration: none; }
+  .nav-link.active { color: #fff; background: var(--accent-soft); border: 1px solid rgba(240,180,76,0.45); }
+  .nav-cta {
+    padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    background: var(--accent); color: #0b0d11; transition: filter .15s;
+  }
+  .nav-cta:hover { filter: brightness(1.08); text-decoration: none; }
+
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+  /* Hero */
+  .hero {
+    padding: 56px 0 44px;
+    background:
+      radial-gradient(640px 320px at 16% 0%, rgba(240, 180, 76, 0.12), transparent 70%),
+      radial-gradient(560px 300px at 86% 10%, rgba(45, 212, 191, 0.10), transparent 70%);
+  }
+  .hero-grid {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 36px; align-items: center;
+  }
+  @media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; } }
   .eyebrow {
-    font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--accent); font-weight: 600; margin-bottom: 6px;
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700;
+    background: var(--accent-soft); border: 1px solid rgba(240,180,76,0.3);
+    padding: 5px 11px; border-radius: 999px; margin-bottom: 16px;
   }
-  h1 { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 32px); font-weight: 700; }
-  .sub { color: var(--muted); font-size: 15px; max-width: 820px; margin: 0; }
-  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .badge {
-    font-size: 12px; padding: 4px 10px; border-radius: 999px;
-    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  h1 {
+    margin: 0 0 14px; font-size: clamp(30px, 4.3vw, 48px);
+    line-height: 1.12; letter-spacing: -0.03em; font-weight: 800; color: #fff;
   }
-  .badge b { color: var(--accent); }
+  h1 .hl { color: var(--accent); }
+  .hero-lead { color: var(--muted); font-size: 16px; margin: 0 0 24px; max-width: 560px; }
+  .hero-lead b { color: var(--text); }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 700;
+    border: 1px solid transparent; cursor: pointer; transition: transform .12s, filter .15s, border-color .15s;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn-primary { background: var(--accent); color: #0b0d11; }
+  .btn-teal { background: var(--teal-soft); color: var(--teal); border-color: rgba(45,212,191,0.45); }
+  .btn-ghost { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover { border-color: var(--blue); }
+  .hero-meta {
+    display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted);
+  }
+  .hero-meta span::before { content: "✓ "; color: var(--ok); font-weight: 700; }
 
-  section { margin-bottom: 48px; }
-  h2 { font-size: 20px; margin: 0 0 6px; }
-  .sec-desc { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
-
-  .card {
+  /* Interactive Split Slider */
+  .slider-card {
     background: var(--panel); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 18px;
-  }
-
-  /* Pill selector rows */
-  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .pill {
-    cursor: pointer; border: 1px solid var(--border);
-    background: var(--panel-2); color: var(--text);
-    padding: 7px 12px; border-radius: 8px; font-size: 13px;
-    transition: border-color .15s, background .15s;
-  }
-  .pill:hover { border-color: var(--accent-2); }
-  .pill.active {
-    background: rgba(240, 180, 76, 0.14);
-    border-color: var(--accent); color: #fff; font-weight: 600;
-  }
-  .pill small { color: var(--muted); font-weight: 400; margin-left: 4px; }
-
-  /* Mode toggle */
-  .toolbar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 10px; margin-bottom: 14px;
+    border-radius: var(--radius); padding: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   }
   .seg {
-    display: inline-flex; background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 3px; gap: 3px;
+    display: inline-flex; flex-wrap: wrap; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px;
   }
   .seg button {
     cursor: pointer; border: 0; background: transparent; color: var(--muted);
-    padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;
+    padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
   }
-  .seg button.active { background: var(--panel-2); color: var(--text); }
-
-  /* Interactive before/after split slider */
+  .seg button.active { background: var(--panel-2); color: #fff; }
   .compare-stage {
     position: relative; width: 100%; aspect-ratio: 3 / 2;
     overflow: hidden; border-radius: 10px; background: #000;
     user-select: none; touch-action: pan-y; cursor: ew-resize;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border); margin-top: 10px;
   }
   .compare-stage img {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; display: block; pointer-events: none;
+    object-fit: cover; pointer-events: none;
   }
   .compare-stage .img-top { clip-path: inset(0 50% 0 0); }
   .divider {
     position: absolute; top: 0; bottom: 0; left: 50%;
     width: 2px; background: rgba(255,255,255,0.92);
-    box-shadow: 0 0 12px rgba(0,0,0,0.8); pointer-events: none;
+    box-shadow: 0 0 12px rgba(0,0,0,0.85); pointer-events: none;
   }
   .handle {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
     width: 38px; height: 38px; border-radius: 50%;
-    background: rgba(14,16,20,0.88); border: 2px solid #fff;
+    background: rgba(11,13,17,0.88); border: 2px solid #fff;
     color: #fff; font-size: 14px; font-weight: 700;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.6); pointer-events: none;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.65); pointer-events: none;
   }
   .tag-lbl {
-    position: absolute; bottom: 12px; padding: 5px 10px; border-radius: 6px;
-    background: rgba(14,16,20,0.80); backdrop-filter: blur(4px);
-    border: 1px solid rgba(255,255,255,0.14); font-size: 12px; font-weight: 600;
+    position: absolute; bottom: 10px; padding: 4px 9px; border-radius: 6px;
+    background: rgba(11,13,17,0.82); backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.14); font-size: 11.5px; font-weight: 600;
     pointer-events: none;
   }
-  .tag-left { left: 12px; color: #dce7ff; }
-  .tag-right { right: 12px; color: var(--accent); }
+  .tag-left { left: 10px; color: #dce7ff; }
+  .tag-right { right: 10px; color: var(--accent); }
+  .slider-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-top: 10px; font-size: 12px; color: var(--muted);
+  }
 
-  /* Metrics strip */
-  .metrics {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px; margin-top: 14px;
+  /* Stat strip */
+  .stats {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+    margin: 18px 0 56px;
   }
-  .metric {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 10px 12px;
+  @media (max-width: 820px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; text-align: center;
   }
-  .metric .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  .metric .v { font-size: 17px; font-weight: 700; margin-top: 2px; }
-  .metric .v.ok { color: var(--ok); }
-  .source-line { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .stat .num { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
+  .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-  /* All-39 selector & grid */
-  .compare-selects {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px;
+  /* Sections */
+  section { padding: 42px 0; border-top: 1px solid var(--border); }
+  .sec-head { max-width: 760px; margin-bottom: 24px; }
+  .sec-kicker {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--teal); margin-bottom: 6px;
   }
-  .compare-selects label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-  select {
-    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 7px 10px; font-size: 13px;
+  h2 {
+    margin: 0 0 8px; font-size: clamp(22px, 3vw, 31px);
+    letter-spacing: -0.025em; font-weight: 800; color: #fff;
   }
-  .grid39 {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-    gap: 10px; margin-top: 16px;
-  }
-  .thumb {
-    cursor: pointer; background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; overflow: hidden; transition: border-color .15s, transform .12s;
-  }
-  .thumb:hover { border-color: var(--accent-2); transform: translateY(-1px); }
-  .thumb.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .thumb img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
-  .thumb .cap {
-    padding: 6px 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
-  }
-  .thumb .cap span { color: var(--muted); font-size: 11px; }
+  .sec-desc { margin: 0; color: var(--muted); font-size: 15px; }
 
+  .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .cards-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (max-width: 840px) { .cards-3, .cards-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 17px; color: #fff; }
+  .card p { margin: 0; font-size: 14px; color: var(--muted); }
+  .card .icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 9px; margin-bottom: 12px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 16px;
+  }
+  .card .icon.teal { background: var(--teal-soft); color: var(--teal); }
+
+  /* Comparison Table */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--panel-2); color: #fff; font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  tr:last-child td { border-bottom: 0; }
+  .pill-ok {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: rgba(92,214,141,0.14); color: var(--ok); border: 1px solid rgba(92,214,141,0.35);
+  }
+  .pill-blue {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: rgba(88,184,255,0.14); color: var(--blue); border: 1px solid rgba(88,184,255,0.35);
+  }
+  .pill-warn {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: rgba(240,180,76,0.14); color: var(--accent); border: 1px solid rgba(240,180,76,0.35);
+  }
+
+  /* ChromaLUT Showcase */
+  .chroma-box {
+    display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; align-items: center;
+    background: linear-gradient(135deg, rgba(45,212,191,0.08), rgba(240,180,76,0.06));
+    border: 1px solid rgba(45,212,191,0.3); border-radius: 16px; padding: 26px;
+  }
+  @media (max-width: 880px) { .chroma-box { grid-template-columns: 1fr; } }
+  .chroma-list { list-style: none; padding: 0; margin: 16px 0 22px; display: grid; gap: 10px; }
+  .chroma-list li { font-size: 14px; color: var(--text); padding-left: 22px; position: relative; }
+  .chroma-list li::before { content: "→"; position: absolute; left: 0; color: var(--teal); font-weight: 800; }
+  .frame-img { border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+
+  /* Gallery preview */
+  .sample-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  @media (max-width: 780px) { .sample-grid { grid-template-columns: 1fr; } }
+  .sample-fig {
+    margin: 0; background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .sample-fig figcaption { padding: 10px 14px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--border); }
+
+  /* Steps */
+  .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%; margin-right: 6px;
+    background: var(--accent); color: #0b0d11; font-size: 12px; font-weight: 800;
+  }
+  ol.steps { padding-left: 18px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+  ol.steps li { margin-bottom: 8px; }
+  ol.steps b, ol.steps code { color: var(--text); }
+  code {
+    background: var(--panel-2); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 5px; font-size: 0.9em;
+  }
+
+  /* FAQ */
+  .faq-list { display: grid; gap: 10px; }
+  details.faq {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 18px;
+  }
+  details.faq summary {
+    cursor: pointer; font-weight: 700; font-size: 15px; color: #fff;
+    list-style: none; display: flex; justify-content: space-between; align-items: center;
+  }
+  details.faq summary::after { content: "+"; color: var(--accent); font-size: 18px; font-weight: 700; }
+  details.faq[open] summary::after { content: "−"; }
+  details.faq p { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+
+  /* Footer */
   footer {
-    border-top: 1px solid var(--border); padding-top: 20px; margin-top: 36px;
+    border-top: 1px solid var(--border); padding: 28px 0 48px;
     color: var(--muted); font-size: 13px;
   }
+  .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:22px;background:var(--panel);border:1px solid var(--border);border-radius:10px;">
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <a href="./" style="padding:7px 13px;border-radius:7px;font-size:13px;font-weight:600;color:#fff;background:rgba(240,180,76,0.16);border:1px solid var(--accent);text-decoration:none;">Color Comparison Gallery</a>
-      <a href="converter.html" style="padding:7px 13px;border-radius:7px;font-size:13px;font-weight:600;color:#2dd4bf;background:var(--panel-2);border:1px solid rgba(45,212,191,0.45);text-decoration:none;">Online .cube → .RLT Converter (Mac / iPhone / PC)</a>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <a href="https://github.com/nzzlinh/recipe-lab-sony-pmca/releases" style="padding:7px 13px;border-radius:7px;font-size:13px;font-weight:600;color:var(--text);background:var(--panel-2);border:1px solid var(--border);text-decoration:none;">Download Camera App</a>
-      <a href="https://github.com/nzzlinh/ChromaLUT/releases" style="padding:7px 13px;border-radius:7px;font-size:13px;font-weight:600;color:var(--text);background:var(--panel-2);border:1px solid var(--border);text-decoration:none;">ChromaLUT (Android)</a>
-    </div>
-  </nav>
 
-  <header>
-    <div class="eyebrow">Sony PlayMemories Cameras · In-Camera Hardware 3D LUT</div>
-    <h1>Recipe Lab Fork — Interactive Color Gallery</h1>
-    <p class="sub">
-      Drag the sliders below to compare <b>Original Sony</b>, <b>Upstream Recipe Lab (basic menu sliders)</b>, and
-      <b>This Fork (in-camera hardware 3D LUT)</b> — plus convert your own <code>.cube</code> LUTs right in the browser on
-      <a href="converter.html"><b>the Online .cube → .RLT Converter</b></a>.
-    </p>
-    <div class="badges">
-      <span class="badge"><b>39</b> Built-in Film Looks</span>
-      <span class="badge">Works in <b>Photos + Video + Live View</b></span>
-      <span class="badge"><b>Mac · Windows · iPhone (SD) · Android</b></span>
-      <span class="badge">Full <b>24MP RAW + JPEG</b></span>
+<nav class="nav-shell" aria-label="Primary navigation">
+  <div class="nav-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark">RL++</span>
+      <span>Recipe Lab++</span>
+      <span class="brand-sub">× ChromaLUT</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link active" href="./">Overview</a>
+      <a class="nav-link" href="compare.html">Interactive Compare</a>
+      <a class="nav-link" href="converter.html">.cube → .RLT Converter</a>
+      <a class="nav-link" href="#chromalut">ChromaLUT</a>
+      <a class="nav-link" href="#cameras">Cameras</a>
+      <a class="nav-link" href="#install">Install</a>
+      <a class="nav-cta" href="https://github.com/nzzlinh/recipe-lab-pp/releases">Download Free</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Sony BIONZ X Hardware 3D LUT · Open Source (GPL-3.0)</div>
+          <h1>Real <span class="hl">In-Camera 3D LUTs</span> &amp; Film Simulations for Sony Cameras</h1>
+          <p class="hero-lead">
+            <b>Recipe Lab++</b> unlocks the hidden 3-stage color processor inside Sony <b>α6000, α6300, α6500, α7, α5100 &amp; α5000</b>.
+            Shoot <b>56 built-in Fujifilm, Kodak, Leica, Hasselblad &amp; B&amp;W film looks</b> — or load your own <code>.cube</code> LUTs —
+            with <b>0ms shutter lag</b>, live viewfinder preview, full Sony autofocus, and untouched <b>24MP RAW + JPEG</b>.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/nzzlinh/recipe-lab-pp/releases">Download Recipe Lab++ (APK)</a>
+            <a class="btn btn-teal" href="compare.html">Try Interactive Color Compare →</a>
+            <a class="btn btn-ghost" href="converter.html">Convert .cube in Browser</a>
+          </div>
+          <div class="hero-meta">
+            <span>Works with Mac, Windows, iPhone &amp; Android</span>
+            <span>RAM-Only Safe (Never Flashes Firmware)</span>
+            <span>100% Free &amp; Offline</span>
+          </div>
+        </div>
+
+        <div class="slider-card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="seg" id="hero-mode">
+              <button type="button" data-left="compare/img/cap_upstream_cneg.jpg" data-lbl="Upstream Recipe Lab (Menu Sliders)" class="active">Upstream Sliders ↔ Recipe Lab++</button>
+              <button type="button" data-left="compare/img/cap_sony_stock.jpg" data-lbl="Original Sony Standard">Sony Standard ↔ Recipe Lab++</button>
+            </div>
+            <span style="font-size:11.5px;color:var(--muted)">Classic Negative · Real α6000</span>
+          </div>
+          <div class="compare-stage" id="hero-stage" aria-label="Before and after interactive slider comparing Recipe Lab++ hardware 3D LUT">
+            <img id="hero-img-right" src="compare/img/cap_fork_cneg.jpg" alt="Recipe Lab++ Hardware 3D LUT Classic Negative on Sony a6000">
+            <img id="hero-img-left" class="img-top" src="compare/img/cap_upstream_cneg.jpg" alt="Upstream Recipe Lab Classic Negative with menu sliders">
+            <div class="divider" id="hero-div"></div>
+            <div class="handle" id="hero-handle">↔</div>
+            <div class="tag-lbl tag-left" id="hero-lbl-left">Upstream Recipe Lab (Menu Sliders)</div>
+            <div class="tag-lbl tag-right">Recipe Lab++ (Hardware 3D LUT)</div>
+          </div>
+          <div class="slider-foot">
+            <span>Drag across the leaves &amp; hand: emerald-teal foliage with warm, clean skin tones.</span>
+            <a href="compare.html"><b>Explore 39 Looks + 9 Real SOOC Proofs →</b></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">56</div><div class="lbl">Hardware Color &amp; B&amp;W Looks</div></div>
+        <div class="stat"><div class="num">0 ms</div><div class="lbl">Shutter Lag · Native Burst</div></div>
+        <div class="stat"><div class="num">~1.0 ΔE₀₀</div><div class="lbl">ColorChecker 3D LUT Accuracy</div></div>
+        <div class="stat"><div class="num">10–100%</div><div class="lbl">Live On-Camera LUT Strength</div></div>
+        <div class="stat"><div class="num">RAW+JPG</div><div class="lbl">Full 24MP + Video + Live View</div></div>
+      </div>
     </div>
   </header>
 
-  <!-- SECTION 0: UPSTREAM VS THIS FORK (CLASSIC NEGATIVE) -->
-  <section id="upstream-vs-fork">
-    <h2>Why This Fork Looks Different: Upstream Sliders vs. Hardware 3D LUT (Classic Negative)</h2>
-    <p class="sec-desc">
-      Upstream Recipe Lab can only adjust Sony's basic Creative Style sliders and White Balance shift — which washes out all colors equally and tints skin greenish-blue.
-      <b>This Fork unlocks the camera's internal 3D LUT chip</b>, shifting green leaves into deep Fuji emerald-teal while keeping skin warm and natural.
-    </p>
-    <div class="card">
-      <div class="toolbar">
-        <div class="seg" id="cneg-mode">
-          <button type="button" data-left="compare/img/cap_upstream_cneg.jpg" data-lbl="Upstream Recipe Lab (Menu Sliders)" class="active">Upstream Recipe Lab ↔ This Fork (3D LUT)</button>
-          <button type="button" data-left="compare/img/cap_sony_stock.jpg" data-lbl="Original Sony Standard">Original Sony Standard ↔ This Fork (3D LUT)</button>
+  <!-- WHY HARDWARE 3D LUT -->
+  <section id="why">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">True Hardware Color Separation</div>
+        <h2>Why Recipe Lab++ Looks Like Real Film — Not a Tinted Filter</h2>
+        <p class="sec-desc">
+          Standard Sony Creative Style recipes only shift global White Balance and saturation — turning green leaves teal also turns skin greenish-blue.
+          <b>Recipe Lab++</b> writes directly into Sony's 3-stage BIONZ X hardware pipeline (3×3 matrix + 96-knot 10-bit tone curve + 5×9×9 YCbCr 3D LUT) before the JPEG is ever encoded.
+        </p>
+      </div>
+
+      <div class="cards-3" style="margin-bottom:22px;">
+        <div class="card">
+          <div class="icon">3D</div>
+          <h3>Independent Hue &amp; Skin Control</h3>
+          <p>Rotate foliage into Fujifilm emerald-teal and warm Kodak highlights while keeping skin tones accurate — with ~1.0 ΔE₀₀ ColorChecker precision and 0% 8-bit banding.</p>
         </div>
-        <span style="font-size:12px;color:var(--muted)">Drag slider across the leaves &amp; hand to compare</span>
-      </div>
-      <div class="compare-stage" id="cneg-stage">
-        <img id="cneg-img-right" src="compare/img/cap_fork_cneg.jpg" alt="This Fork Hardware 3D LUT Classic Negative">
-        <img id="cneg-img-left" class="img-top" src="compare/img/cap_upstream_cneg.jpg" alt="Upstream Recipe Lab Classic Negative">
-        <div class="divider" id="cneg-div"></div>
-        <div class="handle" id="cneg-handle">↔</div>
-        <div class="tag-lbl tag-left" id="cneg-lbl-left">Upstream Recipe Lab (Menu Sliders)</div>
-        <div class="tag-lbl tag-right">This Fork — Hardware 3D LUT (Classic Negative)</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 1: REAL A6000 SILICON SHOTS -->
-  <section id="real-silicon">
-    <h2>1. Real Sony A6000 SOOC JPEG Proof (9 Handheld Indoor Shots)</h2>
-    <p class="sec-desc">
-      Every right-hand image below is an <b>unedited 24MP JPEG straight out of the Sony A6000</b>.
-      Switch between <b>Sony Stock vs A6000 ISP</b> (to see the color transformation) and
-      <b>True Reference LUT vs A6000 ISP</b> (to verify how closely the camera hardware matches the ground-truth LUT).
-    </p>
-
-    <div class="card">
-      <div class="pills" id="real-pills"></div>
-
-      <div class="toolbar">
-        <div class="seg" id="real-mode">
-          <button type="button" data-mode="base" class="active">Sony Stock (RAW) ↔ Real A6000 SOOC</button>
-          <button type="button" data-mode="ref">True Reference LUT ↔ Real A6000 SOOC</button>
+        <div class="card">
+          <div class="icon teal">AF</div>
+          <h3>Exit App &amp; Shoot Normally</h3>
+          <p>Pick a look, hit <b>OK</b>, exit Recipe Lab++, and shoot inside Sony's native interface with full Eye-AF, continuous tracking, full burst speed, and 1080p/4K video.</p>
         </div>
-        <span style="font-size:12px;color:var(--muted)">Tip: drag slider or click anywhere on the photo</span>
+        <div class="card">
+          <div class="icon">RL</div>
+          <h3>EXIF Look Stamping + Strength</h3>
+          <p>Dial LUT intensity from <b>10% to 100%</b> live, toggle <b>Before / After</b> with one button, and auto-stamp <code>RL:&lt;Look&gt;</code> in-place into JPEG EXIF (0-byte size change).</p>
+        </div>
       </div>
 
-      <div class="compare-stage" id="real-stage">
-        <img id="real-img-right" alt="Real Sony A6000 SOOC JPEG">
-        <img id="real-img-left" class="img-top" alt="Comparison baseline">
-        <div class="divider" id="real-div"></div>
-        <div class="handle" id="real-handle">↔</div>
-        <div class="tag-lbl tag-left" id="real-lbl-left">Sony Stock (STILL)</div>
-        <div class="tag-lbl tag-right" id="real-lbl-right">Real A6000 SOOC JPEG</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Original Recipe Lab (Menu Sliders)</th>
+              <th>Post-Capture Software LUT Apps</th>
+              <th style="color:var(--accent)">Recipe Lab++ (Hardware 3D LUT)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>True 3D Color Separation</b></td>
+              <td>No — global WB tint washes all colors</td>
+              <td>Yes (CPU post-processing)</td>
+              <td><b>Yes — real 3-stage BIONZ X hardware 3D LUT</b></td>
+            </tr>
+            <tr>
+              <td><b>Live View, Photos &amp; Video</b></td>
+              <td>Basic sliders</td>
+              <td>Approximated preview; no video</td>
+              <td><b>Exact 1:1 color in Live View, 24MP Photos &amp; Video</b></td>
+            </tr>
+            <tr>
+              <td><b>Shutter Speed &amp; Burst</b></td>
+              <td>Instant</td>
+              <td>CPU queue lag / heat pause</td>
+              <td><b>0ms lag · Full native camera burst</b></td>
+            </tr>
+            <tr>
+              <td><b>24MP RAW + Graded JPEG</b></td>
+              <td>Disabled on Picture Effects</td>
+              <td>JPEG only</td>
+              <td><b>Always keeps untouched RAW + graded JPEG (incl. B&amp;W)</b></td>
+            </tr>
+            <tr>
+              <td><b>Custom <code>.cube</code> LUTs</b></td>
+              <td>No</td>
+              <td>Yes</td>
+              <td><b>Yes — Browser SD Converter (Mac/iPhone/PC) + ChromaLUT Wi-Fi</b></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-
-      <div class="metrics">
-        <div class="metric"><div class="k">Camera File</div><div class="v" id="m-shot">—</div></div>
-        <div class="metric"><div class="k">Real Silicon Median ΔE₀₀</div><div class="v ok" id="m-med">—</div></div>
-        <div class="metric"><div class="k">Real Silicon Mean ΔE₀₀</div><div class="v" id="m-mean">—</div></div>
-        <div class="metric"><div class="k">Brightness Drift ΔL</div><div class="v" id="m-dl">—</div></div>
-        <div class="metric"><div class="k">Offline CC24 ΔE₀₀</div><div class="v ok" id="m-cc24">—</div></div>
-      </div>
-      <div class="source-line" id="m-source"></div>
     </div>
   </section>
 
-  <!-- SECTION 2: ALL 39 HARDWARE ISP LOOKS ON THE EXACT SAME INDOOR FRAME -->
-  <section id="all-39">
-    <h2>2. All 39 Hardware ISP Looks — Same Indoor Scene (A ↔ B Explorer)</h2>
-    <p class="sec-desc">
-      Rendered from the exact <code>IspProfiles.java</code> &amp; <code>IspLut3D.java</code> tables through our verified
-      CXD90014 forward model onto the same indoor RAW frame (<code>DSC09704.ARW</code>). Compare any look against
-      Sony Factory STILL or cross-compare any two brands directly.
-    </p>
-
-    <div class="card">
-      <div class="compare-selects">
-        <label>Left (A): <select id="sel-left"></select></label>
-        <label>Right (B): <select id="sel-right"></select></label>
+  <!-- CHROMALUT COMPANION -->
+  <section id="chromalut">
+    <div class="wrap">
+      <div class="chroma-box">
+        <div>
+          <div class="sec-kicker">Android Companion App</div>
+          <h2>Meet ChromaLUT — Wireless LUT Studio for Recipe Lab++</h2>
+          <p class="sec-desc">
+            Pair <b>Recipe Lab++</b> with <b>ChromaLUT</b> on Android 10+ for a cable-free Fujifilm-like workflow — no laptop, no SD card reader, no cloud account.
+          </p>
+          <ul class="chroma-list">
+            <li><b>1-Tap USB-OTG Camera Installer:</b> Checks your Sony firmware and flashes Recipe Lab++ straight from your phone.</li>
+            <li><b>Hold C1 Wireless QR Sync:</b> Hold <code>C1</code> on the camera for 0.6s, scan the QR code, preview any <code>.cube</code> LUT on real photos, and beam it straight into camera SRAM.</li>
+            <li><b>Auto EXIF Look Detection &amp; Film Frames:</b> Transfers photos over Wi-Fi and reads Recipe Lab++'s <code>RL:</code> EXIF tag to auto-label film frames (e.g. <i>Fuji Classic Neg 80%</i>).</li>
+          </ul>
+          <div class="cta-row" style="margin-bottom:0;">
+            <a class="btn btn-teal" href="https://github.com/nzzlinh/ChromaLUT/releases">Download ChromaLUT (Android)</a>
+            <a class="btn btn-ghost" href="converter.html">Using Mac / iPhone? Use Web Converter →</a>
+          </div>
+        </div>
+        <div class="frame-img">
+          <img src="images/guide-hold-c1-wifi-sync.png" alt="Hold C1 on Sony camera to show Wi-Fi QR code and sync .cube LUTs wirelessly from ChromaLUT">
+        </div>
       </div>
-
-      <div class="compare-stage" id="all-stage">
-        <img id="all-img-right" alt="Look B">
-        <img id="all-img-left" class="img-top" alt="Look A">
-        <div class="divider" id="all-div"></div>
-        <div class="handle" id="all-handle">↔</div>
-        <div class="tag-lbl tag-left" id="all-lbl-left">Sony Factory (STILL)</div>
-        <div class="tag-lbl tag-right" id="all-lbl-right">Fuji Classic Neg</div>
-      </div>
-
-      <div class="pills" id="brand-filters" style="margin-top:16px"></div>
-      <div class="grid39" id="grid39"></div>
     </div>
   </section>
 
-  <footer>
-    <b>Based on Recipe Lab by André Domingues</b>
-    (<a href="https://github.com/voxivoid/recipe-lab-sony-pmca">voxivoid/recipe-lab-sony-pmca</a>) ·
-    Licensed under <b>GNU GPL-3.0</b> ·
-    Hardware 3D LUT &amp; 39-look color-science fork (2026).
-  </footer>
-</div>
+  <!-- FUJI DUAL-ROLL UI & 56 LOOKS -->
+  <section id="looks">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">56 Built-In Hardware Film Stocks + Dual-Dial HUD</div>
+        <h2>Fujifilm-Style Dual-Roll Interface &amp; Real Straight-Out-of-Camera Results</h2>
+        <p class="sec-desc">
+          Browse <b>11 Fujifilm Simulations</b>, <b>11 Kodak Film &amp; Cine stocks</b>, <b>5 Fuji Analog Films</b>, <b>Hasselblad HNCS</b>,
+          <b>Leica</b>, <b>Ricoh GR</b>, <b>Canon</b>, and <b>17 hardware B&amp;W stocks</b> (Acros, Tri-X, Ilford HP5, Leica Monochrom — all with full RAW+JPEG!)
+          through a clean translucent dual-roll viewfinder HUD.
+        </p>
+      </div>
+
+      <div class="frame-img" style="margin-bottom:18px;">
+        <img src="images/fuji-dual-roll-ui.jpg" alt="Recipe Lab++ Fujifilm-style translucent dual vertical film-roll UI on Sony a6000 Live View">
+      </div>
+
+      <div class="sample-grid">
+        <figure class="sample-fig">
+          <img loading="lazy" src="images/a6000-silicon-ext-5looks.jpg" alt="Real Sony a6000 SOOC JPEG samples: Fuji Pro 400H, Hasselblad HNCS, Leica Classic, Ricoh GR Positive Film, GR Retro">
+          <figcaption>Real unedited 24MP Sony α6000 SOOC JPEGs: Fuji Pro 400H · Hasselblad HNCS · Leica Classic · Ricoh GR Positive &amp; Retro</figcaption>
+        </figure>
+        <figure class="sample-fig">
+          <img loading="lazy" src="images/a6000-silicon-kodak-canon-4looks.jpg" alt="Real Sony a6000 SOOC JPEG samples: Kodak Portra 400, Kodak Gold 200, Kodak Vision 200T, Canon Portrait">
+          <figcaption>Real unedited 24MP Sony α6000 SOOC JPEGs: Kodak Portra 400 · Kodak Gold 200 · Kodak Vision 200T · Canon Portrait</figcaption>
+        </figure>
+      </div>
+
+      <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn btn-primary" href="compare.html">Open Full Interactive Comparison Lab (39 Looks + ΔE₀₀ Proof) →</a>
+        <a class="btn btn-ghost" href="converter.html">Test Your Own .cube LUT Online →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPPORTED CAMERAS -->
+  <section id="cameras">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">Compatibility Matrix</div>
+        <h2>Supported Sony Cameras &amp; Devices</h2>
+        <p class="sec-desc">
+          Older Sony PlayMemories cameras run an internal Android subsystem inside the camera itself — so <b>Recipe Lab++ runs 100% inside the camera</b> even if you own a MacBook and iPhone.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sony Camera Model</th>
+              <th>Firmware</th>
+              <th>Capabilities</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Sony α6000</b> (<code>ILCE-6000</code>)</td>
+              <td><code>3.21</code></td>
+              <td>Full 3-stage hardware 3D LUT + 56 looks + custom <code>.cube</code> + Dual-Roll UI + Hold <code>C1</code> Wi-Fi QR + Photos &amp; Video</td>
+              <td><span class="pill-ok">Fully Verified</span></td>
+            </tr>
+            <tr>
+              <td><b>Sony α6300</b> (<code>2.01</code>), <b>α6500</b> (<code>1.06</code>), <b>α7</b> (<code>3.20</code>), <b>α5100</b> (<code>3.10</code>), <b>α5000</b> (<code>1.10</code>)</td>
+              <td>Latest listed</td>
+              <td>Full 3-stage hardware 3D LUT built into main release + single-wheel ergonomics (<code>REC</code> / <code>PLAY</code> shortcuts on α5000/α5100)</td>
+              <td><span class="pill-blue">Community-Tested Working</span></td>
+            </tr>
+            <tr>
+              <td><b>Sony α7R / α7S</b> (<code>3.20</code>), <b>α7 II / α7R II</b> (<code>4.01</code>), <b>α7S II</b> (<code>3.01</code>), <b>RX100 III–V</b> (<code>2.00</code>), <b>HX60/V</b> (<code>2.10</code>)</td>
+              <td>Latest listed</td>
+              <td>Static firmware offsets included in main release — ready to test &amp; confirm via <code>RECIPLAB/REPORT.TXT</code></td>
+              <td><span class="pill-warn">Experimental (Ready to Test)</span></td>
+            </tr>
+            <tr>
+              <td><b>NEX-5R, NEX-5T, NEX-6</b> &amp; other PMCA bodies</td>
+              <td>Any</td>
+              <td>Standard Sony Creative Style &amp; White Balance recipes (no hardware 3D LUT chip)</td>
+              <td><span class="pill-warn">Basic Recipes Only</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:10px;">
+        Note: Newer Sony bodies starting from <b>α6100, α6400, α6600, α6700, ZV-E10, and α7 III</b> removed PlayMemories Camera Apps and cannot install camera APKs.
+      </p>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="install">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">3-Minute Setup · 100% Reversible</div>
+        <h2>How to Install Recipe Lab++</h2>
+        <p class="sec-desc">
+          Pick whichever method matches your computer or phone. Never touches internal camera firmware.
+        </p>
+      </div>
+
+      <div class="cards-2">
+        <div class="card">
+          <h3><span class="step-num">A</span> From MacBook, Windows, or Linux (USB)</h3>
+          <ol class="steps">
+            <li>Download <b><code>RecipeLab.apk</code></b> from <a href="https://github.com/nzzlinh/recipe-lab-pp/releases"><b>GitHub Releases</b></a>.</li>
+            <li>Open <a href="https://github.com/masterflai/pmca-re-reloaded/releases"><b>PMCA-RE RELOADED</b></a> (free GUI installer for macOS, Windows &amp; Linux).</li>
+            <li>On your Sony camera: <code>MENU → Setup → USB Connection → MTP</code> (or <code>Auto</code>), then connect via USB cable.</li>
+            <li>Select <code>RecipeLab.apk</code> and click <b>Install</b>. Unplug, restart camera, and open <code>Application List → Recipe Lab++</code>.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3><span class="step-num">B</span> From an Android Phone (USB-OTG, No PC)</h3>
+          <ol class="steps">
+            <li>Install <a href="https://github.com/nzzlinh/ChromaLUT/releases"><b>ChromaLUT</b></a> on Android 10+.</li>
+            <li>Connect your Sony camera (<code>USB Connection → Auto</code> or <code>MTP</code>) using a <b>USB-OTG</b> cable.</li>
+            <li>Tap <b>Check FW &amp; Install</b> — ChromaLUT verifies your firmware and installs <b>Recipe Lab++</b> automatically.</li>
+            <li>Unplug, restart camera, open <b>Recipe Lab++</b>, and hold <code>C1</code> anytime to sync custom <code>.cube</code> LUTs over Wi-Fi!</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">Frequently Asked Questions</div>
+        <h2>Quick Answers</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq" open>
+          <summary>Why is it called Recipe Lab++? Is it compatible with my existing recipes?</summary>
+          <p><b>Recipe Lab++</b> is our enhanced 3D LUT &amp; Film Simulation edition built on André Domingues's open-source Recipe Lab. It keeps full compatibility with existing <code>RECIPLAB/</code> cards, custom <code>.YML</code> recipes, and ChromaLUT while clearly distinguishing the hardware 3D LUT engine from upstream menu-slider builds.</p>
+        </details>
+        <details class="faq">
+          <summary>Can I load my own .cube LUTs if I only have a MacBook or iPhone?</summary>
+          <p>Yes! Open the <a href="converter.html"><b>Online .cube → .RLT Converter</b></a> right in Safari or Chrome (100% local, nothing uploaded), download the ready-to-copy ZIP containing <code>LUTS/</code> and <code>RECIPES/</code>, and copy both folders to your SD card.</p>
+        </details>
+        <details class="faq">
+          <summary>I got "Installation communication error 100" when installing over original Recipe Lab — how do I fix it?</summary>
+          <p>Sony's camera installer requires matching signing keys to overwrite an app with the same package ID. Simply uninstall the previous upstream Recipe Lab on the camera (<code>MENU → Application → Application Management → Uninstall</code>) once, then install <b>Recipe Lab++</b> cleanly.</p>
+        </details>
+        <details class="faq">
+          <summary>How do I support ongoing development &amp; multi-camera porting?</summary>
+          <p>Recipe Lab++ is 100% free and open-source under GPL-3.0. If it gave your Sony camera a second life, you can buy us a coffee on <a href="https://ko-fi.com/linhnguyenduy"><b>Ko-fi (ko-fi.com/linhnguyenduy)</b></a> — and please also consider supporting upstream creator André Domingues at <a href="https://ko-fi.com/voxivoid">ko-fi.com/voxivoid</a>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <div>
+        <b>Recipe Lab++</b> × <b>ChromaLUT</b> · <b>Based on Recipe Lab by André Domingues</b>
+        (<a href="https://github.com/voxivoid/recipe-lab-sony-pmca">voxivoid/recipe-lab-sony-pmca</a>) · Licensed under <b>GNU GPL-3.0</b>.
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;">
+        <a href="https://github.com/nzzlinh/recipe-lab-pp">GitHub (Camera App)</a>
+        <a href="https://github.com/nzzlinh/ChromaLUT">GitHub (ChromaLUT)</a>
+        <a href="compare.html">Compare Lab</a>
+        <a href="converter.html">Converter</a>
+        <a href="https://ko-fi.com/linhnguyenduy" style="color:var(--accent);font-weight:700;">Support on Ko-fi</a>
+      </div>
+    </div>
+  </div>
+</footer>
 
 <script>
 (function() {
-  function attachSlider(stageId, leftImgId, divId, handleId) {
-    const stage = document.getElementById(stageId);
-    const leftImg = document.getElementById(leftImgId);
-    const div = document.getElementById(divId);
-    const handle = document.getElementById(handleId);
-    let dragging = false;
+  const stage = document.getElementById('hero-stage');
+  const leftImg = document.getElementById('hero-img-left');
+  const div = document.getElementById('hero-div');
+  const handle = document.getElementById('hero-handle');
+  let dragging = false;
 
-    function setPct(pct) {
-      const p = Math.max(0, Math.min(100, pct));
-      leftImg.style.clipPath = `inset(0 ${100 - p}% 0 0)`;
-      div.style.left = p + '%';
-      handle.style.left = p + '%';
-    }
-    function fromClientX(x) {
-      const r = stage.getBoundingClientRect();
-      setPct(((x - r.left) / r.width) * 100);
-    }
-    stage.addEventListener('pointerdown', e => {
-      dragging = true;
-      stage.setPointerCapture(e.pointerId);
-      fromClientX(e.clientX);
-    });
-    stage.addEventListener('pointermove', e => { if (dragging) fromClientX(e.clientX); });
-    stage.addEventListener('pointerup', () => { dragging = false; });
-    stage.addEventListener('pointercancel', () => { dragging = false; });
-    setPct(50);
+  function setPct(pct) {
+    const p = Math.max(0, Math.min(100, pct));
+    leftImg.style.clipPath = `inset(0 ${100 - p}% 0 0)`;
+    div.style.left = p + '%';
+    handle.style.left = p + '%';
   }
+  function fromX(x) {
+    const r = stage.getBoundingClientRect();
+    setPct(((x - r.left) / r.width) * 100);
+  }
+  stage.addEventListener('pointerdown', e => {
+    dragging = true;
+    stage.setPointerCapture(e.pointerId);
+    fromX(e.clientX);
+  });
+  stage.addEventListener('pointermove', e => { if (dragging) fromX(e.clientX); });
+  stage.addEventListener('pointerup', () => { dragging = false; });
+  stage.addEventListener('pointercancel', () => { dragging = false; });
+  setPct(50);
 
-  attachSlider('cneg-stage', 'cneg-img-left', 'cneg-div', 'cneg-handle');
-  attachSlider('real-stage', 'real-img-left', 'real-div', 'real-handle');
-  attachSlider('all-stage', 'all-img-left', 'all-div', 'all-handle');
-
-  document.querySelectorAll('#cneg-mode button').forEach(btn => {
+  document.querySelectorAll('#hero-mode button').forEach(btn => {
     btn.onclick = () => {
-      document.getElementById('cneg-img-left').src = btn.dataset.left;
-      document.getElementById('cneg-lbl-left').textContent = btn.dataset.lbl;
-      document.querySelectorAll('#cneg-mode button').forEach(x => x.classList.toggle('active', x === btn));
+      document.getElementById('hero-img-left').src = btn.dataset.left;
+      document.getElementById('hero-lbl-left').textContent = btn.dataset.lbl;
+      document.querySelectorAll('#hero-mode button').forEach(x => x.classList.toggle('active', x === btn));
     };
   });
-
-  fetch('compare/data.json')
-    .then(r => r.json())
-    .then(data => {
-      // --- Section 1: Real silicon shots ---
-      let activeReal = 0;
-      let realMode = 'base';
-      const pills = document.getElementById('real-pills');
-
-      function renderReal() {
-        const s = data.real_shots[activeReal];
-        document.getElementById('real-img-right').src = s.sooc;
-        document.getElementById('real-img-left').src = realMode === 'base' ? s.base : s.ref;
-        document.getElementById('real-lbl-left').textContent =
-          realMode === 'base' ? 'Sony Stock STILL (from RAW)' : `True Reference LUT (${s.label})`;
-        document.getElementById('real-lbl-right').textContent = `Real A6000 SOOC (${s.label})`;
-        document.getElementById('m-shot').textContent = `${s.shot}.JPG (${s.brand})`;
-        document.getElementById('m-med').textContent = s.real_med_de.toFixed(2);
-        document.getElementById('m-mean').textContent = s.real_mean_de.toFixed(2);
-        document.getElementById('m-dl').textContent = (s.real_dl >= 0 ? '+' : '') + s.real_dl.toFixed(2);
-        document.getElementById('m-cc24').textContent = s.cc24_de.toFixed(2);
-        document.getElementById('m-source').textContent = `Reference source: ${s.source}`;
-        Array.from(pills.children).forEach((el, idx) => el.classList.toggle('active', idx === activeReal));
-      }
-
-      data.real_shots.forEach((s, idx) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'pill';
-        b.innerHTML = `${s.label}<small>${s.brand}</small>`;
-        b.onclick = () => { activeReal = idx; renderReal(); };
-        pills.appendChild(b);
-      });
-
-      document.querySelectorAll('#real-mode button').forEach(btn => {
-        btn.onclick = () => {
-          realMode = btn.dataset.mode;
-          document.querySelectorAll('#real-mode button').forEach(x => x.classList.toggle('active', x === btn));
-          renderReal();
-        };
-      });
-      renderReal();
-
-      // --- Section 2: All 39 looks ---
-      const options = [{ code: 'sony-still', label: 'Sony Factory (STILL)', brand: 'Sony', img: data.base_indoor }]
-        .concat(data.all39);
-      const selL = document.getElementById('sel-left');
-      const selR = document.getElementById('sel-right');
-      options.forEach(o => {
-        const o1 = new Option(`${o.brand}: ${o.label}`, o.code);
-        const o2 = new Option(`${o.brand}: ${o.label}`, o.code);
-        selL.add(o1); selR.add(o2);
-      });
-      selL.value = 'sony-still';
-      selR.value = 'fuji-classic-neg';
-
-      const byCode = Object.fromEntries(options.map(o => [o.code, o]));
-      function updateAllSlider() {
-        const a = byCode[selL.value], b = byCode[selR.value];
-        document.getElementById('all-img-left').src = a.img;
-        document.getElementById('all-img-right').src = b.img;
-        document.getElementById('all-lbl-left').textContent = a.label;
-        document.getElementById('all-lbl-right').textContent = b.label;
-        document.querySelectorAll('.thumb').forEach(t => t.classList.toggle('active', t.dataset.code === b.code));
-      }
-      selL.onchange = updateAllSlider;
-      selR.onchange = updateAllSlider;
-
-      const brands = ['All', 'Fuji Sim', 'Fuji Film', 'Hasselblad', 'Leica', 'Ricoh GR', 'Kodak', 'Canon'];
-      let activeBrand = 'All';
-      const bf = document.getElementById('brand-filters');
-      const grid = document.getElementById('grid39');
-
-      function renderGrid() {
-        grid.innerHTML = '';
-        data.all39.filter(x => activeBrand === 'All' || x.brand === activeBrand).forEach(item => {
-          const div = document.createElement('div');
-          div.className = 'thumb' + (selR.value === item.code ? ' active' : '');
-          div.dataset.code = item.code;
-          div.innerHTML = `<img loading="lazy" src="${item.img}" alt="${item.label}"><div class="cap"><b>${item.label}</b><span>${item.brand}</span></div>`;
-          div.onclick = () => {
-            selR.value = item.code;
-            updateAllSlider();
-            document.getElementById('all-stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
-          };
-          grid.appendChild(div);
-        });
-      }
-
-      brands.forEach(br => {
-        const cnt = br === 'All' ? data.all39.length : data.all39.filter(x => x.brand === br).length;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'pill' + (br === 'All' ? ' active' : '');
-        b.innerHTML = `${br}<small>${cnt}</small>`;
-        b.onclick = () => {
-          activeBrand = br;
-          Array.from(bf.children).forEach(x => x.classList.toggle('active', x === b));
-          renderGrid();
-        };
-        bf.appendChild(b);
-      });
-
-      renderGrid();
-      updateAllSlider();
-    });
 })();
 </script>
 </body>

@@ -1,24 +1,24 @@
 <p align="center">
-  <img src="dist/icon-512.png" width="92" alt="Recipe Lab icon">
+  <img src="dist/icon-512.png" width="92" alt="Recipe Lab++ icon">
 </p>
 
-<h1 align="center">Recipe Lab — In-Camera 3D LUT &amp; Film Simulation Fork</h1>
+<h1 align="center">Recipe Lab++ — In-Camera 3D LUT &amp; Film Simulation for Sony</h1>
 
 <p align="center">
   <b>Bring real Fujifilm, Kodak, Leica, Hasselblad &amp; custom <code>.cube</code> 3D LUTs straight inside your Sony camera.</b><br>
-  Zero shutter lag · Works in <b>Live View, 24MP Photos &amp; Video</b> · Keeps <b>Sony's full native Autofocus &amp; RAW+JPEG</b>.<br>
-  <i>Works with <b>MacBook, Windows, Linux, iPhone/iPad</b> (via SD card &amp; Web Converter), and <b>Android</b> (via ChromaLUT Wi-Fi).</i>
+  Zero shutter lag · Works in <b>Live View, 24MP Photos &amp; Video</b> · Keeps <b>Sony's full native Autofocus &amp; RAW+JPEG</b> · Auto EXIF Look Tags.<br>
+  <i>Works with <b>MacBook, Windows, Linux, iPhone/iPad</b> (via SD card &amp; Web Converter), and <b>Android</b> (via <b>ChromaLUT</b> Wi-Fi).</i>
 </p>
 
 <p align="center">
-  <a href="https://github.com/nzzlinh/recipe-lab-sony-pmca/releases">
-    <img src="https://img.shields.io/badge/Download_Camera_App-RecipeLab.apk-f0b44c?style=for-the-badge&logo=github&logoColor=0e1117" alt="Download RecipeLab.apk">
+  <a href="https://github.com/nzzlinh/recipe-lab-pp/releases">
+    <img src="https://img.shields.io/badge/Download_Camera_App-Recipe_Lab++_(APK)-f0b44c?style=for-the-badge&logo=github&logoColor=0e1117" alt="Download Recipe Lab++ APK">
   </a>
-  <a href="https://nzzlinh.github.io/recipe-lab-sony-pmca/converter.html">
-    <img src="https://img.shields.io/badge/Online_.cube_→_.RLT_Converter-Mac_%2F_iPhone_%2F_PC_(In--Browser)-2dd4bf?style=for-the-badge" alt="Online .cube to .RLT Converter">
+  <a href="https://nzzlinh.github.io/recipe-lab-pp/converter.html">
+    <img src="https://img.shields.io/badge/Online_.cube_→_.RLT_Converter-Mac_%2F_iPhone_%2F_PC-2dd4bf?style=for-the-badge" alt="Online .cube to .RLT Converter">
   </a>
-  <a href="https://nzzlinh.github.io/recipe-lab-sony-pmca/">
-    <img src="https://img.shields.io/badge/Interactive_Photo_Gallery-Before_%2F_After_Sliders-58b8ff?style=for-the-badge" alt="Interactive Photo Comparison Gallery">
+  <a href="https://nzzlinh.github.io/recipe-lab-pp/compare.html">
+    <img src="https://img.shields.io/badge/Interactive_Photo_Comparison-Before_%2F_After_Sliders-58b8ff?style=for-the-badge" alt="Interactive Photo Comparison Gallery">
   </a>
   <a href="https://ko-fi.com/linhnguyenduy">
     <img src="https://img.shields.io/badge/Support_on_Ko--fi-Buy_Me_a_Coffee-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support on Ko-fi">
@@ -28,7 +28,7 @@
 <p align="center">
   <sub>
     <b>100% Free &amp; Open Source (<a href="LICENSE">GPL-3.0</a>)</b> · Based on <a href="https://github.com/voxivoid/recipe-lab-sony-pmca"><b>Recipe Lab</b></a> by André Domingues ·
-    <a href="https://github.com/nzzlinh/ChromaLUT"><b>ChromaLUT Android App</b></a> ·
+    <a href="https://github.com/nzzlinh/ChromaLUT"><b>ChromaLUT Companion App (Android)</b></a> ·
     <a href="docs/FAQ.md">FAQ</a>
   </sub>
 </p>
@@ -55,31 +55,31 @@
 
 | Your Setup | Install Camera App | Use All 56 Built-In Hardware Looks | Add Custom `.cube` LUTs |
 |---|---|---|---|
-| **MacBook + iPhone / iPad** | Plug camera into Mac via USB | Runs inside camera (no phone needed) | Convert in Safari/Chrome via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-sony-pmca/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
-| **Windows / Linux PC** | Plug camera into PC via USB | Runs inside camera (no phone needed) | Convert in browser via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-sony-pmca/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
+| **MacBook + iPhone / iPad** | Plug camera into Mac via USB | Runs inside camera (no phone needed) | Convert in Safari/Chrome via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-pp/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
+| **Windows / Linux PC** | Plug camera into PC via USB | Runs inside camera (no phone needed) | Convert in browser via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-pp/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
 | **Android Phone (No PC)** | Plug camera into phone via USB-OTG ([ChromaLUT](https://github.com/nzzlinh/ChromaLUT)) | Runs inside camera (no phone needed) | Beam `.cube` wirelessly over Wi-Fi QR via **[ChromaLUT](https://github.com/nzzlinh/ChromaLUT)** (or SD card) |
 
 ---
 
-## 2. How Is This Different From Original (Upstream) Recipe Lab?
+## 2. How Is Recipe Lab++ Different From Original Recipe Lab?
 
 Original [**Recipe Lab**](https://github.com/voxivoid/recipe-lab-sony-pmca) is a fantastic app, and its built-in film recipes work by adjusting Sony's normal menu settings (**Creative Style Contrast/Saturation** + **White Balance tint**).
 
 The catch? **Basic menu sliders affect the entire photo at once.** If a recipe shifts White Balance toward blue-green to make leaves look like Fujifilm *Classic Negative*, **it also turns human skin greenish-blue** and washes out every color equally.
 
-**This Fork unlocks a hidden 3D Color LUT processor built directly into Sony's BIONZ X image chip.** Instead of tinting the whole photo, the camera hardware can now **shift individual colors independently** — rotating green leaves into rich Fujifilm emerald-teal while keeping skin tones warm and shadows matte — **in real time before the JPEG is even created**:
+**Recipe Lab++ unlocks a hidden 3D Color LUT processor built directly into Sony's BIONZ X image chip.** Instead of tinting the whole photo, the camera hardware can now **shift individual colors independently** — rotating green leaves into rich Fujifilm emerald-teal while keeping skin tones warm and shadows matte — **in real time before the JPEG is even created**:
 
 <p align="center">
-  <img src="docs/images/compare-classic-neg-upstream-vs-fork.jpg" width="960" alt="Classic Negative comparison: Original Sony Standard vs Upstream Recipe Lab sliders vs This Fork Hardware 3D LUT">
+  <img src="docs/images/compare-classic-neg-upstream-vs-fork.jpg" width="960" alt="Classic Negative comparison: Original Sony Standard vs Upstream Recipe Lab sliders vs Recipe Lab++ Hardware 3D LUT">
 </p>
 
 <p align="center">
-  <a href="https://nzzlinh.github.io/recipe-lab-sony-pmca/"><b>Drag the Interactive Before / After Slider Yourself →</b></a>
+  <a href="https://nzzlinh.github.io/recipe-lab-pp/compare.html"><b>Drag the Interactive Before / After Slider Yourself →</b></a>
 </p>
 
-### At a Glance: Why Shooters Use This Fork
+### At a Glance: Why Shooters Use Recipe Lab++
 
-| Feature | Original Recipe Lab *(Menu Sliders)* | Post-Capture Software LUT Apps | **This Fork *(Hardware 3D LUT)*** |
+| Feature | Original Recipe Lab *(Menu Sliders)* | Post-Capture Software LUT Apps | **Recipe Lab++ *(Hardware 3D LUT)*** |
 |---|---|---|---|
 | **True film color separation** *(e.g. teal leaves + warm skin)* | No — sliders tint the whole photo | Yes (processed after shooting) | **Yes — real 3D LUT inside Sony's image chip** |
 | **Shutter speed &amp; burst shooting** | Instant | Slow CPU queue / heat pause after shots | **Instant (0ms lag, full native burst speed)** |
@@ -97,7 +97,7 @@ Want to load your own `.cube` LUTs (from Fujifilm/Kodak packs, DaVinci Resolve, 
 
 ### Way A — Browser + SD Card (MacBook, Windows, iPhone, iPad — No App Needed!)
 
-1. Open the **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-sony-pmca/converter.html)** in Safari, Chrome, or Firefox *(runs 100% offline in your browser — nothing is uploaded)*.
+1. Open the **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-pp/converter.html)** in Safari, Chrome, or Firefox *(runs 100% offline in your browser — nothing is uploaded)*.
 2. Drop your **`.cube`** (or HaldCLUT `.png`) file, preview how it looks on real Sony photos, pick a unique slot (`lut-01`–`lut-16`; the converter auto-advances after each download so slots never collide), and click **Download ZIP**.
 3. Unzip the download and copy **both** folders (`LUTS/` and `RECIPES/`) to the root of your camera's SD card *(merge if those folders already exist)*:
    ```text
@@ -109,7 +109,7 @@ Want to load your own `.cube` LUTs (from Fujifilm/Kodak packs, DaVinci Resolve, 
        ├── KODAK238.YML
        └── CINETEAL.YML
    ```
-4. Put the SD card back in your camera, **reopen Recipe Lab**, and turn the top dial to **`LUT`** — your custom look appears right in the roll! *(Recipe Lab automatically backs up your LUTs and custom recipes inside the camera so they stay even if you swap cards.)*
+4. Put the SD card back in your camera, **reopen Recipe Lab++**, and turn the top dial to **`LUT`** — your custom look appears right in the roll! *(Recipe Lab++ automatically backs up your LUTs and custom recipes inside the camera so they stay even if you swap cards.)*
    - *Only copied an `.RLT` file without a `.YML` recipe?* Open any recipe, press **`Fn`** to open the chips panel, and pick your custom LUT in the **`GAMMA`** row (or if you created an override `.RLT`, simply select the built-in look it overrides).
 
 ### Way B — Wireless QR Sync From Android ([ChromaLUT](https://github.com/nzzlinh/ChromaLUT))
@@ -121,8 +121,9 @@ Have an Android phone? You don't even need to take out the SD card:
 </p>
 
 1. Install **[ChromaLUT](https://github.com/nzzlinh/ChromaLUT/releases)** (Android 10+, no account, no ads, 100% offline).
-2. Inside Recipe Lab on your camera, **hold the `C1` button for 0.6 seconds** — a Wi-Fi QR code pops right up on screen.
+2. Inside **Recipe Lab++** on your camera, **hold the `C1` button for 0.6 seconds** — a Wi-Fi QR code pops right up on screen.
 3. Scan the QR code in ChromaLUT, preview your `.cube` LUT, and tap **Send to Camera**. Press `MENU` on the camera and shoot immediately!
+4. **Automatic EXIF Film Look Tagging:** Recipe Lab++ stamps `RL:<Look Name>` directly into each photo's EXIF `ImageDescription` (`0x010E`, 0-byte size change) and `RECIPLAB/PROFILES.TXT`, so ChromaLUT's Film Frame Studio automatically knows which film look each photo was shot with!
 
 ---
 
@@ -165,17 +166,17 @@ We redesigned the camera screen around a **translucent Fujifilm-inspired dual fi
 > **Yes.** The color engine runs **100% in temporary RAM** — it never modifies or flashes your camera's internal Sony firmware. Switching back to *Factory* (or pulling the battery) returns the camera to stock Sony colors cleanly.
 
 ### Option 1 — Install From MacBook, Windows, or Linux (via USB)
-1. Download **`RecipeLab.apk`** from [**Releases**](https://github.com/nzzlinh/recipe-lab-sony-pmca/releases).
+1. Download **`RecipeLab.apk`** from [**Releases**](https://github.com/nzzlinh/recipe-lab-pp/releases).
 2. Download [**PMCA-RE RELOADED**](https://github.com/masterflai/pmca-re-reloaded/releases) (graphical installer for **macOS, Windows, and Linux** — no command line needed).
 3. On your Sony camera, go to `MENU → Setup → USB Connection` and choose **`MTP`** (recommended on Mac) or **`Auto`**, then connect the camera via a data USB cable.
 4. In PMCA-RE RELOADED, select **`RecipeLab.apk`** and click **Install**. *(Or via terminal with [`Sony-PMCA-RE`](https://github.com/ma1co/Sony-PMCA-RE): `python3 pmca-console.py install -f RecipeLab.apk`.)*
-5. Unplug USB, turn the camera off and back on, then open **`MENU → Application → Application List → Recipe Lab`**.
+5. Unplug USB, turn the camera off and back on, then open **`MENU → Application → Application List → Recipe Lab++`**.
 6. Pick any film look, press **`OK`**, then press **`MENU`** to exit and shoot normally with full Sony autofocus!
 
 ### Option 2 — Install From an Android Phone (No Computer Needed)
 1. Install **[ChromaLUT](https://github.com/nzzlinh/ChromaLUT/releases)** on your Android phone (Android 10+).
-2. Connect your Sony camera (`USB Connection → Auto` or `MTP`) to your phone using a **USB-OTG cable** and tap **Check FW &amp; Install Recipe Lab**.
-3. Unplug, restart the camera, and launch **`MENU → Application → Application List → Recipe Lab`**.
+2. Connect your Sony camera (`USB Connection → Auto` or `MTP`) to your phone using a **USB-OTG cable** and tap **Check FW &amp; Install**.
+3. Unplug, restart the camera, and launch **`MENU → Application → Application List → Recipe Lab++`**.
 
 ---
 
@@ -233,7 +234,7 @@ More technical documentation: [docs/FAQ.md](docs/FAQ.md) · [docs/PICTURE-PROFIL
 
 If this fork's **in-camera 3D LUT engine**, **56 hardware film looks**, **online `.cube` → `.RLT` converter**, or **Fujifilm-style Dual-Roll UI** breathed new life into your Sony camera, you can support ongoing development and multi-camera porting here:
 
-- **Support this fork (3D LUT engine, Web/ChromaLUT tools &amp; new features):** [![Ko-fi](https://img.shields.io/badge/Ko--fi-linhnguyenduy-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/linhnguyenduy) — [ko-fi.com/linhnguyenduy](https://ko-fi.com/linhnguyenduy)
+- **Support Recipe Lab++ (3D LUT engine, Web/ChromaLUT tools &amp; new features):** [![Ko-fi](https://img.shields.io/badge/Ko--fi-linhnguyenduy-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/linhnguyenduy) — [ko-fi.com/linhnguyenduy](https://ko-fi.com/linhnguyenduy)
 - **Support upstream Recipe Lab (original foundation):** Built on [Recipe Lab](https://github.com/voxivoid/recipe-lab-sony-pmca) by André Domingues — please also consider supporting the original creator at [ko-fi.com/voxivoid](https://ko-fi.com/voxivoid).
 
 ---

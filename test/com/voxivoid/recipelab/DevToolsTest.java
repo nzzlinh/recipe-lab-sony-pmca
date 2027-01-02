@@ -275,7 +275,7 @@ class DevToolsTest {
         assertEquals("camera", a[1][0]); assertEquals("unknown", a[1][1], "no model from the camera");
         assertEquals("firmware", a[2][0]); assertEquals("3.21", a[2][1]);
         assertEquals("platform", a[3][0]); assertEquals("unknown", a[3][1], "an empty platform string");
-        assertEquals("source", a[4][0]); assertEquals("github.com/nzzlinh/recipe-lab-sony-pmca", a[4][1]);
+        assertEquals("source", a[4][0]); assertEquals("github.com/nzzlinh/recipe-lab-pp", a[4][1]);
         assertEquals("Based on Recipe Lab by André Domingues", a[5][1], "GPL-3.0 7(b) attribution");
         assertEquals("unknown", DevTools.about(null, null, null, null)[2][1], "no firmware from the camera");
         String[] f = DevTools.aboutFooter();

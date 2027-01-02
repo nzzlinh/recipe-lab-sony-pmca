@@ -1,6 +1,6 @@
-# EXIF Color Profile / Film Look Contract (Recipe Lab ↔ ChromaLUT)
+# EXIF Color Profile / Film Look Contract (Recipe Lab++ ↔ ChromaLUT)
 
-This document specifies how **Recipe Lab (camera app)** records the active film simulation / custom `.RLT` look for every captured JPEG, and how **ChromaLUT** (and other companion apps) should read it.
+This document specifies how **Recipe Lab++ (camera app)** records the active film simulation / custom `.RLT` look for every captured JPEG, and how **ChromaLUT** (and other companion apps) should read it. Note that technical identifiers (`package="com.voxivoid.recipelab"`, protocol `"recipe-lab"`, card folder `RECIPLAB/`, and EXIF prefix `RL:`) remain unchanged for full backwards compatibility.
 
 ---
 
