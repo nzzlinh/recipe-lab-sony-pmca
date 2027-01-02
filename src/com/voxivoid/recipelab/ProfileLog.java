@@ -53,15 +53,53 @@ final class ProfileLog {
     static File file(File cardRoot) { return cardRoot == null ? null : new File(new File(cardRoot, CardLog.DIR), NAME); }
 
     /** the look as a line's keys: {@code gamma=off} for none */
-    static String entry(IspProfiles.Look l) {
+    static String entry(IspProfiles.Look l) { return entry(l, null); }
+
+    /**
+     * the look as a line's keys, with optional trailing {@code recipe=<name>} when a named look is active.
+     * Keeping {@code recipe=} last preserves full backwards-compatibility with Format 1 readers while allowing
+     * spaces in human-readable recipe names without quoting.
+     */
+    static String entry(IspProfiles.Look l, String recipe) {
         String[][] kv = RecipeFormatV3.profileValues(l);
         StringBuilder s = new StringBuilder();
         for (String[] p : kv) s.append(s.length() == 0 ? "" : " ").append(p[0]).append('=').append(p[1]);
+        String clean = sanitizeRecipe(recipe);
+        if (clean != null) s.append(" recipe=").append(clean);
         return s.toString();
+    }
+
+    /** single-line printable ASCII recipe label, or null when blank or Factory */
+    static String sanitizeRecipe(String recipe) {
+        if (recipe == null) return null;
+        StringBuilder s = new StringBuilder();
+        boolean sp = false;
+        for (int i = 0; i < recipe.length(); i++) {
+            char c = recipe.charAt(i);
+            if (c >= 0x21 && c <= 0x7E) {
+                if (sp && s.length() > 0) s.append(' ');
+                s.append(c);
+                sp = false;
+            } else {
+                sp = true;
+            }
+        }
+        String out = s.toString();
+        if (out.isEmpty() || out.equalsIgnoreCase("FACTORY (ST)") || out.equalsIgnoreCase("FACTORY")) return null;
+        return out.length() > 48 ? out.substring(0, 48).trim() : out;
     }
 
     /** a photo's {@link Dcf#numbers} as a line's {@code after}: {@code 100-8117}; {@code none} for no photo */
     static String after(int[] n) { return n == null ? "none" : String.format(Locale.US, "%03d-%04d", n[0], n[1]); }
+
+    /** parses a fixed-width DCF string ({@code 100-8117}) into {@code {100, 8117}}; null for {@code none} or invalid */
+    static int[] parseDcf(String s) {
+        if (s == null || s.length() != 8 || s.charAt(3) != '-') return null;
+        String fd = s.substring(0, 3), nd = s.substring(4, 8);
+        if (!fd.matches("[0-9]{3}") || !nd.matches("[0-9]{4}")) return null;
+        int f = Integer.parseInt(fd), n = Integer.parseInt(nd);
+        return f > 0 ? new int[] { f, n } : null;
+    }
 
     /** a clip's number as a line's {@code clip}: {@code 0004}; {@code none} for no clip (a negative number) */
     static String clip(int n) { return n < 0 ? "none" : String.format(Locale.US, "%04d", n); }
@@ -70,15 +108,20 @@ final class ProfileLog {
     static String avchd(int n) { return n < 0 ? "none" : String.format(Locale.US, "%05d", n); }
 
     /** {@code when}, two spaces, {@code after=}, the entry; a line without {@code clip}, as builds before it wrote */
-    static String line(String when, String after, IspProfiles.Look l) { return line(when, after, null, null, l); }
+    static String line(String when, String after, IspProfiles.Look l) { return line(when, after, null, null, l, null); }
 
     /** {@code when}, two spaces, {@code after=}, {@code clip=} (left out when null), the entry: a line without {@code avchd} */
-    static String line(String when, String after, String clip, IspProfiles.Look l) { return line(when, after, clip, null, l); }
+    static String line(String when, String after, String clip, IspProfiles.Look l) { return line(when, after, clip, null, l, null); }
 
     /** {@code when}, two spaces, {@code after=}, {@code clip=} and {@code avchd=} (each left out when null), the entry */
     static String line(String when, String after, String clip, String avchd, IspProfiles.Look l) {
+        return line(when, after, clip, avchd, l, null);
+    }
+
+    /** {@link #line(String, String, String, String, IspProfiles.Look)} with an optional trailing {@code recipe=} label */
+    static String line(String when, String after, String clip, String avchd, IspProfiles.Look l, String recipe) {
         return when + "  after=" + after + (clip == null ? "" : " clip=" + clip) + (avchd == null ? "" : " avchd=" + avchd)
-                + " " + entry(l) + "\n";
+                + " " + entry(l, recipe) + "\n";
     }
 
     /** the number of the newest clip in {@code PRIVATE/M4ROOT/CLIP} under a card root ({@code C0004.MP4}: 4); -1 for none */
@@ -214,7 +257,12 @@ final class ProfileLog {
      * its number below it.
      */
     static String[] update(String old, String when, String after, String clip, String avchd, IspProfiles.Look l) {
-        String line = line(when, after, clip, avchd, l);
+        return update(old, when, after, clip, avchd, l, null);
+    }
+
+    /** {@link #update(String, String, String, String, String, IspProfiles.Look)} with an optional trailing {@code recipe=} label */
+    static String[] update(String old, String when, String after, String clip, String avchd, IspProfiles.Look l, String recipe) {
+        String line = line(when, after, clip, avchd, l, recipe);
         if (old == null || old.isEmpty()) return new String[] { "w", HEAD + line };
         int f = format(old);
         if (f != FORMAT) return f > FORMAT || f < 0 ? null : new String[] { "w", HEAD + line };   // no format line: not ours
@@ -224,7 +272,7 @@ final class ProfileLog {
         }
         String wasClip = lastClip(old);
         boolean clipDue = due(clip, wasClip) || due(avchd, lastAvchd(old));
-        if (!clipDue && entry(l).equals(last(old))) return null;
+        if (!clipDue && entry(l, recipe).equals(last(old))) return null;
         if (old.length() + line.length() <= MAX_BYTES) return new String[] { "a", old.endsWith("\n") ? line : "\n" + line };
         List<String> e = entries(old);
         StringBuilder s = new StringBuilder(HEAD);
@@ -238,25 +286,111 @@ final class ProfileLog {
     }
 
     /** brings the card's file to {@code l} for the photos after the newest one now; best-effort, never throws */
-    static void record(File cardRoot, IspProfiles.Look l) {
+    static void record(File cardRoot, IspProfiles.Look l) { record(cardRoot, l, null); }
+
+    /** brings the card's file to {@code l} and optional {@code recipe} name for the photos after the newest one now; best-effort, never throws */
+    static void record(File cardRoot, IspProfiles.Look l, String recipe) {
         try {
             if (cardRoot == null) return;
-            record(cardRoot, CardLog.now(), after(newest(cardRoot)), clip(newestClip(cardRoot)), avchd(newestAvchd(cardRoot)), l);
+            record(cardRoot, CardLog.now(), after(newest(cardRoot)), clip(newestClip(cardRoot)), avchd(newestAvchd(cardRoot)), l, recipe);
         } catch (Throwable ignored) {}
     }
 
-    static void record(File cardRoot, String when, String after, IspProfiles.Look l) { record(cardRoot, when, after, null, null, l); }
+    static void record(File cardRoot, String when, String after, IspProfiles.Look l) { record(cardRoot, when, after, null, null, l, null); }
 
     static void record(File cardRoot, String when, String after, String clip, String avchd, IspProfiles.Look l) {
+        record(cardRoot, when, after, clip, avchd, l, null);
+    }
+
+    static void record(File cardRoot, String when, String after, String clip, String avchd, IspProfiles.Look l, String recipe) {
         try {
             File f = file(cardRoot);
             if (f == null) return;
-            String[] u = update(read(f), when, after, clip, avchd, l);
+            String[] u = update(read(f), when, after, clip, avchd, l, recipe);
             if (u == null) return;
             f.getParentFile().mkdirs();
             FileOutputStream o = new FileOutputStream(f, u[0].equals("a"));
             try { o.write(u[1].getBytes("UTF-8")); } finally { o.close(); }
         } catch (Throwable ignored) {}
+    }
+
+    /** reads the card's {@code PROFILES.TXT} text, or null when missing/unreadable */
+    static String readFile(File cardRoot) {
+        try {
+            File f = file(cardRoot);
+            return f == null ? null : read(f);
+        } catch (Throwable ignored) { return null; }
+    }
+
+    /**
+     * Resolves the human-readable look label active for a photo with DCF number {@code dcf} ({@code {folder, file}})
+     * by finding the last line in {@code profilesText} whose {@code after} is {@code none} or strictly below {@code dcf}.
+     * Returns null when no line covers {@code dcf}, or when the covering line is Factory ({@code gamma=off} with no {@code recipe=}).
+     */
+    static String lookForPhoto(String profilesText, int[] dcf) {
+        if (profilesText == null || dcf == null || dcf.length < 2) return null;
+        String matchedPayload = null;
+        for (String line : entries(profilesText)) {
+            if (line.length() <= 21) continue;
+            String rest = line.substring(21);
+            if (!rest.startsWith("after=")) continue;
+            int sp = rest.indexOf(' ');
+            if (sp < 0) continue;
+            String afterVal = rest.substring("after=".length(), sp);
+            boolean covers;
+            if (afterVal.equals("none")) {
+                covers = true;
+            } else {
+                int[] afterDcf = parseDcf(afterVal);
+                covers = afterDcf != null && Dcf.compare(afterDcf, dcf) < 0;
+            }
+            if (!covers) continue;
+            String payload = rest.substring(sp + 1);
+            for (String key : new String[] { "clip=", "avchd=" }) {
+                if (!payload.startsWith(key)) continue;
+                int nextSp = payload.indexOf(' ');
+                if (nextSp < 0) { payload = ""; break; }
+                payload = payload.substring(nextSp + 1);
+            }
+            matchedPayload = payload;
+        }
+        return matchedPayload == null ? null : lookFromPayload(matchedPayload);
+    }
+
+    /** parses {@code gamma=}, {@code strength=}, and trailing {@code recipe=} from a log line's profile payload */
+    static String lookFromPayload(String payload) {
+        if (payload == null || payload.isEmpty()) return null;
+        String recipe = null;
+        String head = payload;
+        int recipeIdx = payload.indexOf(" recipe=");
+        if (recipeIdx >= 0) {
+            recipe = payload.substring(recipeIdx + " recipe=".length()).trim();
+            head = payload.substring(0, recipeIdx);
+        } else if (payload.startsWith("recipe=")) {
+            recipe = payload.substring("recipe=".length()).trim();
+            head = "";
+        }
+        String gamma = null;
+        int strength = IspProfiles.STRENGTH_MAX;
+        for (String tok : head.split("\\s+")) {
+            if (tok.startsWith("gamma=")) gamma = tok.substring("gamma=".length());
+            else if (tok.startsWith("strength=")) {
+                try { strength = Integer.parseInt(tok.substring("strength=".length())); } catch (NumberFormatException ignored) {}
+            }
+        }
+        return formatLookLabel(recipe, gamma, strength);
+    }
+
+    /** formats a look label from {@code recipe} name, {@code gamma} code, and {@code strength} (10..100); null for Factory/off */
+    static String formatLookLabel(String recipe, String gammaCode, int strength) {
+        String name = sanitizeRecipe(recipe);
+        if (name == null && gammaCode != null && !gammaCode.equals("off")) {
+            int curve = IspProfiles.indexOf(IspProfiles.CURVE_CODES, gammaCode);
+            name = curve > 0 ? sanitizeRecipe(IspProfiles.curveLabel(curve)) : sanitizeRecipe(gammaCode);
+        }
+        if (name == null) return null;
+        if (strength > 0 && strength < IspProfiles.STRENGTH_MAX) return name + " " + strength + "%";
+        return name;
     }
 
     private static String read(File f) throws IOException {

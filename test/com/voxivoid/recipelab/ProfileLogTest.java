@@ -345,4 +345,40 @@ class ProfileLogTest {
         ProfileLog.record(null, SLOG3);                            // no card: nothing, and no exception
         ProfileLog.record(null, "2026-11-26 16:00:00", "none", SLOG3);
     }
+
+    @Test void recipeNameIsRecordedAtEndAndResolvesPhotosByDcf() {
+        IspProfiles.Look neg80 = new IspProfiles.Look(
+                IspProfiles.FUJI_CLASSIC_NEG, IspProfiles.G_FUJI_CLASSIC_NEG,
+                0, 0, 0, IspProfiles.KNEE_OFF, 0, 0, 0, 0, 80);
+        String f = ProfileLog.update(null, "2027-01-02 10:00:00", "100-0010", "none", "none", neg80, "Fuji Classic Neg")[1];
+        assertTrue(f.contains("strength=80 recipe=Fuji Classic Neg\n"), f);
+        // Same look + same recipe -> no duplicate line
+        assertNull(ProfileLog.update(f, "2027-01-02 10:01:00", "100-0012", "none", "none", neg80, "Fuji Classic Neg"));
+        // Switching to a Creative Style recipe (gamma=off, recipe=Agfa Vista 200) -> appends a new line
+        String[] u2 = ProfileLog.update(f, "2027-01-02 10:05:00", "100-0015", "none", "none", null, "Agfa Vista 200");
+        assertNotNull(u2);
+        assertEquals("a", u2[0]);
+        assertTrue(u2[1].endsWith("gamma=off recipe=Agfa Vista 200\n"), u2[1]);
+        String f2 = f + u2[1];
+        // Switching to another Creative Style recipe -> appends a new line
+        String[] u3 = ProfileLog.update(f2, "2027-01-02 10:10:00", "100-0020", "none", "none", null, "Cinestill 800T");
+        assertNotNull(u3);
+        String f3 = f2 + u3[1];
+        // Returning to Factory -> strips recipe= cleanly
+        String[] u4 = ProfileLog.update(f3, "2027-01-02 10:15:00", "100-0025", "none", "none", null, "FACTORY (ST)");
+        assertNotNull(u4);
+        assertTrue(u4[1].endsWith("gamma=off\n"), u4[1]);
+        String full = f3 + u4[1];
+
+        assertNull(ProfileLog.lookForPhoto(full, new int[] { 100, 10 }), "on or before first after");
+        assertEquals("Fuji Classic Neg 80%", ProfileLog.lookForPhoto(full, new int[] { 100, 11 }));
+        assertEquals("Fuji Classic Neg 80%", ProfileLog.lookForPhoto(full, new int[] { 100, 15 }));
+        assertEquals("Agfa Vista 200", ProfileLog.lookForPhoto(full, new int[] { 100, 16 }));
+        assertEquals("Cinestill 800T", ProfileLog.lookForPhoto(full, new int[] { 100, 21 }));
+        assertNull(ProfileLog.lookForPhoto(full, new int[] { 100, 26 }), "back to Factory");
+
+        // Older Format 1 lines without recipe= fall back to gamma curve label
+        String legacy = ProfileLog.HEAD + ProfileLog.line("2026-11-26 14:00:00", "none", SLOG3);
+        assertEquals("S-Log3", ProfileLog.lookForPhoto(legacy, new int[] { 100, 1 }));
+    }
 }

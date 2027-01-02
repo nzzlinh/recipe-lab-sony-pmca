@@ -47,16 +47,17 @@ public class BootReceiver extends BroadcastReceiver {
         if (appSeen) { logBoot(dir, "app open, skipping"); return; }
         appSeen = true;
         try {
+            String recipeName = ProfileLog.sanitizeRecipe(readSmall(new File(dir, "recipe.txt")));
             String lookText = readSmall(new File(dir, "look.txt"));
-            if (lookText == null) { logBoot(dir, "no look.txt"); profile(null); return; }
-            if (Params.retiredLook(lookText.trim())) { new File(dir, "look.txt").delete(); logBoot(dir, "retired profile, removed"); profile(null); return; }
+            if (lookText == null) { logBoot(dir, "no look.txt"); profile(null, recipeName); return; }
+            if (Params.retiredLook(lookText.trim())) { new File(dir, "look.txt").delete(); new File(dir, "recipe.txt").delete(); logBoot(dir, "retired profile, removed"); profile(null, null); return; }
             String model = KeyProbe.prop("model.name"), fw = KeyProbe.firmware();
-            if (!IspBodies.bootAllowed(model, fw)) { logBoot(dir, "not on this body: " + IspBodies.bodyFile(model, fw).trim().replace('\n', ' ')); profile(null); return; }
+            if (!IspBodies.bootAllowed(model, fw)) { logBoot(dir, "not on this body: " + IspBodies.bodyFile(model, fw).trim().replace('\n', ' ')); profile(null, null); return; }
             IspProfiles.Look look = Params.lookFrom(lookText.trim());
-            if (look == null) { logBoot(dir, "look parse failed: " + lookText.trim()); profile(null); return; }
+            if (look == null) { logBoot(dir, "look parse failed: " + lookText.trim()); profile(null, null); return; }
             boolean sent = startLoop(c, look);
             logBoot(dir, sent ? "sent: " + look : "not sent: " + look);
-            profile(sent ? look : null);
+            profile(sent ? look : null, sent ? recipeName : null);
         } catch (Throwable t) {
             logBoot(dir, "onReceive crashed: " + t);
         }
@@ -88,8 +89,8 @@ public class BootReceiver extends BroadcastReceiver {
         }
     }
 
-    /** what photos taken from power-on get, for Recipe Lab Studio ({@link ProfileLog}) */
-    private static void profile(IspProfiles.Look l) { ProfileLog.record(Environment.getExternalStorageDirectory(), l); }
+    /** what photos taken from power-on get, for Recipe Lab Studio & ChromaLUT ({@link ProfileLog}) */
+    private static void profile(IspProfiles.Look l, String recipe) { ProfileLog.record(Environment.getExternalStorageDirectory(), l, recipe); }
 
     /** one line to boot.log in the profile dir, and to LOG.TXT on the card */
     private static void logBoot(File dir, String msg) {

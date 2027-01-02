@@ -40,6 +40,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.nayuki.qrcodegen.QrCode;
 import static com.voxivoid.recipelab.Keys.*;
@@ -130,6 +131,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     // the picture profile (IspProfiles): the staged rows' look goes to the image processor through the root helper
     private boolean ispClear;                                   // a retired profile was saved: the helper must run "off" once
     private IspProfiles.Look ispStored;                         // the look of the recipe last stored: the profile rows' "cur", applied again on every start
+    private String storedRecipeName;                            // canonical English name of the stored look, for PROFILES.TXT and EXIF ImageDescription
+    private boolean heldProfileRecord;                          // a store happened before openCard(): record PROFILES.TXT once card opens
+    private volatile boolean exifTagging;                       // background EXIF tagger running on newly captured JPEGs
+    private final AtomicBoolean exifStop = new AtomicBoolean(false);
     private IspProfiles.Look ispLive;                           // what the image processor holds, as far as the app knows
     private boolean ispKnown, ispRunning, ispQueued;            // ispLive is known · the helper is running · the rows changed meanwhile
     private IspProfiles.Look ispRunningLook;                    // the look the running helper applies
@@ -223,10 +228,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         if (fujiRollActive()) overlay = OV_BROWSER;
         String savedLook = prefs.getString("ispLook", null);
         ispStored = Params.lookFrom(savedLook);
+        storedRecipeName = ProfileLog.sanitizeRecipe(prefs.getString("storedRecipeName", null));
         if (Params.retiredLook(savedLook)) {                     // updated with it on: forget it, and take it out of the ISP on resume
             ispClear = true;
-            prefs.edit().putString("ispLook", Params.lookText(null)).commit();
-            persistLook(null);
+            storedRecipeName = null;
+            prefs.edit().putString("ispLook", Params.lookText(null)).remove("storedRecipeName").commit();
+            persistLook(null, null);
         }
         ispModel = KeyProbe.prop("model.name"); ispFw = KeyProbe.firmware();
         panel = findViewById(R.id.panel);
@@ -309,14 +316,18 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
 
     /** the card may be written from now on: what waited goes first */
     private void openCard() {
+        exifStop.set(false);
         flushHeld();
+        if (heldProfileRecord) { heldProfileRecord = false; recordProfile(); }
         if (heldLinks != null) { List<CustomRecipes.Entry> l = heldLinks; heldLinks = null; writeLinks(l); }
-        if (heldParams == null) return;
-        String text = heldParams; heldParams = null;
-        try {
-            CardLog.replace(CardLog.dir(cardRoot()), CardLog.PARAMS, text);
-            prefs.edit().putInt("paramsHash", heldParamsHash).commit();
-        } catch (Throwable t) {}
+        if (heldParams != null) {
+            String text = heldParams; heldParams = null;
+            try {
+                CardLog.replace(CardLog.dir(cardRoot()), CardLog.PARAMS, text);
+                prefs.edit().putInt("paramsHash", heldParamsHash).commit();
+            } catch (Throwable t) {}
+        }
+        tagNewPhotosAsync();
     }
 
     /** each opening: tell the framework the app is in front, and open the card once it has handled that */
@@ -578,6 +589,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         compareOrig = false;
         handler.removeCallbacks(cardFallback);                   // what is held waits for the next opening's answer
         cardOpening++;
+        exifStop.set(true);
         synchronized (held) { cardOpen = false; }
         stopRun(false);                                          // a run cannot outlive the camera it shoots with
         stopTransfer();                                          // leaving the app stops Transfer to phone: hotspot off, auto power-off back
@@ -602,8 +614,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             if (ispStored != null && BootReceiver.startLoop(this, ispStored)) { ispRunning = false; ispQueued = false; }
             else { ispRunning = false; ispSync(true); }
         } catch (Throwable t) {}
-        // what photos taken from here on get: the stored profile, or none where this body cannot run one (Studio reads it)
-        ProfileLog.record(cardRoot(), IspBodies.refusal(ispModel, ispFw) == null ? ispStored : null);
+        // what photos taken from here on get: the stored profile + recipe name (Studio & ChromaLUT read it)
+        recordProfile();
         try { if (camera != null) camera.stopPreview(); } catch (Throwable t) {}
         try { if (cameraEx != null) cameraEx.getClass().getMethod("release").invoke(cameraEx); } catch (Throwable t) {}
         cameraEx = null; camera = null;
@@ -1060,23 +1072,85 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     private void storeLook() {
         IspProfiles.Look l = Params.look(edit);
         ispStored = l == null ? null : l.normal();
-        prefs.edit().putString("ispLook", Params.lookText(ispStored)).commit();
-        persistLook(ispStored);                                  // the SD card copy the boot receiver reads
+        storedRecipeName = activeRecipeName(ispStored);
+        SharedPreferences.Editor pe = prefs.edit().putString("ispLook", Params.lookText(ispStored));
+        if (storedRecipeName == null) pe.remove("storedRecipeName"); else pe.putString("storedRecipeName", storedRecipeName);
+        pe.commit();
+        persistLook(ispStored, storedRecipeName);                // the SD card copy the boot receiver reads
+        if (isCardOpen()) recordProfile(); else heldProfileRecord = true;
+    }
+
+    /** canonical English name of the look being stored (null for Factory); follows GAMMA when edited off the base recipe */
+    private String activeRecipeName(IspProfiles.Look l) {
+        Recipes.Recipe base = library.get(recipe);
+        int baseCurve = base.look == null ? IspProfiles.OFF : base.look.curve;
+        int curCurve = l == null ? IspProfiles.OFF : l.curve;
+        if (curCurve != baseCurve) {
+            return curCurve == IspProfiles.OFF ? null : ProfileLog.sanitizeRecipe(IspProfiles.curveLabel(curCurve));
+        }
+        if (recipe == Recipes.FACTORY) return null;
+        return ProfileLog.sanitizeRecipe(base.name);
+    }
+
+    /** records the currently stored look + recipe name in RECIPLAB/PROFILES.TXT */
+    private void recordProfile() {
+        IspProfiles.Look activeLook = IspBodies.refusal(ispModel, ispFw) == null ? ispStored : null;
+        ProfileLog.record(cardRoot(), activeLook, storedRecipeName);
     }
 
     /**
-     * Writes the look tag to the SD card so the boot receiver can apply it at power-on. SharedPreferences live on a
-     * ramdisk and are lost; the card is persistent. When l is null, the file is removed (no profile to apply at boot).
+     * Stamps EXIF IFD0 ImageDescription ({@code RL:<look>}) in place on any newly captured JPEGs under DCIM
+     * that are covered by {@code RECIPLAB/PROFILES.TXT}. Runs off the UI thread and only after {@link #openCard()}.
      */
-    private static void persistLook(IspProfiles.Look l) {
+    private void tagNewPhotosAsync() {
+        if (!isCardOpen() || exifTagging) return;
+        final File card = cardRoot();
+        if (card == null) return;
+        exifTagging = true;
+        final String sinceText = prefs.getString("exifTaggedDcf", null);
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                try {
+                    String profilesText = ProfileLog.readFile(card);
+                    if (profilesText == null || profilesText.isEmpty()) return;
+                    int[] since = ProfileLog.parseDcf(sinceText);
+                    int[] newest = new int[2];
+                    int tagged = ExifLook.tagRecentPhotos(card, profilesText, since, newest, exifStop);
+                    if (newest[0] > 0) prefs.edit().putString("exifTaggedDcf", ProfileLog.after(newest)).commit();
+                    if (tagged > 0) log(CardLog.INFO, "exif-look: tagged " + tagged + (tagged == 1 ? " photo" : " photos"));
+                } catch (Throwable ignored) {
+                } finally {
+                    exifTagging = false;
+                }
+            }
+        }, "exif-look");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /**
+     * Writes the look tag (and optional recipe name) to the SD card so the boot receiver can apply and log it at
+     * power-on. SharedPreferences live on a ramdisk and are lost; the card is persistent.
+     */
+    private static void persistLook(IspProfiles.Look l, String recipeName) {
         try {
             File dir = BootReceiver.dir();
             if (dir == null) return;
-            File f = new File(dir, "look.txt");
-            if (l == null) { f.delete(); return; }
-            dir.mkdirs();
-            FileOutputStream o = new FileOutputStream(f);
-            try { o.write(Params.lookText(l).getBytes()); } finally { o.close(); }
+            File f = new File(dir, "look.txt"), rf = new File(dir, "recipe.txt");
+            if (l == null) {
+                f.delete();
+            } else {
+                dir.mkdirs();
+                FileOutputStream o = new FileOutputStream(f);
+                try { o.write(Params.lookText(l).getBytes("UTF-8")); } finally { o.close(); }
+            }
+            if (recipeName == null) {
+                rf.delete();
+            } else {
+                dir.mkdirs();
+                FileOutputStream ro = new FileOutputStream(rf);
+                try { ro.write(recipeName.getBytes("UTF-8")); } finally { ro.close(); }
+            }
         } catch (Throwable t) {}                                 // best-effort: opening the app still restores the profile
     }
 
@@ -1268,6 +1342,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
      * {@code sync} opens it as Sync recipes: the link is the same one, the page says where recipes go on the phone
      */
     private void openTransfer(boolean sync) {
+        if (isCardOpen()) { recordProfile(); tagNewPhotosAsync(); }
         transferSync = sync;
         if (transfer == null) transfer = new TransferMode(this, transferModel(), new Logger() {
             public void info(String msg) { log(CardLog.TRANSFER, msg); }
