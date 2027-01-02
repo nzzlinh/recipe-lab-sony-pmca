@@ -11,13 +11,16 @@
 </p>
 
 <p align="center">
+  <a href="https://chromalut.dlinhvn.io.vn/">
+    <img src="https://img.shields.io/badge/Official_Website-chromalut.dlinhvn.io.vn-2dd4bf?style=for-the-badge" alt="Official Website chromalut.dlinhvn.io.vn">
+  </a>
   <a href="https://github.com/nzzlinh/recipe-lab-pp/releases">
     <img src="https://img.shields.io/badge/Download_Camera_App-Recipe_Lab++_(APK)-f0b44c?style=for-the-badge&logo=github&logoColor=0e1117" alt="Download Recipe Lab++ APK">
   </a>
-  <a href="https://chromalut.dlinhvn.io.vn/converter.html">
+  <a href="https://nzzlinh.github.io/recipe-lab-pp/converter.html">
     <img src="https://img.shields.io/badge/Online_.cube_→_.RLT_Converter-Mac_%2F_iPhone_%2F_PC-2dd4bf?style=for-the-badge" alt="Online .cube to .RLT Converter">
   </a>
-  <a href="https://chromalut.dlinhvn.io.vn/compare.html">
+  <a href="https://nzzlinh.github.io/recipe-lab-pp/compare.html">
     <img src="https://img.shields.io/badge/Interactive_Photo_Comparison-Before_%2F_After_Sliders-58b8ff?style=for-the-badge" alt="Interactive Photo Comparison Gallery">
   </a>
   <a href="https://ko-fi.com/linhnguyenduy">
@@ -55,8 +58,8 @@
 
 | Your Setup | Install Camera App | Use All 56 Built-In Hardware Looks | Add Custom `.cube` LUTs |
 |---|---|---|---|
-| **MacBook + iPhone / iPad** | Plug camera into Mac via USB | Runs inside camera (no phone needed) | Convert in Safari/Chrome via **[Online `.cube` → `.RLT` Converter](https://chromalut.dlinhvn.io.vn/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
-| **Windows / Linux PC** | Plug camera into PC via USB | Runs inside camera (no phone needed) | Convert in browser via **[Online `.cube` → `.RLT` Converter](https://chromalut.dlinhvn.io.vn/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
+| **MacBook + iPhone / iPad** | Plug camera into Mac via USB | Runs inside camera (no phone needed) | Convert in Safari/Chrome via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-pp/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
+| **Windows / Linux PC** | Plug camera into PC via USB | Runs inside camera (no phone needed) | Convert in browser via **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-pp/converter.html)** → copy `LUTS/` + `RECIPES/` to SD card |
 | **Android Phone (No PC)** | Plug camera into phone via USB-OTG ([ChromaLUT](https://github.com/nzzlinh/ChromaLUT)) | Runs inside camera (no phone needed) | Beam `.cube` wirelessly over Wi-Fi QR via **[ChromaLUT](https://github.com/nzzlinh/ChromaLUT)** (or SD card) |
 
 ---
@@ -74,7 +77,7 @@ The catch? **Basic menu sliders affect the entire photo at once.** If a recipe s
 </p>
 
 <p align="center">
-  <a href="https://chromalut.dlinhvn.io.vn/compare.html"><b>Drag the Interactive Before / After Slider Yourself →</b></a>
+  <a href="https://nzzlinh.github.io/recipe-lab-pp/compare.html"><b>Drag the Interactive Before / After Slider Yourself →</b></a>
 </p>
 
 ### At a Glance: Why Shooters Use Recipe Lab++
@@ -97,7 +100,7 @@ Want to load your own `.cube` LUTs (from Fujifilm/Kodak packs, DaVinci Resolve, 
 
 ### Way A — Browser + SD Card (MacBook, Windows, iPhone, iPad — No App Needed!)
 
-1. Open the **[Online `.cube` → `.RLT` Converter](https://chromalut.dlinhvn.io.vn/converter.html)** in Safari, Chrome, or Firefox *(runs 100% offline in your browser — nothing is uploaded)*.
+1. Open the **[Online `.cube` → `.RLT` Converter](https://nzzlinh.github.io/recipe-lab-pp/converter.html)** in Safari, Chrome, or Firefox *(runs 100% offline in your browser — nothing is uploaded)*.
 2. Drop your **`.cube`** (or HaldCLUT `.png`) file, preview how it looks on real Sony photos, pick a unique slot (`lut-01`–`lut-16`; the converter auto-advances after each download so slots never collide), and click **Download ZIP**.
 3. Unzip the download and copy **both** folders (`LUTS/` and `RECIPES/`) to the root of your camera's SD card *(merge if those folders already exist)*:
    ```text
