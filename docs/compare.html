@@ -6,7 +6,10 @@
 <title>Interactive Color Comparison Lab — Recipe Lab++ (3-Stage Hardware 3D LUT vs Sony Stock &amp; Upstream)</title>
 <meta name="description" content="Drag interactive before/after sliders comparing Sony Standard, Upstream Recipe Lab menu sliders, and Recipe Lab++ hardware 3D LUT across 39 film simulations, 9 real Sony α6000 SOOC JPEG proofs, and ΔE00 lab benchmarks.">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0b0d11">
+<meta name="theme-color" content="#0E0E0D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://nzzlinh.github.io/recipe-lab-pp/compare.html">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nzzlinh.github.io/recipe-lab-pp/compare.html">
@@ -16,60 +19,65 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
-    --bg: #0b0d11;
-    --panel: #13161d;
-    --panel-2: #1a1f29;
-    --border: #262d3b;
-    --text: #eef2f8;
-    --muted: #98a3b8;
-    --accent: #f0b44c;
-    --accent-soft: rgba(240, 180, 76, 0.14);
-    --teal: #2dd4bf;
-    --accent-2: #58b8ff;
-    --ok: #5cd68d;
-    --radius: 12px;
+    --bg: #0E0E0D;
+    --panel: #161614;
+    --panel-2: #1C1B19;
+    --border: rgba(242, 239, 233, 0.12);
+    --text: #F2EFE9;
+    --muted: #9E9A93;
+    --accent: #E86E34;
+    --accent-soft: rgba(232, 110, 52, 0.14);
+    --teal: #E86E34;
+    --accent-2: #F07A42;
+    --ok: #6ee7a8;
+    --radius: 14px;
+    --sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0;
     background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    line-height: 1.5;
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
+  .metric .v, .eyebrow, .badge b, code { font-family: var(--mono); font-variant-numeric: tabular-nums; }
   a { color: var(--accent-2); text-decoration: none; }
   a:hover { text-decoration: underline; }
 
   .nav-shell {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(11, 13, 17, 0.86);
+    background: rgba(14, 14, 13, 0.90);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
   }
   .nav-inner {
-    max-width: 1160px; margin: 0 auto; padding: 12px 20px;
+    max-width: 1152px; margin: 0 auto; padding: 12px 20px;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   }
   .brand {
     display: inline-flex; align-items: center; gap: 10px;
-    font-weight: 800; font-size: 17px; color: #fff; letter-spacing: -0.02em;
+    font-weight: 500; font-size: 14px; color: var(--text); letter-spacing: -0.01em;
   }
   .brand:hover { text-decoration: none; }
   .brand-mark {
     display: inline-flex; align-items: center; justify-content: center;
-    padding: 3px 8px; border-radius: 7px; font-size: 13px; font-weight: 800;
-    background: linear-gradient(135deg, #f0b44c, #ff8f3f); color: #0b0d11;
+    padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 500;
+    font-family: var(--mono);
+    background: var(--accent); color: #0E0E0D;
   }
-  .brand-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .brand-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
   .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .nav-link {
-    padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 400;
     color: var(--muted); transition: color .15s, background .15s;
   }
-  .nav-link:hover { color: #fff; background: var(--panel-2); text-decoration: none; }
-  .nav-link.active { color: #fff; background: var(--accent-soft); border: 1px solid rgba(240,180,76,0.45); }
+  .nav-link:hover { color: var(--text); background: var(--panel-2); text-decoration: none; }
+  .nav-link.active { color: var(--text); font-weight: 500; background: var(--accent-soft); border: 1px solid rgba(232,110,52,0.45); }
   .nav-cta {
-    padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
-    background: var(--accent); color: #0b0d11;
+    padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 500;
+    background: var(--accent); color: #0E0E0D;
   }
   .nav-cta:hover { filter: brightness(1.08); text-decoration: none; }
 
@@ -143,25 +151,25 @@
   .compare-stage .img-top { clip-path: inset(0 50% 0 0); }
   .divider {
     position: absolute; top: 0; bottom: 0; left: 50%;
-    width: 2px; background: rgba(255,255,255,0.92);
-    box-shadow: 0 0 12px rgba(0,0,0,0.8); pointer-events: none;
+    width: 1px; background: rgba(242,239,233,0.92);
+    box-shadow: 0 0 10px rgba(0,0,0,0.8); pointer-events: none;
   }
   .handle {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 38px; height: 38px; border-radius: 50%;
-    background: rgba(11,13,17,0.88); border: 2px solid #fff;
-    color: #fff; font-size: 14px; font-weight: 700;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(14,14,13,0.90); border: 1px solid rgba(242,239,233,0.85);
+    color: #F2EFE9; font-size: 14px; font-weight: 500;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.6); pointer-events: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.6); pointer-events: none;
   }
   .tag-lbl {
     position: absolute; bottom: 12px; padding: 5px 10px; border-radius: 6px;
-    background: rgba(11,13,17,0.82); backdrop-filter: blur(4px);
-    border: 1px solid rgba(255,255,255,0.14); font-size: 12px; font-weight: 600;
+    background: rgba(14,14,13,0.82); backdrop-filter: blur(8px);
+    border: 1px solid rgba(242,239,233,0.14); font-size: 12px; font-weight: 500;
     pointer-events: none;
   }
-  .tag-left { left: 12px; color: #dce7ff; }
-  .tag-right { right: 12px; color: var(--accent); }
+  .tag-left { left: 12px; color: #F2EFE9; }
+  .tag-right { right: 12px; color: #F2EFE9; border-color: rgba(232,110,52,0.55); }
 
   .metrics {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -217,16 +225,15 @@
 
 <nav class="nav-shell" aria-label="Primary navigation">
   <div class="nav-inner">
-    <a class="brand" href="./">
+    <a class="brand" href="https://chromalut.dlinhvn.io.vn/">
       <span class="brand-mark">RL++</span>
-      <span>Recipe Lab++</span>
-      <span class="brand-sub">× ChromaLUT</span>
+      <span>ChromaLUT <span style="color:var(--accent)">&amp;</span> Recipe Lab++</span>
     </a>
     <div class="nav-links">
-      <a class="nav-link" href="./">Overview</a>
-      <a class="nav-link active" href="compare.html">Interactive Compare</a>
+      <a class="nav-link" href="https://chromalut.dlinhvn.io.vn/">Home</a>
+      <a class="nav-link" href="https://chromalut.dlinhvn.io.vn/film-looks/">60 Film Looks</a>
+      <a class="nav-link active" href="compare.html">Camera Compare</a>
       <a class="nav-link" href="converter.html">.cube → .RLT Converter</a>
-      <a class="nav-link" href="https://github.com/nzzlinh/ChromaLUT/releases">ChromaLUT</a>
       <a class="nav-cta" href="https://github.com/nzzlinh/recipe-lab-pp/releases">Download Free</a>
     </div>
   </div>

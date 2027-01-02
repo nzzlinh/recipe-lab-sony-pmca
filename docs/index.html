@@ -7,7 +7,10 @@
 <meta name="description" content="Unlock true in-camera hardware 3D LUTs and 56 Fujifilm, Kodak, Leica, Hasselblad &amp; B&amp;W film simulations inside Sony α6000, α6300, α6500, α7, α5100, and α5000 cameras. Zero shutter lag, full 24MP RAW+JPEG, plus ChromaLUT Android companion &amp; online .cube converter.">
 <meta name="keywords" content="Recipe Lab++, ChromaLUT, Sony a6000 film simulation, Sony a6000 3D LUT, Sony a6300 film simulation, Fujifilm Classic Negative on Sony, Sony PlayMemories camera apps, PMCA LUT, cube to RLT converter, Kodak Portra Sony a6000">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0b0d11">
+<meta name="theme-color" content="#0E0E0D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://nzzlinh.github.io/recipe-lab-pp/">
 
 <!-- OpenGraph -->
@@ -89,29 +92,32 @@
 
 <style>
   :root {
-    --bg: #0b0d11;
-    --panel: #13161d;
-    --panel-2: #1a1f29;
-    --border: #262d3b;
-    --text: #eef2f8;
-    --muted: #98a3b8;
-    --accent: #f0b44c;
-    --accent-soft: rgba(240, 180, 76, 0.14);
-    --teal: #2dd4bf;
-    --teal-soft: rgba(45, 212, 191, 0.14);
-    --blue: #58b8ff;
-    --ok: #5cd68d;
+    --bg: #0E0E0D;
+    --panel: #161614;
+    --panel-2: #1C1B19;
+    --border: rgba(242, 239, 233, 0.12);
+    --text: #F2EFE9;
+    --muted: #9E9A93;
+    --accent: #E86E34;
+    --accent-soft: rgba(232, 110, 52, 0.14);
+    --teal: #E86E34;
+    --teal-soft: rgba(232, 110, 52, 0.14);
+    --blue: #F07A42;
+    --ok: #6ee7a8;
     --radius: 14px;
+    --sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   html, body {
     margin: 0; padding: 0;
     background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    line-height: 1.55;
+    font-family: var(--sans);
+    line-height: 1.58;
     -webkit-font-smoothing: antialiased;
   }
+  .stat .num, .step-num, code, .eyebrow { font-family: var(--mono); font-variant-numeric: tabular-nums; }
   a { color: var(--blue); text-decoration: none; }
   a:hover { text-decoration: underline; }
   img { max-width: 100%; height: auto; display: block; }
