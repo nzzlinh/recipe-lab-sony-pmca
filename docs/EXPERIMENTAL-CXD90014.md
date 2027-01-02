@@ -15,7 +15,7 @@ Every offset and 32-byte signature was statically extracted and verified from So
 | **ILCE-6000** | `3.21` | `0x626988` | `0x626a68` | `0x2dc2f8` | `0x6e4000` | **Hardware-verified** |
 | **ILCE-6300** | `2.01` | `0x6eae90` | `0x6eaf70` | `0x3a2870` | `0x7df000` | **Community-tested working** |
 | **ILCE-6500** | `1.06` | `0x70d280` | `0x70d360` | `0x426174` | `0x82c000` | **Community-tested working** |
-| **ILCE-5100** | `3.10` | `0x5fd590` | `0x5fd670` | `0x2dd50c` | `0x6bc000` | Experimental (updater build; probe dumps near-sig on variant 1) |
+| **ILCE-5100** | `3.10` | `0x5fd590` | `0x5fd670` | `0x2dd50c` | `0x6bc000` | **Community-tested working** (updater build; probe dumps near-sig on variant 1) |
 | **ILCE-5000** | `1.10` | `0x58f7d2` | `0x58f8b2` | `0x2a3294` | `0x64e000` | **Community-tested working** |
 | **ILCE-7** | `3.20` | `0x5f0f14` | `0x5f0ff4` | `0x2d82fc` | `0x6c1000` | **Community-tested working** |
 | **ILCE-7R** | `3.20` | `0x5e0af2` | `0x5e0bd2` | `0x2d4604` | `0x696000` | Experimental |

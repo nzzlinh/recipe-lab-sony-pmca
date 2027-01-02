@@ -45,8 +45,8 @@
 | Sony Camera Model | Required Firmware | What Works Today | Status |
 |---|---|---|---|
 | **Sony α6000** (`ILCE-6000`) | **`3.21`** | **Full 3D LUT Engine:** Built-in color & B&W hardware film looks + custom `.cube` LUTs (`.RLT`) + Fuji Dual-Dial UI + Hold `C1` Wi-Fi sync + Photos & Video | **Fully Verified** |
-| **Sony α6300** (`2.01`), **α6500** (`1.06`), **α7** (`3.20`), **α5000** (`1.10`) | Latest Sony FW listed | **Full 3D LUT Engine (built into main release):** Tone Curve + Color Matrix + 3D LUT + Fuji Dual-Dial UI *(single-wheel support on α5000)* — [Testing & Report Guide](docs/EXPERIMENTAL-CXD90014.md) | **Community-Tested Working** |
-| **Sony α5100** (`3.10`), **α7R / α7S** (`3.20`), **α7 II / α7R II** (`4.01`), **α7S II** (`3.01`), **RX100 III / IV / V** (`2.00`), **HX60 / HX60V** (`2.10`) | Latest Sony FW listed | **Full 3D LUT Engine (built into main release):** Static firmware offsets included — try it and share `RECIPLAB/REPORT.TXT` to confirm your body! ([Guide](docs/EXPERIMENTAL-CXD90014.md)) | **Experimental (Ready to Test)** |
+| **Sony α6300** (`2.01`), **α6500** (`1.06`), **α7** (`3.20`), **α5100** (`3.10`), **α5000** (`1.10`) | Latest Sony FW listed | **Full 3D LUT Engine (built into main release):** Tone Curve + Color Matrix + 3D LUT + Fuji Dual-Dial UI *(single-wheel support on α5000 / α5100)* — [Testing & Report Guide](docs/EXPERIMENTAL-CXD90014.md) | **Community-Tested Working** |
+| **Sony α7R / α7S** (`3.20`), **α7 II / α7R II** (`4.01`), **α7S II** (`3.01`), **RX100 III / IV / V** (`2.00`), **HX60 / HX60V** (`2.10`) | Latest Sony FW listed | **Full 3D LUT Engine (built into main release):** Static firmware offsets included — try it and share `RECIPLAB/REPORT.TXT` to confirm your body! ([Guide](docs/EXPERIMENTAL-CXD90014.md)) | **Experimental (Ready to Test)** |
 | **NEX-5R, NEX-5T, NEX-6** &amp; other PlayMemories cameras | Any | Standard Sony Creative Style &amp; White Balance recipes (no hardware 3D LUT) | **Basic Recipes Only** |
 
 *(Note: Newer Sony cameras from **α6100 / α6400 / α6600 / α7 III** onward removed Sony's PlayMemories app system and cannot install `.apk` camera apps.)*
